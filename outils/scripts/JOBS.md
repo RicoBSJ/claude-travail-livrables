@@ -9904,3 +9904,37 @@ Les **8** copies figées de `non_regression/temoins_attributions_conformes/` n'a
 ### Avocat du diable
 
 Le correctif **déplace** la fragilité : la page vivante bougeait, l'instantané ne bougera plus — mais il est aussi le **dernier** de cette page, donc si l'habillage de relecture de l'Internet Archive change (mesuré le 28/11 : la forme `id_` rend **3 299** caractères contre 18 097 sur l'autre cas), il n'y a **aucun recours plus récent**. Et ce que la correction achète est un `OK` de la passe D sur une valeur que **personne ne rejouera** : le lecteur qui cherche le droit en vigueur aujourd'hui lira 1 803 €, écrit au journal, pas dans le corps.
+
+---
+
+## 29/11/2026 — `--complet` passe en entier : exit 0, zéro ✗
+
+Mesuré après le repointage du ¶150. **Trajectoire sur deux jours : 6 ✗ → 1 ✗ → 0 ✗.**
+
+| Étape | ✗ | Ce qui a fermé |
+|---|---|---|
+| 28/11 matin | **6** | — |
+| 28/11, `MUET` + `REFUS` | **1** | la tolérance excuse les pages qui répondent sans donner de texte |
+| 29/11, cas ③ repointé | **0** | la passe D retrouve sa dent sur une page citée qui répond |
+
+Le témoin sort en `✓ exit 0 2026-10-10_lecon-placement-financier_18_passeD.docx (VERDICT : 0 probleme(s) bloquant(s))` — **avec le réseau et le contrôle entier**, ce que les quatre greps joués en isolé la veille ne prouvaient pas.
+
+### Le prix, chiffré par la sortie elle-même
+
+| Bloc | Résultat |
+|---|---|
+| Témoins conformes | **✓ 11/11** · **⟳ 1 NON JOUÉ** (`capsurvous.com`, DNS disparu) |
+| Duos 5 bis | ✓ 3/7 · **⟳ 4 NON JOUÉ** (`eur-lex` MUET/202, `consilium` REFUS/403) |
+| Relecture d'édition | ✓ rejeu en 1 avec sa ligne, conforme en 0 |
+| `.pptx` | ✓ 56 intègres |
+| Recensement d'exécution | 40 scripts réellement lancés · 0 orphelin de catégorie |
+
+**5 gardes sur 18 ne gardent plus rien** tant que ces tiers ne répondent pas. Le `0 ✗` est donc un `0 ✗` **sur 13 duos joués**, et le bloc imprime de lui-même l'avertissement de vérifier que le site répond avant de croire le 5 bis vert.
+
+### Avocat du diable
+
+Un `REFUS` est **stable** — il est dans `CONCLUANT`, contrairement à un 000. Le pare-automate de `consilium.europa.eu` excusera ces quatre duos **durablement**, pas le temps d'une panne : le motif « citation courte » d'ai-act peut donc pourrir sans que rien ne le dise. C'est le prix assumé de ne pas bloquer le dépôt sur le gabarit d'un tiers.
+
+### Mon défaut
+
+La phrase « `--complet` passe désormais en entier : 6 ✗ → 1 ✗ → 0 ✗ » a été **écrite dans `CLAUDE.md` la veille, avant la mesure**, sur la foi des quatre greps en isolé. Elle s'est trouvée vraie. *Une prédiction juste reste une prédiction* : elle est désormais remplacée par la mesure, et le défaut est consigné avec elle.
