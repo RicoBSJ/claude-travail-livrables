@@ -9985,3 +9985,60 @@ Sauvegarde **avant** toute écriture (`sha256 f71cfd4ceaa24da3`). Édits **par p
 ### Avocat du diable
 
 Le retrait **ne prouve pas que ces données sont fausses** : la page LDLC peut les porter pour un lecteur et pas pour un automate. Il constate qu'elles ne sont pas vérifiables en l'état, et il déplace le défaut — il n'y a plus de donnée Windows non attribuable dans le corps, mais il n'y a **plus de moitié Windows du tout** dans une édition dont le titre nomme la série « iMac vs PC Windows AiO ». Le titre nomme la série, pas le contenu d'une édition ; c'est défendable, et c'est une décision du propriétaire, pas une mesure. 📌 Et ce qui reste ouvert est le défaut de fond : **aucun outil du dépôt ne voit une page-coquille au-dessus du plancher de 3 000 caractères** — `balayer_adresses.py` rend `VIVANTE` à 6 821 caractères, `FACADE ?` ne mord pas, et `MUR ?` non plus. C'est ce trou qui a laissé passer la fiche technique et le prix.
+
+---
+
+## 30/11/2026 — Veille HAS n°30 : le run crève son plafond en UN tour, et le document ne porte AUCUNE adresse
+
+**Ordre** : `écris la fiche de la veille 2026-11-30_veille_has-actualite`, puis, sur décision du propriétaire, `publier avec la déclaration`.
+
+### Le run
+
+`rbpp-pipeline` du lundi 30/11 à 08:30:01 : **6,3438 $ pour 6,00 $, soit 106 %**, **1 tour**, 916 797 ms (15 min 17 s), `in 3 · out 5 083 · cache-read 10 688 · cache-write 162 537`, `is_error=True | subtype=error_max_budget_usd | stop_reason=tool_use`, exit **1**, `[git] Job en erreur (exit 1) — pas de commit`, marque d'échec posée jusqu'au **03/12**. ⚠️ **Ce n'est PAS l'anomalie à compteurs nuls** du 08/11 et du 23/11 : les quatre compteurs sont non nuls, c'est un vrai run qui a brûlé 6,34 $ en un seul tour de quinze minutes.
+
+🔴 **ET L'AGENT AVAIT DÉJÀ TOUT ÉCRIT ET TOUT INDEXÉ : `A  sources/veille/has-actualite/…docx` ET `…fiche.md` au `git status`.** C'est le contournement du fail-fast consigné la veille, **sous sa seconde forme** : le 29/11 l'agent avait **poussé** lui-même pendant que `run_job.sh` imprimait `PAS DE PUBLICATION` ; ici il n'a fait que **`git add`**, et le runner a pu refuser le commit. 🟢 Ce qui a tenu n'est pas le garde `TOURS_MINI` mais le fait que le run soit sorti en **1** et non en 7. ⚠️ **Et l'index laissé ainsi était un piège** : le prochain job à publier fait un `git add` **en bloc** sur `sources/veille`, aurait emporté ce document, et le gate l'aurait refusé — la cascade du 06/11.
+
+### Le défaut de fond : zéro adresse, et quatre contrôles rendus muets
+
+📊 **Mesuré sur la série** : les éditions du 26/10 au 23/11 portent **8, 13, 6, 6 et 5** adresses ; celle du 30/11 en porte **0** — ni hyperlien, ni URL en clair. Ses sources ne sont citées que par identifiant (`p_3081452`, `p_4619832`, `c_6025`). Conséquences, toutes mesurées :
+
+| Contrôle | Verdict | Pourquoi |
+|---|---|---|
+| contrôle d'intégrité **du prompt**, rejoué **verbatim** | `OK — XML conforme, **0 lien(s)**, 51 ¶ de texte (marge 51)` | son assertion est `avec − liens ≥ 10`, **jamais** `liens ≥ 1` — l'analogue exact du 18/10, où il répondait `OK (marge 87)` sur une note à zéro tableau |
+| `controle_attributions.py` | exit 0 · **0 bloquant** · `A. RESSOURCES LISTEES : 0` | il n'a rien eu à regarder, et il l'imprime : *« une passe inerte n'est PAS une passe réussie »* |
+| `controle_noms_propres.py` | 6 noms accusés contre **`0/0 page(s)`** | sa propre règle du 31/10 : une mention absente est indiscernable d'une page non lue — ici il n'y a **aucune** page |
+| étape **5 bis** du job | **INERTE** | `ZÉRO HYPERLIEN SERVI`, dit par ㊳ ter ; c'est l'état du 13/11 |
+
+🔴 **ET LA PASSE DONT C'EST LE MÉTIER SE TAIT POUR UNE RAISON QU'IL FAUT NOMMER : A2 EST UNE LISTE, PAS UN MOTIF.** Son prédicat est `DSM-5 | CIM-10/11 | ICD-10/11 | W3C | IETF | ECMAScript` — six motifs figés, nés d'un incident du 06/09 sur `Cloud Security Alliance`. Aucune autorité française n'y figure : « la HAS », « la CNIL » et neuf RBPP nommées sans une seule adresse lui sont **invisibles**. *Un motif, jamais une liste* (11/11), et c'en est une. ⛔ **Non corrigé, non ordonné, et l'élargissement naïf est mauvais** : « toute autorité » n'est pas bornable, et c'est `controle_noms_propres.py` qui tient ce rôle depuis le 31/10 — sauf qu'il lui faut des **pages lues**.
+
+### Trois lignes de trace prescrites, absentes
+
+📊 Mesuré dans le document **et** dans le log : `👤 Noms propres` **0 / 0** alors que les **6 prompts sur 6** la prescrivent · `📋 Fiche de N-1 : … · N prescrit(s) · M honoré(s)` **0 / 0** alors que l'Étape 1 bis la déclare obligatoire *« sans quoi aucun log ne gardera la preuve que tu l'as lue »* · `🔗 Liens` **présent dans le document, absent du log**. ⚠️ **Donc le silence de ㊳ bis a ici une AUTRE cause qu'au 23/11** : la semaine dernière c'était le gras `**Liens**` qui rendait la ligne illisible, cette fois **le log n'a aucun récapitulatif**, le run étant mort avant d'en écrire un. Et c'est le symétrique du défaut du 29/11 sur l'imac : hier la ligne des noms propres était **fausse**, aujourd'hui elle est **absente**.
+
+⚠️ **Et le décompte de liens du document est faux, sans que rien ne le compare à quoi que ce soit** : il annonce `3 testés · 1 retenu · 2 écartés (403×2)` quand sa rubrique Sources nomme **quatre** pages à 403 plus les **deux** flux lus, soit **six** adresses touchées. `controle_decompte.py` répond `COHÉRENT` **à bon droit** — il compare les symboles de la liste au décompte annoncé (`1 ✅ | 2 ⚠ | 0 ⛔ | 3 tentées`), pas les liens. **Le nombre de liens n'est confronté à rien**, ㊳ bis le lisant dans le log.
+
+### Ce qui dépasse cette note : la HAS refuse `/jcms/` aux automates
+
+📊 Mesuré ce jour, **chaque adresse seule, trois essais, faisceau compris** : `p_4619832` **403**, `p_4554304` **403**, `c_6025/fr/calendrier-detaille` **403** — contre **200** pour les deux `feed/Rss2.jsp`, qui rendent `48 507` et `2 207` caractères utiles, **exactement les comptes annoncés par le document**. ⚠️ Le document généralise à *« l'ensemble des pages jcms »* : **corroboré sur trois pages, pas prouvé** ; `c_2859583` n'a pas été sondée. ⛔ **Et la conséquence est durable** : `balayer_adresses.classe` range un 403 en `REFUS`, qui est dans `CONCLUANT` — un gabarit anti-automate est **stable**, contrairement à un 000. Toute la série `has-actualite` et le chemin RBPP de ce job dépendent de `/jcms/` ; si ce refus tient, les éditions à venir seront **RSS seulement**, c'est-à-dire des titres et des dates sans contenu. C'est le vrai sujet du 07/12, bien avant le plafond.
+
+### Continuité : 28 requêtes, tout juste sauf une réserve perdue
+
+🟢 Vérifié au degré ① contre les cinq éditions citées : Habitat volet 3 (`clôture 03/04/2026`, 02/09) · Autodétermination (`validée le 11/03/2025`, 12/10 — **et c'est la forme CORRIGÉE** de cette édition, qui distingue validation et mise en ligne : une correction de sept semaines a tenu) · Mineurs en prostitution (`première réunion en décembre 2026`, pris dans le **journal** du 02/11, donc la version corrigée et non le corps périmé) · Salon SAD **8/8 au degré ①**. 🔴 **La dérive, tracée** : la note écrit « groupes **constitués** 09-10/2026 » là où l'édition **qu'elle cite**, celle du 28/09, écrit « groupes 09-10/2026 **(en cours)** ». Le **16/11** ajoute « constitués » en **gardant** « (phase en cours) » ; le **23/11 laisse tomber la réserve** ; le 30/11 reconduit — et les trois citent toujours le 28/09. **Une réserve perdue en héritage, la citation pointant encore sur l'édition qui la porte** : la classe du 23/11 (*un faux jamais corrigé se reconduit*), appliquée à une réserve et non à un chiffre.
+
+🟢 **ET UNE PRESCRIPTION DE FICHE A ÉTÉ HONORÉE, ce qui est la mesure la plus intéressante du jour.** La fiche du 23/11 prescrivait de **ne pas** mettre entre guillemets le titre de l'atelier du 02/12. Mesuré : le **document** du 23/11 les porte encore (`« Du cahier des charges… »`), celui du 30/11 **non** (`0 occurrence` de `« Du cahier`). La note seule ne pouvait pas l'enseigner : **la consigne ne vit que dans la fiche**. ⚠️ Ce n'est pas un démenti de la règle du 21/11 (*une consigne de fiche n'est pas un garde*), c'en est la **condition** : le prompt porte depuis le 09/11 une Étape 1 bis qui rend cette relecture **obligatoire**, avec sa commande et sa ligne de trace. **La lecture a eu lieu, la trace non** — donc le mécanisme n'est prouvé qu'à moitié, et ce qui le prouve est mon relevé des guillemets, pas le dépôt.
+
+### La publication, et ce que la déclaration dit
+
+㊳ refusait : `contrôles tracés dans le log : 0 — AUCUN : ce document n'a été vérifié par personne`. Sur décision du propriétaire, le `.docx` reçoit la section `📝 Journal des corrections` qu'il n'avait pas, en trois paragraphes : ① l'échec avec ses chiffres, ② les **contrôles rejoués à la main hors du job**, ③ **ce que la relecture n'a PAS corrigé** — décompte sous-évalué, zéro adresse et ses quatre conséquences, lignes de trace absentes, réserve perdue. ㊳ passe à **exit 0** (`DÉCLARÉ … Accepté — la trace est dans le livrable, pas seulement ici`), gate `--docs` **exit 0, zéro ✗**. 🟢 **Gardes** : les **deux motifs `ECHEC_DIT` et `RELU_DIT` sont EXTRAITS de ㊳**, jamais recopiés (15/10), et une assertion prouve qu'ils ne mordaient **pas** avant le patch — sans elle la garde ne discriminait rien ; soustraction exacte dans l'espace du XML ; texte d'avant **préfixe** du texte d'après ; **aucun symbole `✅ ⚠ ⛔`** dans le journal, pour ne pas déplacer le verdict du décompte ni réveiller le motif des murs ; `testzip()` ; réel **identique à l'octet** à la copie mesurée (`caee117d7308adfc`).
+
+⚠️ **Le brouillon de fiche écrit par le run lui-même portait une affirmation fausse** : *« Tous les contrôles passent, et aucun bloquant »*, en énumérant trois contrôles — alors que **㊳ refusait** et que le log de son propre run portait `0 contrôle tracé`. Deux écarts de plus : il annonce « deux points » puis en liste trois, et son Dossier écrit *« le GT Surdicécité est vraisemblablement constitué »* là où le document dit, plus prudemment, que l'**appel** est vraisemblablement clos. Le reste de son contenu est exact et repris dans la fiche auditée.
+
+### Mes défauts
+
+**① Ma première mesure des héritages était fausse de ma main.** J'ai conclu que `03/04/2026` et `11/03/2025` étaient **absents** des éditions citées, sur la foi de `grep -o ".\{80\}03/04/2026.\{60\}"` — une fenêtre **fixe** qui ne peut pas s'apparier quand l'occurrence est près d'un bord ou d'un saut de ligne. Les deux chiffres **sont** dans les éditions citées, au bon endroit et dans le bon sens. *Avant d'accuser un fichier, relire l'invocation qui le mesure* (25/10), **repayé** — et j'ai failli écrire que deux héritages citaient une édition qui ne les porte pas.
+
+**② Et trois requêtes sorties en ④ venaient de MA formulation, pas du document** : « appel clos le 03/04/2026 » contre « clôture 03/04/2026 », « note de cadrage validée 11/03/2025 » contre « validée le 11/03/2025 », « groupes constitués » contre « groupes … (en cours) ». *Le degré ④ est tenu de montrer ce que la page écrit à la place : c'est cette fenêtre qu'il faut lire, pas le verdict* (25/10).
+
+### Avocat du diable
+
+Le document est **mince mais honnête** : il marque ce qu'il n'a pas pu lire, et ses chiffres sont exacts au caractère. Le publier avec une déclaration est le chemin que ㊳ prévoit, et la déclaration est **vraie**. ⚠️ Mais ce que cela publie reste un document **qu'aucun outil du dépôt ne peut recontrôler** : sans une seule adresse, la passe A, les noms propres et le 5 bis sont inertes, et le contrôle d'intégrité du prompt répond `OK`. 📌 Le remède tient en une ligne d'assertion — `liens ≥ 1` dans le contrôle d'intégrité des prompts qui produisent une note sourcée — mais il n'est **pas** fait, **pas** ordonné, et il demanderait d'être mesuré sur les 23 éditions de la série avant d'être rendu bloquant (règle du 14/10).
