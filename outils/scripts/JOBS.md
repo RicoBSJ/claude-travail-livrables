@@ -9938,3 +9938,50 @@ Un `REFUS` est **stable** — il est dans `CONCLUANT`, contrairement à un 000. 
 ### Mon défaut
 
 La phrase « `--complet` passe désormais en entier : 6 ✗ → 1 ✗ → 0 ✗ » a été **écrite dans `CLAUDE.md` la veille, avant la mesure**, sur la foi des quatre greps en isolé. Elle s'est trouvée vraie. *Une prédiction juste reste une prédiction* : elle est désormais remplacée par la mesure, et le défaut est consigné avec elle.
+
+---
+
+## 30/11/2026 — La moitié Windows de la veille iMac n°30 est RETIRÉE du corps, et c'est le PREMIER ordre du dépôt qui retire du texte
+
+**Ordre** : `retire les lignes Windows`, après la ligne d'avocat du diable de la veille — *« la correction rétablit le décompte ; elle ne tranche pas les noms »*.
+
+### Ce qui sort, et où ça va
+
+Quatre blocs du corps de `sources/veille/imac/2026-11-29_veille_imac.docx`, retirés **de la fin vers le début** : les entrées de sources Windows (¶53-55), le point de vigilance (¶44), la comparaison `4.1 iMac M6 vs Lenovo IPH11` (¶32-36), la section `3. PC Windows tout-en-un` avec sa fiche technique et son tableau (¶18-29). **2 516 caractères de texte visible.** Chaque site porte à sa place un **marqueur daté** `[Corrigé le 30/11/2026 : …]`, et le **libellé d'origine est conservé** en six paragraphes de journal, tous à l'**imparfait**.
+
+🟢 **ET LA CONSERVATION AU JOURNAL N'EST PAS UN ORNEMENT : ELLE FAIT DEUX CHOSES MESURÉES.** ① Elle **arme l'axe ① de `controle_edition_precedente.py` pour le 06/12** — cet axe part du journal de N-1, donc un libellé conservé est exactement ce qui attrapera un rejeu la semaine prochaine ; sans conservation, le retrait serait invisible au contrôle. ② Elle garde le retrait **hors de la classe `AMPUTÉ`** : le texte total **monte** de 7 950 à 11 289 caractères, donc `controle_integrite_livrables.py` rend `DIVERGENT · 0 bloquante`. ⚠️ **Sans elle, la transition aurait valu −31,7 %**, très au-delà du plancher de 20 % — c'est-à-dire un **`AMPUTÉ` LÉGITIME**, le cas que ce contrôle déclare ne pas attendre, sa propre justification disant *« aucun ordre de la doctrine ne retire du texte — "corrige X" AJOUTE un marqueur et une ligne de journal »*. **Cet ordre-là en retire : c'est le premier.**
+
+### Mesures, avant → après (chaque contrôle rejoué seul, sans tuyau)
+
+| Mesure | Avant | Après |
+|---|---|---|
+| `controle_noms_propres.py` | 7 interrogés · **6 non retrouvés** | **1 interrogé · 0 non retrouvé** · `✓ chaque nom figure sur au moins une page lue` |
+| `controle_attributions.py` | exit 0 · 0 bloquant · 5 ressources | exit 0 · 0 bloquant · **4 ressources**, sans orphelin |
+| B-FR sur le journal | 0 retenue · **1** span écarté | 0 retenue · **13** spans écartés |
+| marqueurs / citations écartées | 1 marqueur · 0 citation | **5 marqueurs · 2 citations** (celles qui vivent dans un marqueur) |
+| `controle_decompte.py` | exit 2 · `AUCUN DÉCOMPTE ANNONCÉ` · liste **✅ 1 · ⛔ 4 · total 5** | exit 2 · `LISTE NON RECONNUE` · **total 0** |
+| `controle_faits_imac.py` | 4 lignes de grille · 0 contradiction | **inchangé** |
+| `controle_edition_precedente.py` | OK sur trois axes | **inchangé** |
+| ㊳ ter rendement | 0,777 $ / 1 000 car. · rang 4/5 | **0,549 $** · rang 4/5 · réserve ⓘ imprimée |
+| `<w:tbl>` · hyperliens · rels externes | 2 · 11 · 11 | **1** · 9 · 9 |
+| gate `--docs` | exit 0 | **exit 0, zéro ✗** |
+
+🔴 **DEUX RÉSULTATS QU'IL FAUT DIRE, ET LE SECOND N'EST PAS CELUI QU'ON ATTENDAIT.** ① **`<w:tbl>` tombe à 1**, sous le plancher de 2 qu'exige l'assertion d'intégrité du prompt de `imac-veille` : l'assertion ne tourne **qu'à la génération**, jamais sur une correction, donc rien ne refuse — mais **le document publié ne satisfait plus sa propre assertion**, et c'est écrit au journal. ② **`controle_decompte.py` lisait le tableau Windows comme s'il était la liste des sources** : ses `✅ 1 · ⛔ 4 · total 5` venaient des cinq lignes du comparatif de produits, pas de la rubrique « 6. Sources », dont les quatre entrées à `✅` ne sont **pas** dans sa portée (il lit des tableaux). Le tableau parti, il rend `LISTE NON RECONNUE … relis la note à la main`. **L'état d'après est plus honnête que celui d'avant** — il dit qu'il ne peut pas lire au lieu de compter autre chose — et le code de sortie est **2 dans les deux états**. C'est la neuvième occurrence de l'ambiguïté d'aplatissement déjà consignée en en-tête de ce contrôle.
+
+🟢 **Et le contrôle des noms propres ne lit PAS le journal, désormais vérifié en pratique** : les six noms y sont conservés en clair, et il rend `1 interrogé`. Sa troncature (`txt.split("📝 Journal des corrections")[0]`, ligne 100) est donc effective, pas seulement écrite.
+
+### Gardes
+
+Sauvegarde **avant** toute écriture (`sha256 f71cfd4ceaa24da3`). Édits **par position, de la fin vers le début**. **Garde par SOUSTRACTION dans l'espace du XML** : remettre chaque bloc à la place de son marqueur et retirer les paragraphes de journal rend le document d'avant **à l'octet** ; même garde sur `document.xml.rels`. La **regex des marqueurs et la sentinelle du journal sont EXTRAITES de `controle_attributions.py`**, jamais recopiées (15/10). Chaque marqueur est vérifié **reconnu par cette regex**, sans nommer la section du journal (04/11), sans taille annoncée (31/10), hors de tout hyperlien (25/10), dernier run de son paragraphe (23/11). Les **deux relations LDLC** sont retirées après avoir prouvé l'usage **unique** et l'absence de citation dans **toute autre partie du zip**. `testzip()`. Et le fichier réel est **identique à l'octet** à la copie mesurée (`21028624c0ec1a22`).
+
+### Mes défauts — trois, aucun trouvé par la relecture
+
+**① Mon garde des relations lisait le document d'ORIGINE pour vérifier qu'aucune autre partie ne cite le `rId`.** Il parcourait `z.namelist()` en excluant le fichier de rels mais **pas `word/document.xml`**, qu'il relisait depuis le zip source — donc il accusait le retrait d'un lien **que je venais de retirer**. L'assertion a mordu **avant toute écriture**, ce qui est le bon sens d'échec : rien n'a été touché.
+
+**② Mon garde fonctionnel accusait mon propre marqueur.** Il exigeait que « Lenovo », « LDLC », « IPH11 » aient quitté le corps — or **un marqueur NOMME légitimement ce qu'il retire**, et les passes l'exemptent depuis les 23 et 25/10. Le garde porte désormais sur le corps **privé de ses marqueurs**, par la regex extraite du contrôle, avec une assertion que ce retrait **discrimine** quelque chose (`len(corps_hm) < len(corps)`) — sans quoi un garde sur un corps non nettoyé passerait pour une borne.
+
+**③ Et j'ai écrit un chiffre périmé d'un jour.** Mon journal disait que la page LDLC *« rend 6 815 caractères utiles »* — mesure de la veille. Rejouée aujourd'hui : **6 821**. Six caractères, mais c'est exactement la classe de défaut que ce dépôt paie en boucle ; le journal porte désormais **6 821 au 30 novembre 2026, contre 6 815 la veille**, donc une mesure **datée** au lieu d'un chiffre nu. *C'est la sortie du contrôle qui l'a dit, pas la relecture.*
+
+### Avocat du diable
+
+Le retrait **ne prouve pas que ces données sont fausses** : la page LDLC peut les porter pour un lecteur et pas pour un automate. Il constate qu'elles ne sont pas vérifiables en l'état, et il déplace le défaut — il n'y a plus de donnée Windows non attribuable dans le corps, mais il n'y a **plus de moitié Windows du tout** dans une édition dont le titre nomme la série « iMac vs PC Windows AiO ». Le titre nomme la série, pas le contenu d'une édition ; c'est défendable, et c'est une décision du propriétaire, pas une mesure. 📌 Et ce qui reste ouvert est le défaut de fond : **aucun outil du dépôt ne voit une page-coquille au-dessus du plancher de 3 000 caractères** — `balayer_adresses.py` rend `VIVANTE` à 6 821 caractères, `FACADE ?` ne mord pas, et `MUR ?` non plus. C'est ce trou qui a laissé passer la fiche technique et le prix.
