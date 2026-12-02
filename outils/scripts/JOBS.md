@@ -10074,3 +10074,61 @@ Le document est **mince mais honnête** : il marque ce qu'il n'a pas pu lire, et
 ### Avocat du diable
 
 Ce document était **le plus scrupuleux de la série sur la FORME de ses réserves et le plus relâché sur leur FOND** : il marquait ses murs ⚠️ et non ✅ — ce que le motif du 05/11 exige, et qui l'a maintenu muet à bon droit —, il expliquait le mur en prose, il portait ses **deux** lignes de récapitulatif là où beaucoup d'éditions n'en portent aucune, et ses trois comptes de caractères lisibles étaient **exacts au caractère**. Et pourtant il chiffrait son mur avec un nombre que la consignation rétracte, lui prêtait un nom de gabarit qu'il ne porte pas, annonçait zéro nom non retrouvé quand le contrôle en rendait trois, et perdait deux justesses que l'édition précédente portait. ⚠️ **La contre-objection honnête est que presque rien de cela n'était ordonné** : le prompt n'appelle pas les attributions, aucune règle ne prescrit de chercher une archive quand une page est murée, et la ligne `👤` n'a jamais été conçue comme vérifiable — ce ne sont pas des manquements du job à ses consignes, ce sont les consignes qui n'existent pas. 🔴 **Et la part qui est de ma main est la pire : le chiffre faux était dans ma propre consignation, à côté du bon, et j'ai failli en publier un second du même genre dans le geste même qui le corrigeait.**
+
+## 02/12/2026 — « porte la règle du chiffre instable » : LA MESURE A INVERSÉ LA PRÉMISSE — le chiffre était JUSTE, et c'est MA comparaison qui ne valait rien
+
+🔴 **L'ORDRE PARTAIT D'UNE PRÉMISSE QUE J'AI DÛ RETOURNER AVANT D'ÉCRIRE UNE LIGNE DE RÈGLE.** Le matin, en corrigeant la veille SERAFIN-PH du 02/12, j'ai écrit que son `244 octets bruts` sur `handicap.gouv.fr` était faux, et que *« le chiffre faux vient de `CLAUDE.md`, dans la phrase même qui le RÉTRACTE »*. **Les deux affirmations sont fausses.** Mesuré, trois sondes réelles, faisceau compris, cache d'`aspirer.py` vidé entre les passages :
+
+| sonde | agent de navigateur | code | octets bruts | caractères utiles |
+|---|---|---|---|---|
+| commande **prescrite par les prompts** | `-A "Mozilla/5.0"` (len 11) | 200 | **244** | **93** |
+| `aspirer.py`, `balayer_adresses.py`, les trois 5 bis | len 111 | 200 | **5 127** | **93** |
+
+**Même URL, même instant, même `--cacert`. Facteur 21 sur les octets, 93 caractères utiles des deux côtés. LES DEUX CHIFFRES SONT JUSTES.** Le gabarit anti-automate de `handicap.gouv.fr` s'étoffe avec l'UA.
+
+⚠️ **ET MA PREMIÈRE EXPLICATION — « un identifiant de session » — EST INCOMPLÈTE, ce que seule la mesure a dit** : le cache vidé, `aspirer.py` rend de nouveau **5 127** à vingt minutes d'intervalle. L'identifiant varie, mais le facteur **dominant** est l'UA. Et mon `5 729` du matin était de la variation résiduelle, non un second gabarit.
+
+🔴 **LA CÉCITÉ N'ÉTAIT PAS UNE NÉGLIGENCE DU JOB : ELLE ÉTAIT PRESCRITE PAR LE DÉPÔT.** Mesuré sur les six prompts : **aucun** ne demande une taille à `curl` — les six lisent `%{http_code}` **seul**. Le job a donc mesuré ses octets avec l'UA que **son prompt** prescrit, et je les ai comparés à ceux d'`aspirer.py`. Recensement par `ast` (jamais par motif) :
+
+- **sondeurs : 7 scripts, UNE SEULE valeur**, identique à l'octet (`aspirer.py`, `balayer_adresses.py`, `controle_ai_act.py`, `controle_astrologie_karmique.py`, `controle_attributions.py`, `controle_psychopathologie.py`, `non_regression/tolerance_page_morte.py`). `controle_noms_propres.py` sonde en **important** `aspirer` et ne déclare aucun UA.
+- **prompts : 11 occurrences de `-A` dans 6 jobs, DEUX valeurs — 7 courts, 4 longs**, et **TROIS prompts portaient les deux dans le même prompt** : `ai-act-veille`, `controle-livrables`, `neuropsychologie-lecon`. Deux sondes prescrites de la **même** page pouvaient donc rendre des octets dans un rapport de 21.
+
+🔴 **ET MA MESURE PAR REGEX ÉTAIT FAUSSE DANS LES DEUX SENS À LA FOIS** : elle rendait **deux** valeurs pour `controle_astrologie_karmique.py` (un artefact à len=2, mon `(\(.*?\)|"[^"]*")` s'arrêtant au `)` de `(Macintosh; …)`) **et ratait** `non_regression/tolerance_page_morte.py`. *Un recensement textuel n'est pas un recensement d'appels* (27/10) — ici il inventait **et** omettait.
+
+🟢 **LA RÈGLE, BORNÉE** : ① **une taille brute est une propriété de la REQUÊTE, pas de la page** — ne jamais conclure qu'un chiffre est faux en le comparant à un chiffre obtenu par un **AUTRE outil** ; ② la seule grandeur d'une page citable d'un outil à l'autre est son compte de **caractères utiles**. Une taille brute ne se cite pas.
+
+🛡 **ET CE QUI EST GARDÉ N'EST PAS LA RÈGLE — AUCUN TÉMOIN NE GARDE UN RAISONNEMENT — MAIS L'INVARIANT MÉCANIQUE SOUS ELLE** : une seule valeur d'UA chez tous les sondeurs **et** dans tous les `-A` prescrits. `non_regression/ua_concordance.py`, **17 bornes, aucun réseau, aucun tiers, 2,8 s mesurées** (2,93 · 2,75 · 2,74), tout le spécimen **FABRIQUÉ en `tempfile`** — le dépôt réel est jugé par le **second** appel du harnais, jamais par une borne (leçon du 17/11).
+
+⛔ **L'ALIGNEMENT DES 7 PROMPTS EST MESURÉ SUR SON RISQUE, PAS SUPPOSÉ.** La commande des prompts ne lit que le **code** : **15 hôtes** — un par les plus cités du corpus (`has-sante`, `cnsa`, `atih`, `eur-lex`, `inserm`, `en.wikipedia`, `cnil`, `lafinancepourtous`, `iapp`, `digital-strategy`, `artificialintelligenceact`, `apple`, `consomac`, `amf-france`, `handicap.gouv`) —, **30 sondes séquentielles espacées de 7 s**, **0 code différent**. Direction retenue : les prompts vers l'UA d'`aspirer.py`, parce que c'est lui qui aspire le texte que les contrôles lisent — un prompt qui sonde avec un UA puis aspire avec un autre interroge **deux réponses différentes**.
+
+📊 **Verdict réel : `exit 1 · 6 écarts` → `exit 0 · 0 écart` au versement.** Prompt : 11 occurrences, **1** valeur distincte. `jobs_config.json` **+700 octets**, **55 lignes inchangées**, sha `9b4a8926a4475fe6` → `1304627fcd3032a4`.
+
+🧪 **NEUF SABOTAGES, NEUF REFUS**, chacun nommant **sa** borne, prouvant d'abord qu'il a modifié le fichier (sha256 avant → après) et restauré au **sha256 identique** : un sondeur du dépôt divergent → le **verdict réel** le nomme · un prompt remis au court → idem · prédicat remplacé par une **liste** → **⑦** · `ast` remplacé par un motif → **⑤ ⑥** · un UA non lisible tu → **⑨** · référence devinée au lieu d'`aspirer.py` → **⑮** · verdict s'arrêtant au premier écart → **⑭** · dérive de libellé → **⑯** avec `lu=''` · **lot amputé → auto-test seul `exit 0` en lisant « 16/16 », harnais `exit 1` sur `ATTENDU_UA`**. **⑦, ⑨, ⑭, ⑮ et ⑯ tombent SEULES**, donc aucune n'est redondante (règle du 12/11).
+
+🟢 **ET LE SABOTAGE S4 DÉMONTRE LE PIÈGE DU 27/10 EN DIRECT** : remis en motif textuel, le garde accuse **son propre docstring**, qui cite `-A "Mozilla/5.0"` pour en parler — la coquille citée qui s'immunise elle-même, à l'envers. Les bornes ② et ③ tombent alors en annonçant `valeurs=[11, 2, 11, 111, 1]`, c'est-à-dire exactement les artefacts de ma regex du matin.
+
+🔴 **TROIS DÉFAUTS À MOI, AUCUN TROUVÉ PAR LA RELECTURE.** ① **Mon compte était faux** : j'avais écrit « 8 courts + 3 longs » là où le dépôt porte **7 + 4** — erreur d'arithmétique sur ma propre table de recensement, attrapée **avant toute écriture** par le garde de soustraction, parce qu'il comparait dans l'espace du **JSON** (guillemets échappés) et non dans celui du prompt décodé (règle du 01/11). ② **Mon inverse a mordu une seconde fois** : réutiliser les positions d'avant après une substitution qui **allonge** est faux — les occurrences suivantes ont glissé de la croissance cumulée. La forme exacte **par construction** est de découper en **segments** et de les rejoindre avec l'un ou l'autre motif ; là non plus rien n'a été écrit. ③ **J'ai annoncé « 0,5 s » dans le bloc du harnais sans l'avoir mesuré** : c'est la durée du **verdict** (0,52 s), le bloc en coûte **3,3 s** avec le témoin. *Ne jamais écrire un nombre non mesuré, une durée comprise.*
+
+⚠️ **ET DEUX DE MES NEUF SABOTAGES N'ONT RIEN PROUVÉ AU PREMIER JET, chacun pour une cause déjà consignée ici** : mon S4 portait `\s` dans une chaîne **brute**, donc un antislash littéral — motif jamais apparié, lot **vert à 17/17** (*un sabotage qui n'implémente pas la sémantique qu'il annonce ressemble à une borne qui ne mord pas*, 05/11) ; et mon S9 faisait dériver le libellé en `UAs`, dérive que le `.*` du `sed` **tolère** — **la borne avait raison, c'est mon sabotage qui visait à côté**, et refait sur un mot que le motif **exige**, ⑯ mord seule.
+
+🔌 **ET LE GARDE DES CATÉGORIES A MORDU AU BON MOMENT, SANS UNE LIGNE DE CÂBLAGE** : le recensement d'exécution a imprimé `1 non suivi(s) par git` avant le `git add` du témoin, puis le motif de répertoire l'a couvert tout seul — **témoins 21 → 22, exécutés 42 → 43, 0 orphelin**. C'est le motif du 11/11 (*un motif, jamais une liste*) et la règle du 23/11 (*un script neuf se rattache dans le même geste que son `git add`*), les deux payantes.
+
+📊 **Harnais mode défaut : `exit 0`, ZÉRO ✗, 4 min 37 s.** `--consignes` : `exit 0`, vocabulaire 336 → 337 noms techniques, **0 coquille**.
+
+🟢 **ET LA RÉTRACTATION DU 20/11 EST CORRIGÉE EN PLACE DANS `CLAUDE.md`, SANS EFFACER CE QU'ELLE DISAIT.** Elle affirmait *« il n'y a PAS de second gabarit plus petit »* : **ce gabarit existe, c'est la réponse à l'UA court**. Mes deux mesures de ce jour-là (244 puis 6 045) étaient **toutes les deux justes** ; ce qui ne valait rien était de les comparer. 🟢 Et ce qu'elle disait de **juste** est intact : la signature du mur porte sur le texte **aplati**, et une taille brute n'est pas une signature de gabarit — *a fortiori* maintenant qu'on sait d'où vient sa variance.
+
+### Ce qui reste faux dans des artefacts PUBLIÉS, et n'est PAS corrigé ici
+
+⚠️ **La SUBSTITUTION du matin était bonne, sa JUSTIFICATION est fausse — et la justification est publiée.** Remplacer `244 octets bruts` par `93 car. utiles` reste juste : un compte de caractères utiles est comparable d'un outil à l'autre, une taille brute ne l'est pas. Mais **trois artefacts affirment que le chiffre d'origine était faux**, ce qui ne l'est pas :
+
+1. le **📝 Journal des corrections** de `sources/veille/serafin-ph/2026-12-02_veille_SERAFIN-PH.docx` — un livrable publié ;
+2. le message du commit **`d6712b5`** (« un chiffre que `CLAUDE.md` RETRACTE était republié trois fois ») — immuable ;
+3. le paragraphe « classe neuve » de `2026-12-02_veille_SERAFIN-PH.fiche.md`, qui bâtit une classe sur cette causalité.
+
+📌 **Le ③ est amendé ce jour par une rature datée** (l'affirmation renversée est de ma main). Le ① demande un ordre « corrige » distinct et **n'est pas pris ici**. Le ② ne se réécrit pas.
+
+### Avocat du diable
+
+**L'alignement retire la DIVERGENCE, il ne retire pas la RÈGLE — et c'est la règle qui compte.** Un UA unique rend deux tailles brutes du pipeline comparables ; il ne les rend pas **citables**. Le gabarit embarque un identifiant de session, donc la taille varie encore d'une sonde à l'autre, et un lecteur extérieur qui sonderait depuis son navigateur lirait un troisième chiffre. **La seule grandeur qu'un document peut écrire reste le compte de caractères utiles**, et aucun témoin ne garde cela — c'est une règle de rédaction, pas un invariant mécanique.
+
+⚠️ **Et la moitié « sondeurs » du garde est PRÉVENTIVE** : les 7 partageaient déjà une seule valeur avant ce geste, donc aucune de ses bornes ne pouvait échouer sur le dépôt réel. Ce qui la sauve d'être décorative est le sabotage S1 et la borne ⑦ **fabriquée** — mais il faut le dire : seule la moitié « prompts » a attrapé un défaut existant.

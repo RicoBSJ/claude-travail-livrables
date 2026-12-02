@@ -1196,6 +1196,69 @@ if [ -f "$ROOT/jobs_config.json" ] && [ -f "$ROOT/outils/scripts/non_regression/
   fi
 fi
 
+# ---- UNE TAILLE BRUTE EST UNE PROPRIÉTÉ DE LA REQUÊTE, PAS DE LA PAGE (02/12/2026) ----------
+# POURQUOI. Le 02/12/2026 j'ai « corrigé » un chiffre JUSTE. La veille SERAFIN-PH du jour écrivait
+# que handicap.gouv.fr rend « 244 octets bruts » ; j'ai sondé la même page, lu 5 127, et conclu que
+# le document se trompait. LES DEUX ÉTAIENT JUSTES — même URL, même instant, même faisceau, seul
+# l'agent de navigateur changeant : -A "Mozilla/5.0" → 244 octets · l'UA d'aspirer.py → 5 127.
+# Facteur 21. Le gabarit anti-automate embarque un identifiant de session et s'étoffe avec l'UA :
+# sa taille BRUTE est une propriété de la REQUÊTE. La seule grandeur comparable d'un outil à
+# l'autre est le compte de CARACTÈRES UTILES — 93 dans les deux sondes.
+# ⛔ ET LA CONSIGNATION PORTAIT LA MÊME ERREUR DANS L'AUTRE SENS : la rétractation du 20/11 (« pas
+#    de second gabarit plus petit ») était fausse — ce gabarit EXISTE, c'est la réponse à l'UA court.
+# 🛡 CE QUI EST GARDÉ est l'invariant MÉCANIQUE sous la règle : une seule valeur d'UA chez tous les
+#    sondeurs ET dans tous les `-A` prescrits par les prompts. Sans elle, deux chiffres du même
+#    pipeline sont incomparables — et AUCUN prompt ne demande une taille à curl (mesuré : les 6
+#    lisent `%{http_code}` seul), donc le job a mesuré ses octets avec l'UA de SON prompt.
+# 📊 ÉTAT MESURÉ AVANT LE GESTE : sondeurs 7, UNE valeur (len 111) — cette moitié est PRÉVENTIVE et
+#    c'est dit ; prompts 11 occurrences dans 6 jobs, DEUX valeurs (7 courts + 4 longs), TROIS
+#    prompts portant les deux. Verdict réel : exit 1 · 6 écarts → exit 0 · 0 écart au versement.
+# ⛔ L'ALIGNEMENT EST MESURÉ SUR SON RISQUE : la commande des prompts ne lit que le CODE — 15 hôtes
+#    des plus cités du corpus, 30 sondes séquentielles espacées de 7 s, 0 code différent.
+# 🧪 DEUX APPELS, ET LE SECOND N'EST PAS DÉCORATIF : le VERDICT RÉEL sur le dépôt — une alerte que
+#    personne ne lit n'existe pas (27/10) — ET le témoin figé, dont tout le spécimen est FABRIQUÉ
+#    en tempfile (leçon du 17/11 : une borne dont le spécimen est une propriété vivante périme).
+if [ -f "$ROOT/jobs_config.json" ] && [ -f "$ROOT/outils/scripts/non_regression/ua_concordance.py" ]; then
+  echo "▶ Concordance des agents de navigateur — une taille brute est une propriété de la requête (aucun réseau, 3,3 s)"
+  UA_OUT="$CUR/ua_concordance.txt"
+  # ① LE VERDICT RÉEL, sur les scripts ET la config du dépôt, et sa ligne est REMONTÉE.
+  if env -i $PY "$ROOT/outils/scripts/non_regression/ua_concordance.py" --verdict \
+       "$ROOT/jobs_config.json" "$ROOT/outils/scripts" > "$UA_OUT" 2>&1; then
+    grep 'UA DES SONDES' "$UA_OUT"
+  else
+    cat "$UA_OUT"
+    echo "  ✗ DEUX AGENTS DE NAVIGATEUR COEXISTENT : deux chiffres d'octets du pipeline ne sont"
+    echo "    plus comparables. Mesuré le 02/12/2026 sur handicap.gouv.fr, même instant, même"
+    echo "    faisceau : -A \"Mozilla/5.0\" rend 244 octets, l'UA d'aspirer.py 5 127 — facteur 21,"
+    echo "    les DEUX justes. C'est cet écart qui a fait « corriger » un chiffre juste."
+    echo "    Aligne sur l'UA d'aspirer.py (c'est lui qui aspire le texte que les contrôles lisent)."
+    exit 1
+  fi
+  # ② LE TÉMOIN FIGÉ, et son garde de compte lit le DÉNOMINATEUR (bornes JOUÉES) — règle du 26/10.
+  if env -i $PY "$ROOT/outils/scripts/non_regression/ua_concordance.py" >> "$UA_OUT" 2>&1; then
+    tail -1 "$UA_OUT"
+    ATTENDU_UA=17
+    # ⚠️ ANCRE ROBUSTE À LA COLONNE ET SANS ACCENT : la dérive d'un libellé accentué a fait refuser
+    #    TOUS les pushs le 04/11. La borne ⑯ du témoin applique CE motif, lu dans CE fichier, à la
+    #    ligne qu'il imprime RÉELLEMENT — jamais une copie des deux côtés (règle du 15/10).
+    LU_UA=$(sed -n "s/^[[:space:]]*\([0-9]\{1,\}\)\/\([0-9]\{1,\}\) bornes de la concordance des UA.*/\2/p" "$UA_OUT")
+    if [ "$LU_UA" != "$ATTENDU_UA" ]; then
+      echo "  ✗ ${LU_UA:-0} borne(s) jouée(s), $ATTENDU_UA attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_UA à jour en disant pourquoi."
+      exit 1
+    fi
+  else
+    grep '✗' "$UA_OUT" | head -9
+    echo "  ✗ LE TÉMOIN DE LA CONCORDANCE DES UA NE TIENT PLUS. Ce qu'il garde : le prédicat"
+    echo "    STRUCTUREL (tout .py passant -A, tout -A d'un prompt) et non une liste — la borne ⑦"
+    echo "    FABRIQUE un sondeur absent du dépôt et exige qu'il soit déjà couvert ; la lecture par"
+    echo "    « ast » et non par motif, un -A en commentaire ou en docstring n'étant pas un appel ;"
+    echo "    le fait qu'un UA NON LISIBLE soit DIT et non tu ; et que les deux écarts, sondeur et"
+    echo "    prompt, soient nommés tous les deux."
+    exit 1
+  fi
+fi
+
 # ---- LA ROUTE D'ARCHIVE DES DEUX PAGES MURÉES DE handicap.gouv.fr (28/11/2026) --------------
 # POURQUOI. `handicap.gouv.fr` sert un gabarit anti-automate AVANT le routage sur ses pages de
 #    comité : `curl` et `aspirer.py` y rendent HTTP 200 · 93 caractères utiles, et l'outil de
