@@ -10132,3 +10132,63 @@ Ce document était **le plus scrupuleux de la série sur la FORME de ses réserv
 **L'alignement retire la DIVERGENCE, il ne retire pas la RÈGLE — et c'est la règle qui compte.** Un UA unique rend deux tailles brutes du pipeline comparables ; il ne les rend pas **citables**. Le gabarit embarque un identifiant de session, donc la taille varie encore d'une sonde à l'autre, et un lecteur extérieur qui sonderait depuis son navigateur lirait un troisième chiffre. **La seule grandeur qu'un document peut écrire reste le compte de caractères utiles**, et aucun témoin ne garde cela — c'est une règle de rédaction, pas un invariant mécanique.
 
 ⚠️ **Et la moitié « sondeurs » du garde est PRÉVENTIVE** : les 7 partageaient déjà une seule valeur avant ce geste, donc aucune de ses bornes ne pouvait échouer sur le dépôt réel. Ce qui la sauve d'être décorative est le sabotage S1 et la borne ⑦ **fabriquée** — mais il faut le dire : seule la moitié « prompts » a attrapé un défaut existant.
+
+---
+
+## 04/12/2026 — CRÉATION DE `muse-veille` : LA VEILLE MUSE CHARM, SAMEDI 8h03, ET LE SUJET A ÉTÉ VÉRIFIÉ AVANT D'ÊTRE PROGRAMMÉ
+
+**Ordre du propriétaire** : *« Tu es expert en accessoires high tech, en particulier l'application Muse et l'accessoire Muse Charm de chez Meta, programme une veille hebdomadaire tous les samedis à 8h03 afin de récolter l'ensemble des informations techniques de cet accessoire et surveiller la date de déploiement en France et ou en Europe, vérifie tes sources »*.
+
+### 🟢 LE PRODUIT EXISTE, ET C'EST MESURÉ AU DEGRÉ ① AVANT TOUTE ÉCRITURE
+
+L'ordre disait « vérifie tes sources », et c'était la première chose à faire : **la date du jour est postérieure de six mois à ma date de coupure de connaissances**, donc je ne savais rien de cet appareil et j'aurais pu programmer une veille sur un produit inexistant. Deux pages lues, `chercher.py` et `lire_page.py --autour` sur les copies aspirées, **aucune page en contexte** :
+
+| Source | Code | Car. utiles | Ce qu'elle porte au degré ① |
+|---|---|---|---|
+| `techcrunch.com` 01/12/2026 | 200 | 4 118 | « It costs **$299** » · taille et forme d'un **chronomètre** · annonce de **Mark Zuckerberg sur Threads** le mardi · boutiques Meta « **as early as Thursday** », d'après **Bloomberg** |
+| `the-decoder.com` 02/12/2026 | 200 | 6 876 | vente ouverte le **1ᵉʳ décembre**, boutiques le **3 décembre** · **écran OLED**, caméras, cellulaire · **12 mois de 5G Verizon inclus, aux États-Unis** · ni appels, ni visio, ni notifications ; WhatsApp vers contacts non fonctionnel · **l'UE et l'Allemagne ne peuvent pas l'acheter**, page produit allemande « **Not available** » · **Bloomberg** : lancement international « dans des pays sélectionnés l'année prochaine », **aucun pays nommé** · **l'agent Muse a ouvert au ROYAUME-UNI le 24 novembre 2026**, et **aucune date UE n'est annoncée** |
+
+🔴 **ET LE FAIT QUI STRUCTURE TOUTE LA VEILLE EST QUE L'APPAREIL ET L'AGENT N'ONT PAS LE MÊME PÉRIMÈTRE.** Muse Charm (l'appareil) est **États-Unis seulement** ; Muse (l'agent) a son **premier marché européen au Royaume-Uni depuis le 24/11/2026**. Les confondre produirait la phrase « Muse est disponible en Europe », **fausse pour l'appareil et imprécise pour l'agent** — et le Royaume-Uni n'est pas l'Union européenne. Le prompt porte ce fait, son appariement, et le motif ③ de son étape 5 bis le garde.
+
+🔴 **ET `meta.com` REND HTTP 400 À `curl`, MESURÉ SUR TROIS ADRESSES** — `/muse/`, `/muse/charm/`, `/de/muse/charm/` —, avec `curl` en code de sortie **0** : c'est un **gabarit anti-automate**, pas une absence de page. `01net.com` rend **403** de même. ⛔ **Conséquence écrite dans le prompt** : ne jamais conclure « page officielle inaccessible » ni « produit non référencé » sur la foi de ce 400, qui est exactement le défaut du 18/10 (une source valide écartée sur un code de transport). Et conséquence sur le contrôle des noms propres : « Muse Charm » peut être **absent de toutes les pages lues** sans que la note se trompe, puisque la page officielle n'est pas lisible — la borne des pages non lues est donc **structurelle** pour cette série, pas théorique.
+
+⛔ **CE QUI N'EST PAS ÉTABLI, ET LE PROMPT L'INTERDIT EXPLICITEMENT** : la **cause** du retard européen. Des analyses de presse l'attribuent au **règlement Batteries** et aux restrictions de l'UE sur les fonctions d'IA, par analogie avec le lancement bloqué de Ray-Ban Display. **Meta ne l'a pas confirmé pour le Charm, et cette attribution n'a PAS été lue au degré ① le 04/12.** Le motif ④ de l'étape 5 bis exige qu'une telle phrase nomme sa publication et soit formulée comme une hypothèse de presse. ⚠️ **Et j'ai failli l'écrire comme un fait** : c'est le résumé d'un moteur de recherche qui me l'a servie, pas une page lue — *un résumé de recherche n'est pas un degré ①*, et c'est la quatrième fois que ce dépôt le paie.
+
+### 📚 SOURCES RÉCURRENTES TESTÉES, parce qu'un prompt qui désigne des sources non testées est ce que ce dépôt interdit
+
+`about.fb.com/news/` **200 · 8 310** (salle de presse officielle, index) · `theverge.com/meta` **200 · 12 146** · `techcrunch.com/tag/meta/` **200 · 5 153** · `frandroid.com/marques/meta` **200 · 4 757** — cette dernière étant la **seule source francophone** du lot, et donc celle qui porte l'angle France. `meta.com/*` **400** · `01net.com/actualites/` **403**.
+
+### 🟢 LES SIX GESTES, ET AUCUN SCRIPT NE LES FAIT
+
+| # | Geste | Mesure |
+|---|---|---|
+| ① | `jobs_config.json` | **55 → 63 lignes, +22 960 octets** ; prompt de **22 445 octets** ; sha de soustraction `1304627fcd3032a4` **identique** à l'avant → fichier **non reformaté** |
+| ② | `case BUDGET` de `run_job.sh` | **537 → 538 lignes, +1 734 octets**, soustraction exacte. **Et la justification est sur SA ligne** — la création du 07/11 avait collé l'historique de serafin en queue de la ligne neuro |
+| ③ | liste `JOBS` de `setup_launchd.sh` | **179 → 180, +18 octets**, soustraction exacte |
+| ④ | `.plist` écrit et chargé | `StartCalendarInterval` = **Weekday 6 · Hour 8 · Minute 3**, `launchctl` le liste, **aucun orphelin** |
+| ⑤ | `SKILL.md`, aux **trois** endroits | **61 → 63, +203 octets** ; `coherence_skill.py` passe de 6 à **7 jobs · 0 écart** |
+| ⑥ | `refaire_classeur.py --refaire` | `2026-12-04_Les 7 Jobs.xlsx`, ancien archivé, `CLASSEUR` repointé, `--verifier` **exit 0** |
+
+🔴 **ET `--refaire` REFUSE DE PARTIR SUR UN JOB NEUF — comportement juste, mesuré, et déjà consigné le 07/11** : la colonne « Type » est **reportée** de l'ancien classeur, donc un id inconnu la laisse vide et le script sort. Le chemin est d'ajouter la ligne au classeur courant **puis** `--refaire`. Libellé **emprunté et non inventé** : `Veille`, qui est celui d'`imac-veille`, l'analogue le plus proche — les seuls libellés attestés dans les quatre archives sont `Veille`, `Veille — réglementaire`, `Veille HAS + quiz + infographies`, `Contrôle qualité` et `Leçon — parcours N`.
+
+🟢 **ET L'ARCHIVE A ÉTÉ RESTAURÉE À SON ÉTAT D'ORIGINE, parce que `--refaire` fait un `shutil.move` du fichier DANS L'ÉTAT OÙ IL EST.** Ma ligne transitoire se serait donc retrouvée archivée dans un classeur **intitulé « Tes 6 jobs » et portant 7 lignes** — un état qui n'a jamais existé, exactement les deux classeurs transitoires retirés le 27/10. L'archive est remise au **sha256 d'origine `6ac086e0e0e1f91f`**, et git a reconnu un **rename pur** (`R`), ce qui le prouve.
+
+### 🧪 LE PROMPT NAÎT CONFORME, VÉRIFIÉ MÉCANIQUEMENT ET NON PAR RELECTURE
+
+**13 gardes du harnais joués sur le prompt avant son insertion**, tous verts : il teste des URL (`-w "%{http_code}"`) donc il porte le **décompte des liens** au littéral, l'**appel du contrôle des noms propres**, sa **ligne de récapitulatif** et la **borne des pages non lues** ; il aspire donc il prescrit `lire_page.py --autour` ; il parle de `new TextRun` donc il prescrit `children: [new TextRun` ; sa ligne `require` porte `Table, TableRow, TableCell` ; il porte l'assertion de volume `CORPS MANQUANT`, le faisceau `--cacert "$CA"` et l'interdiction de `-k`.
+
+🟢 **ET SON UNIQUE `-A` EST L'UA ALIGNÉ, len 111, conforme au garde posé le 02/12** — c'est-à-dire **avant-hier** : la règle « une taille brute est une propriété de la requête » vient d'un incident où deux UA rendaient 244 contre 5 127 octets pour la même page. Le prompt porte **cette règle même**, parce que sa première mesure l'a immédiatement rencontrée : `handicap.gouv.fr` et `meta.com` sont deux gabarits anti-automate, et une veille matérielle lira des pages de constructeur qui en servent.
+
+⛔ **L'ASSERTION DE TABLEAU EST EN AVERTISSEMENT, PAS BLOQUANTE, ET L'ÉTAPE 5 BIS AUSSI — règle du 14/10 appliquée honnêtement.** Cette série n'a **aucune édition** : le plancher de 4 tableaux vient de la **structure prescrite**, pas d'une mesure, et les quatre motifs du 5 bis n'ont pu être validés sur **rien**. *Un balayage rétrospectif ne valide pas un motif bloquant*, et ici il n'y a même pas de balayage possible. Les deux portent donc leur **critère de promotion écrit** : après la 3ᵉ édition pour le 5 bis, après la 4ᵉ pour les tableaux, rejouer sur les éditions réelles et ne passer en bloquant que ce qui est à **zéro faux positif**. ⛔ **Et le job n'est PAS ajouté au `CAS` du harnais**, qui exige un `sys.exit` et un plancher au littéral : l'y mettre aurait rendu bloquant un plancher mesuré sur rien.
+
+⛔ **ET LE PRÉDICAT DES LETTRES DE L'ARTICLE 5 NE L'ATTRAPE PAS, vérifié et non supposé** : il exige « AI Act » **et** « pratiques interdites », et le verdict réel rend **1 prompt concerné · 0 écart** — `muse-veille` n'y entre pas, ce qui est juste : il parle de réglementation européenne sans traiter la nomenclature de l'article 5.
+
+### 📐 LE PLAFOND — 4,00 $, PREMIÈRE CALIBRATION ET NON BESOIN MESURÉ
+
+Quatre mesures : ① le seul autre job **créé** ici, `neuropsychologie-lecon`, a reçu 4,00 $ ; ② `controle-livrables` tourne à 4,00 $ et consomme **69 %** ; ③ `imac-veille`, l'analogue par le genre, a fait **2,5460 $ en 24 tours (64 % de 4 $)** à son dernier run **complet**, le 01/11 ; ④ série neuve, pas de N-1, et des sources de repli à cause du 400 de `meta.com`. ⚠️ **Contre-argument mesuré quatre fois sur ce dépôt : LE COÛT SUIT LE PLAFOND.** Cumul **mesuré en exécutant le vrai bloc `case` : 7 jobs · 38,00 $**, id inconnu → **2,00 $**. **Pour annuler : retirer la ligne, rien d'autre.**
+
+### ⚠️ CE QUE CETTE CRÉATION NE FAIT PAS, ET IL FAUT LE DIRE
+
+- **Le dossier `sources/veille/muse/` n'existe pas encore** : c'est le job qui le créera. Il est couvert par la liste blanche d'auto-push (`sources/veille`) et par la catégorie `LIVRABLES` du hook — **mesuré : 793 livrables, 0 sans catégorie** —, et `controle_livrable_du_job.py --table` attribue déjà **`muse → muse-veille` par la config**, donc ㊳ verra la première édition.
+- **Aucun créneau n'a encore tourné** : tout ce qui précède est une mesure du **dépôt**, pas du job. Le premier verdict réel sera celui du **samedi 6 décembre 2026 à 8h03**.
+- **Le sujet est volatil par nature** : un déploiement européen peut être annoncé n'importe quel jour, et la veille est précisément là pour cela. Mais l'inverse est le risque réel — **une série qui ne dit rien pendant des semaines**, parce que rien ne bouge. Le prompt l'anticipe : « aucun changement depuis l'édition du JJ/MM/AAAA » est une **information**, pas un vide, et la semaine creuse est assumée par écrit.
