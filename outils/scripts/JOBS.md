@@ -10397,9 +10397,9 @@ Après repointage, `controle_attributions.py` rendait `1,499 → OK` **et** `1,4
 
 | valeur | motif actuel | motif corrigé `(?![\d,])(?!\.\d)` | ce que la page écrit |
 |---|---|---|---|
-| `1,499` | TROUVE | TROUVE | `1,499' for the model'` |
-| `1,699` | **absent** | **TROUVE** | `1,699'. Education pr'` |
-| `1,449` | **absent** | **TROUVE** | `1,449'. Latest MacBo'` |
+| `1,499` | TROUVE | TROUVE | `1,499 for the model with a` |
+| `1,699` | **absent** | **TROUVE** | `1,699. Education pricing` |
+| `1,449` | **absent** | **TROUVE** | `1,449. Latest MacBook Pro` |
 
 ⛔ **Et la contre-épreuve tient** : sur `« le prix est 1,6995 euros et 1,699.5 aussi »`, les **deux** motifs rendent `False` — le correctif n'ouvre pas la garde qui existe pour empêcher l'appariement d'un préfixe.
 
