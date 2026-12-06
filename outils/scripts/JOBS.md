@@ -10367,3 +10367,82 @@ Cinq lignes de prix (`1 092–1 149 €`, `1 349–1 649 €`, `1 099 € (promo
 ### Ligne d'avocat du diable
 
 **Ce document est substantiellement juste là où un contrôle le garde, et faux là où aucun ne regarde.** Les cinq lignes de grille et les trois prix US sont exacts au caractère — et `controle_faits_imac.py`, écrit pour eux, lit **zéro**. Les deux URL de source sont **fabriquées** — et A6 les exempte parce que le document les déclare `✅`. La rubrique Sources porte onze entrées — et le décompte lit **zéro**, en le disant sur un flux que personne ne lit. ⚠️ **La conclusion inconfortable est que le taux de verdicts verts de ce dépôt mesure de moins en moins le document et de plus en plus la portée des contrôles** : quatre passes inertes, un contrôle inerte, un décompte aveugle, sept pages sur onze non lues — et `✓ 0 bloquant`.
+
+---
+
+## 06/12/2026 — Correction de la veille iMac du 06/12 : DOUZE MARQUEURS, CINQ RELATIONS REPOINTÉES, ET UN DÉFAUT DE LA PASSE D TROUVÉ EN CORRIGEANT — UN NOMBRE EN FIN DE PHRASE LUI EST INVISIBLE
+
+Ordre : « corrige la veille imac ». Sauvegarde au scratchpad **d'abord** (sha `5974d07dd0c676b4`), patch du XML en un seul script depuis la sauvegarde intacte, garde par **soustraction dans l'espace du XML** (règle du 01/11), puis fiche amendée, consignation, commit, push.
+
+### Mesures du geste
+
+| | |
+|---|---|
+| sha du `.docx` | `5974d07dd0c676b4` → **`77dd8baa9089b1c9`** |
+| `document.xml` | 30 793 → **40 382** octets (+9 589) |
+| Texte utile | **6 239 → 12 495** caractères |
+| Marqueurs | **12**, tous **dernier run de leur paragraphe**, **0** dans un hyperlien, **0** nommant la section du journal, **0** portant une taille annoncée |
+| Relations repointées | **5** — macrumors ×3, 9to5mac ×2 |
+| Journal | **1** section datée `📝 Journal des corrections — 6 décembre 2026`, 9 entrées |
+| Lignes ajoutées | `🔗 Liens : 11 testés · 6 retenus · 5 écartés (codes : 200×6 · 403×2 · 000×2 · 202×1)` et `👤 Noms propres : 6 interrogés · 4 non retrouvés · 5 page(s) non lue(s)` |
+| Garde | **soustraction exacte** : retirer les 12 marqueurs, les substitutions de texte, les deux lignes et le journal, et remettre les deux cibles, rend le `document.xml` **ET** les `rels` d'avant **à l'octet** |
+
+### 🔴 CE QUE LA CORRECTION A TROUVÉ ET QUE L'AUDIT N'AVAIT PAS VU : LA PASSE D EST AVEUGLE À UN NOMBRE ÉCRIT EN FIN DE PHRASE
+
+Après repointage, `controle_attributions.py` rendait `1,499 → OK` **et** `1,449`, `1,699` → `A VERIFIER … absente des pages citees`, sur un paragraphe dont la page citée est lue et porte les trois. La page écrit : *« The iMac with M6 starts at $1,499 for the model … starts at $1,699. Education pricing starts at $1,449. »*
+
+**Cause, une ligne** : le regard-avant de `ou_trouve_nombre()` est `(?![\d.,])`, et le groupe optionnel `(?:[.,]0+)?` ne peut pas consommer un `. ` (il exige des chiffres après le point). Donc `$1,499 for` **passe** et `$1,699.` **échoue**.
+
+🧪 **Prouvé causalement sur une copie, le contrôle du dépôt intouché** :
+
+| valeur | motif actuel | motif corrigé `(?![\d,])(?!\.\d)` | ce que la page écrit |
+|---|---|---|---|
+| `1,499` | TROUVE | TROUVE | `1,499' for the model'` |
+| `1,699` | **absent** | **TROUVE** | `1,699'. Education pr'` |
+| `1,449` | **absent** | **TROUVE** | `1,449'. Latest MacBo'` |
+
+⛔ **Et la contre-épreuve tient** : sur `« le prix est 1,6995 euros et 1,699.5 aussi »`, les **deux** motifs rendent `False` — le correctif n'ouvre pas la garde qui existe pour empêcher l'appariement d'un préfixe.
+
+🔴 **Même famille que l'incident du 10/10/2026 que l'en-tête du contrôle documente sur vingt lignes, et dans la MÊME fonction** : un nombre réellement présent sort avec le libellé d'un nombre réellement absent. Là c'était `re.escape` et l'espace du séparateur de milliers ; ici c'est le **point final d'une phrase**.
+
+📊 **Portée** : sur ce document, **exactement 2 des 9 valeurs de D changent** — `1,449` et `1,699`, les deux que j'avais vérifiées au degré ① à la main ; les 7 autres restent absentes **à bon droit** (codes HTTP et prix Windows). Mécanisme compté sur les 6 pages lues : **35 nombres suivis d'un point final sur 2 674**. ⛔ **Portée sur les 341 documents NON mesurée** — il faudrait rouvrir leurs pages, donc du réseau, non ordonné. **Contrôle non touché.**
+
+### Ce qui a été corrigé dans le document
+
+1. **Cinq relations repointées**, pas deux. Les deux adresses 404 étaient portées par **3 + 2** relations, et **re-sondées le 06/12 avant tout geste** : `404 · 200 · 404 · 200`. Aucun texte visible ne portait ces adresses, donc le repointage ne change rien à la lecture — c'est pourquoi un marqueur le dit.
+2. **Attribution des trois prix US scindée.** `9to5Mac 27/10` n'écrit que *« The M6 iMac starts at $1,499 »* — `1,699` et `1,449` y sont **④ ABSENT**, fenêtre lue. Les trois montants sont **justes**, leur attribution au 27/10 ne l'était pas.
+3. **Cinq codes HTTP faux**, mesurés une adresse à la fois : `apple.com/…/buy-mac/imac` **000 (28)**, `fnac.com` **403** (deux libellés), `darty.com` **403**, `amazon.fr` **202** — tous écrits « HTTP 200 … ✅ ». Corrigés, et leur `✅` passé en `⚠`.
+4. **Prix Windows.** Les cinq lignes étaient attribuées à trois **racines de site** ; `hp.com/fr-fr/` est lue (7 897 car.) et ne porte **ni « OmniStudio », ni `27-cw0030nf`, ni 899, ni 949, ni 1 099, ni 1 149, ni 1 199** — 7 motifs absents sur 7. « Cdiscount » est nommé **sans aucune adresse**. Les montants ne sont **ni confirmés ni démentis**, et les marqueurs le disent.
+5. **Rumeur OLED.** `Kuo` et `Ming-Chi Kuo` sont absents des **SIX** pages lisibles — pas des quatre : les deux racines de site le sont aussi (62 120 et 16 995 car.). `OLED` y figure au degré **①**, mais ses occurrences concernent le **MacBook Pro PROLED** et l'**iPad mini OLED**, et `20 pouces` comme `20-inch` y sont absents. **Un jeton présent n'est pas un sujet traité.** L'affirmation est **conservée**, son attribution marquée non vérifiée.
+6. **Les deux lignes de récapitulatif**, ajoutées, avec une entrée de journal qui dit qu'elles viennent de la **correction** et non du job.
+7. **La déclaration de ㊳** : échec du run **ET** relecture hors du job, l'exemption étant en ET.
+
+### 🟢 Verdicts, avant → après
+
+| Contrôle | Avant | Après |
+|---|---|---|
+| ㊳ | **⛔ REFUSÉ** (0 contrôle tracé, échec non déclaré) | **✓ ACCEPTÉ** sur déclaration |
+| `controle_attributions.py` | exit 0 · 0 bloquant · **7** pages non lues | **exit 0 · 0 bloquant** · **4** pages non lues |
+| `controle_faits_imac.py` | **0 prix en dollars lu** | **6 prix lus · 0 contradiction** |
+| `controle_noms_propres.py` | 2 non retrouvés · 7/11 non lues | **4 non retrouvés sur 6 · 5/11 non lues** |
+| `controle_edition_precedente.py` | exit 0 · ① `À RELIRE « Lenovo »` | **inchangé** |
+| `controle_decompte.py` | **exit 2 · LISTE NON RECONNUE** | **inchangé, délibérément** |
+| `controle_integrite_livrables.py` | — | **exit 0** |
+| gate `--docs` | (㊳ refusait) | **exit 0** |
+
+⛔ **LE TITRE `7. Sources` EST LAISSÉ TEL QUEL, ET C'EST UNE DÉCISION.** Le renuméroter ferait passer le décompte au vert et **masquerait le défaut du dépôt** au lieu de le corriger : c'est le dépôt qu'il faut réparer, pas la note. Une entrée du journal du document le dit, pour que personne ne le « corrige » plus tard par méprise.
+
+🔴 **ET `controle_faits_imac.py` EST PASSÉ DE 0 À 6 PRIX LUS PARCE QUE J'AI REFORMULÉ UNE LIGNE, PAS PARCE QUE J'AI VOULU LE SATISFAIRE.** Sa moitié « grille M6 » reste à **0 ligne lue** : la mise en cellule du tableau n'a pas changé, et je ne l'ai pas changée pour arranger un contrôle. Les 6 prix lus rendent **0 contradiction**, ce qui corrobore les trois montants par un chemin indépendant de ma mesure à la main.
+
+### 🔴 Mes propres défauts, aucun trouvé par la relecture
+
+1. **Ma première déclaration pour ㊳ n'a pas suffi.** J'avais écrit « les contrôles … ont été **passés à la main** », forme que `RELU_DIT` n'apparie pas — ses formes attestées sont « vérifiés à la main », « contrôles rejoués », « relue à la main ». **Le défaut était dans mon libellé, pas dans le contrôle** ; j'ai lu le motif au littéral au lieu de le deviner, et **rejoué le patch depuis la sauvegarde**, jamais par-dessus (règle du 25/10).
+2. **`exit=$?` après un tuyau.** J'ai lu `exit=0` sur un ㊳ qui imprimait `⛔ REFUSÉ` : le code lu était celui de `tail`. **Mon propre piège, celui du 15/10, repayé.**
+3. **Deux `grep` ancrés en `^` sur des lignes indentées** m'ont fait croire qu'un signalement `À RELIRE « Lenovo »` avait disparu après correction, et qu'un lot de 7 motifs était absent. Les deux fois : **mon invocation, pas l'outil** (règle du 25/10), deux fois dans la même séance.
+4. **Un chemin de cache déduit à la main, faux.** J'ai recalculé le nom de fichier de `hp.com/fr-fr/` au lieu de lire celui qu'`aspirer.py` **imprime** : `chercher.py` a rendu `[Errno 2] No such file or directory` sur chaque requête **et une ligne de synthèse « 7 requête(s) · 7 absente(s) »**. **Le tool a été honnête, sa synthèse non** : lire ce « 7 absentes » comme une mesure aurait été une fausse accusation à sept têtes.
+5. **Mon vérificateur d'ancres était faux avant les ancres.** Un détour par `unicode_escape` abîmait l'UTF-8 (`## RÃ©sumÃ©`) et accusait une ancre juste. Relu **par `ast`** — comme le dépôt lit les UA depuis le 02/12 —, il a rendu la vraie liste : **6 ancres fautives sur 23**, dont **4 visaient du texte de `JOBS.md` et non de la fiche**, que j'avais confondus.
+6. **Quatre de mes ratures de tableau n'avaient pas de marque datée**, et `controle_convention_fiches.py` les a refusées (**3 écarts**). Le contrôle avait raison ; corrigées, **0 écart**.
+
+### Ligne d'avocat du diable
+
+**La correction a rendu le document plus honnête et le dépôt plus aveugle d'un cran de plus.** Elle lève le refus de ㊳ et réactive la moitié « prix US » d'un contrôle, mais elle laisse **deux** cécités mesurées en place et non ordonnées — le décompte qui lit zéro sur onze entrées, et une passe D qui dira « absente » d'un nombre écrit en fin de phrase. ⚠️ **Et la seconde est la plus coûteuse des deux** : elle ne se voit pas, elle est **non bloquante**, et son effet est de faire écrire une réserve sur un chiffre **juste** — c'est-à-dire exactement ce que j'ai failli faire ici, et ce que l'incident du 10/10 avait déjà fait faire une fois.
