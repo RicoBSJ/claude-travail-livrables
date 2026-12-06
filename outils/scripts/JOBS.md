@@ -10446,3 +10446,132 @@ Après repointage, `controle_attributions.py` rendait `1,499 → OK` **et** `1,4
 ### Ligne d'avocat du diable
 
 **La correction a rendu le document plus honnête et le dépôt plus aveugle d'un cran de plus.** Elle lève le refus de ㊳ et réactive la moitié « prix US » d'un contrôle, mais elle laisse **deux** cécités mesurées en place et non ordonnées — le décompte qui lit zéro sur onze entrées, et une passe D qui dira « absente » d'un nombre écrit en fin de phrase. ⚠️ **Et la seconde est la plus coûteuse des deux** : elle ne se voit pas, elle est **non bloquante**, et son effet est de faire écrire une réserve sur un chiffre **juste** — c'est-à-dire exactement ce que j'ai failli faire ici, et ce que l'incident du 10/10 avait déjà fait faire une fois.
+
+---
+
+## 06/12/2026 — `corrige la passe D` : un nombre écrit en FIN DE PHRASE était déclaré absent d'une page qui le porte
+
+**Ordre** : `corrige la passe D`. Le défaut avait été trouvé et mesuré la veille au soir, en corrigeant la veille imac du 06/12, et consigné « contrôle non touché, remède non ordonné ».
+
+### Le défaut, et sa cause exacte
+
+`controle_attributions.py:773` (avant correctif) construisait le motif de recherche d'un nombre ainsi :
+
+```python
+corps_n = re.sub(r"\\?[   ]", "[   ]?", re.escape(n))
+motif = re.compile(r"(?<![\d.,])" + corps_n + r"(?:[.,]0+)?(?![\d.,])")
+```
+
+Le regard-avant `(?![\d.,])` interdit tout chiffre, **point** ou **virgule** après le nombre. Le point et la virgule y sont pour une raison **juste** : « 1,699 » ne doit pas être trouvé dans « 1,699.5 » ni dans « 1,699,5 », qui sont d'**autres valeurs**. Mais la classe ne distingue pas un **séparateur décimal** d'une **ponctuation**, et le groupe `(?:[.,]0+)?` de l'exemption ㉕ **ne peut pas consommer un point suivi d'une espace** : il exige des chiffres après le point.
+
+**Conséquence** : un nombre écrit en fin de phrase sortait en `A VERIFIER … absente des pages citees` alors que la page **lue** le porte.
+
+### L'incident, mesuré sur la même phrase de la même page
+
+Page `macrumors.com/2026/11/06/ipad-mini-oled-and-m6-imac-available-today/`, lue, 63 748 caractères utiles :
+
+| valeur | contexte sur la page | verdict avant | verdict après |
+|---|---|---|---|
+| `1,499` | `starts at $1,499 for the model with a` | ✅ OK | ✅ OK |
+| `1,699` | `configuration starts at $1,699. Education` | ⛔ absente des pages citees | ✅ OK |
+| `1,449` | `Education pricing starts at $1,449. Latest` | ⛔ absente des pages citees | ✅ OK |
+
+**Le discriminant n'était pas la page, c'était la ponctuation finale.** Et la direction d'erreur est la plus coûteuse : la passe D fait écrire une réserve sur un chiffre **juste** — ce que le défaut du 10/10/2026 avait déjà fait faire une fois, **dans la même fonction**.
+
+### Le correctif, et pourquoi DEUX constantes
+
+```python
+FIN_NOMBRE  = r"(?![\d])(?![.,]\d)"
+FIN_VERSION = r"(?![\d])(?!\.\d)"
+```
+
+Trois sites de `ou_trouve_nombre()` les emploient : `motif`, `motif_v`, et `ma` (la variante de locale ㉟).
+
+⛔ **Deux constantes et non une, sur mesure** : `motif_v` n'a **jamais** eu la virgule dans sa classe (`(?![\d.])`) — un numéro de version ne s'écrit pas avec une virgule. Lui donner `FIN_NOMBRE` serait un **DURCISSEMENT** : « v18 » cesserait d'être trouvé dans « v18,5 », c'est-à-dire la direction d'erreur **inverse**, celle qui **ajoute** des réserves. Chaque site reçoit l'affaiblissement **minimal de sa propre classe**, et une borne **ACCEPTÉE** du témoin interdit de les unifier.
+
+⛔ **Et les TROIS sites de la passe C2 ne sont pas touchés** (`controle_attributions.py` ~1396, ~1397, ~1459), sur décision bornée : la même détente y rend l'**acquittement** plus facile — « la page la porte », « la page porte maintenant X » —, c'est-à-dire la direction du **FAUX NÉGATIF**, que le correctif du 11/10/2026 qualifie lui-même de « plus grave que le faux positif corrigé le même jour ». Les y porter demande un balayage du corpus **avec réseau** : non fait, non ordonné.
+
+🔍 **Le recensement a trouvé une TROISIÈME graphie de la même borne** : `instrumentation_seule()` (ligne 1523, ㊲) écrit `(?<![0-9])…(?![0-9])` — **chiffres seuls**, donc **sans** le défaut. Recensée, non touchée, et déclarée connue du témoin.
+
+### Non-régression : PROUVÉE PAR CONSTRUCTION, et c'est elle qui remplace le balayage
+
+La nouvelle borne est un **affaiblissement STRICT** de l'ancienne. Mesuré sur les **324 suffixes de deux caractères** (alphabet : espace, point, virgule, les dix chiffres, deux lettres, euro, insécable, fin de chaîne) :
+
+- **0 cas** « ancienne trouve, neuve non »
+- **18 cas** gagnés
+
+Donc la **seule** transition possible est `absent → trouvé`, **jamais l'inverse**. Un balayage des 341 documents demanderait le réseau en séquentiel strict — 26 min pour 1 378 adresses le 20/11 — et il n'a **pas** été fait : la monotonie tient sa place, et elle est **plus forte**, puisqu'elle couvre aussi les documents à venir.
+
+### Les deux sens sur le document RÉEL, deux passages séquentiels
+
+`controle_attributions.py sources/veille/imac/2026-12-06_veille_imac.docx`, contrôle intact puis corrigé, jamais en parallèle :
+
+- **6 → 4** valeurs chiffrées à relire en D (sur 9)
+- **3 lignes changent**, les trois dans le bon sens, `exit 0` et **0 bloquant** aux deux passages
+- 🟢 **La troisième est le gain que le témoin seul n'aurait pas prouvé** : `1,499` passe de MacRumors à **9to5Mac**, qui écrit « starts at $1,499**,** the same price as before » — la **virgule de LISTE** que l'ancienne borne refusait. Le gain mesuré au témoin (borne ⑫) existe donc aussi en production.
+- ⚠️ **Et les deux passages ont lu des instantanés légèrement différents** : 9to5mac 17 244 → 17 264 caractères utiles, macrumors 63 784 → 63 748. Ces ±20 et ±36 caractères ne peuvent pas expliquer les trois changements — la phrase citée est inchangée — et la monotonie **interdit** le sens inverse. Il faut le dire : la mesure de production **corrobore**, elle ne **prouve** pas ; ce qui prouve est la monotonie.
+
+### Le témoin — `non_regression/passe_d_fin_phrase.py`
+
+**25 bornes, aucun réseau, aucun tiers, 0,17 s mesurées** (0,17 · 0,18 · 0,16). Pages **fabriquées** dans le témoin : ce lot ne peut périmer ni sur la panne d'un site ni sur la correction d'un livrable — ce qui a bloqué **tous** les pushs du dépôt les 15, 22 et 23/10, le 04/11 et le 22/11.
+
+⛔ **Rien n'est recopié** : les deux constantes **et la fonction entière** sont **extraites** du contrôle (de `def variantes_locale` à `def ligne_logique_apres`) et exécutées. La seule chaîne écrite dans le témoin est l'**ancienne** borne, qui n'existe plus à ce site : c'est un fait **historique fabriqué**, et il est dit tel.
+
+**NEUF bornes doivent être ACCEPTÉES** : ⑤ ⑥ ⑦ ⑧ (chiffre collé, décimale anglaise, décimale française, centimes non nuls), ⑨ (le regard-**arrière** est intact), ⑩ ⑪ (l'exemption ㉕ « ,00 » / « .00 » préservée), ⑲ ⑳ (les deux constantes restent distinctes).
+
+🟢 **Et ㉓ dit ce que le témoin ne prouve PAS** : l'affaiblissement de `motif_v` est **PRÉVENTIF et NON SÉPARABLE**, parce que `motif` couvre **tous** ses cas sur les 324 suffixes. C'est la règle du 12/11 (« mesurer la contribution de chaque borne séparément ») appliquée **contre moi**, au lieu de vendre un gain.
+
+**Câblage** : bloc `0 terdecies` de `non_regression.sh`, dans le **chemin commun** — donc en mode défaut **et en `--docs`**, qui est la porte des pushs de job. `ATTENDU_PD=25` lit le **dénominateur** (règle du 26/10), ancre robuste à la colonne (mon défaut du 04/11). **Trois exigences de ligne** en plus du code de sortie, parce qu'**une borne qui passe n'imprime rien** : sans elles le log ne garde aucune trace de ce qui a été mesuré.
+
+### Treize sabotages, treize refus — et chacune des 25 bornes est couverte
+
+| sabotage | bornes qui mordent |
+|---|---|
+| S1 `FIN_NOMBRE` remis à l'ancienne classe | ② ③ ⑫ ⑭ ⑯ ㉓ |
+| S2 `FIN_NOMBRE` élargi (garde séparateur retirée) | ⑥ ⑦ ⑧ |
+| S3 `FIN_VERSION` unifié à `FIN_NOMBRE` | ⑲ ⑳ |
+| S4 la variante de locale remise en littéral | ⑰ ⑱ |
+| S5 une **quatrième** forme posée au site C2 | **㉕ seule** |
+| S6 l'appel de la passe D retiré | **㉔ seule** |
+| S9 le regard-**arrière** élargi | **⑨ seule** |
+| S10 borne de droite **supprimée** | ⑤ ⑥ ⑦ ⑧ ㉒ |
+| S11 borne de droite **durcie** (espace ajoutée) | ② ③ ④ ⑩ ⑪ ⑫ ⑭ ⑮ ⑯ ㉓ |
+| S12 exemption ㉕ « ,00 » retirée | ⑩ ⑪ |
+| S7 lot amputé d'une borne | auto-test seul **exit 0** en lisant « 24/24 », harnais **exit 1** sur `ATTENDU_PD` |
+| S8 un `print` affirmatif retiré | l'**exigence de ligne** du harnais |
+| S13 les deux constantes **supprimées** du contrôle | ① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩ ⑪ ⑫ ⑬ ⑭ ⑮ ⑯ ⑲ ⑳ ㉑ ㉒ ㉓ (21) |
+
+Le passage **pré-correctif** du témoin rendait `11/25` : il couvre les mêmes bornes, et c'est lui qui a prouvé que l'incident est bien celui qu'on décrit.
+
+Chaque sabotage **prouve d'abord qu'il a modifié le fichier** (sha256 avant → après) et le restaure au **sha256 identique**.
+
+### Mes défauts, aucun trouvé par la relecture
+
+🔴 **① Mon premier témoin PLANTAIT au lieu d'accuser.** La vérification « les constantes ont quitté la tranche » était un `assert` de module : **un plantage n'imprime aucun `✗`**, donc ni le détail ni le compte ne se voyaient mordre — les règles du 05/11 et du 12/11, repayées. `borne()` convertit désormais **toute** exception en `✗` nommant son type, et la vérification est une borne (①).
+
+🔴 **② Et le LIBELLÉ d'une borne ne doit rien calculer.** Mon ㉓ calculait son nom (`%d/%d de ses cas`) **hors** du `try` : il plantait avant d'entrer dans le garde, donc le témoin mourait sur la borne même qui devait parler.
+
+🔴 **③ Mon ㉕ était AVEUGLE À LA FORME QU'IL CHERCHAIT, et c'est le sabotage qui l'a dit.** Sa classe `\(\?!\[[\d0-9.,-]*\]\)` n'appariait pas `(?![\d,;])` : le sabotage S5 posait une **quatrième** forme au site C2 et le lot restait **VERT à 25/25**. *Un prédicat qui ne reconnaît qu'une forme de ce qu'il cherche est aveugle aux autres* (11/11). Il relève désormais **tous** les regards-avant des lignes qui **compilent** un motif, puis filtre sur « nomme-t-il des chiffres ? » — mesuré : **6 regards-avant compilés, dont 4 de nombre**, `(?![\wÀ-ÿ])` et `(?!\.\s)` écartés à bon droit.
+
+🔴 **④ Et ce recensement devait être un recensement d'USAGES, pas textuel** : la ligne 34 du contrôle **cite** `(?![0-9.,])` dans une docstring pour en parler, et un test textuel **accusait sa propre documentation** — le piège de la coquille citée qui s'immunise elle-même (27/10). Seules les lignes portant `re.compile` ou `re.finditer` sont relevées.
+
+🔴 **⑤ Mon ㉔ accusait un contrôle conforme** : elle s'ancrait sur `D. CHIFFRES` quand le titre réel de la passe est `D. VALEURS CHIFFREES EN CONTEXTE D'ATTRIBUTION`.
+
+🔴 **⑥ ET MES DEUX LIGNES AFFIRMATIVES POUVAIENT TUER LE TÉMOIN, trouvé par le sabotage S13.** Sur un contrôle dont les constantes ont disparu, elles **levaient** : les 21 `✗` s'imprimaient, puis le témoin mourait **avant** sa ligne de compte, donc le harnais refusait sur `ATTENDU_PD` (lu vide) au lieu de refuser sur les bornes — **le bon refus avec le mauvais diagnostic**. *Un plantage masque le garde qu'on teste* (12/11), **y compris le sien**. Elles sont désormais à l'épreuve de l'exception et impriment « non mesurable (<type>) ».
+
+⚠️ **⑦ Et ma première mesure de durée n'en était pas une** : elle écrivait dans `$CLAUDE_SCRATCHPAD/t1.txt` avec la variable **non définie**, donc dans `/t1.txt` — système de fichiers en lecture seule, trois lignes d'erreur et **aucun chiffre**. Remesurée : 0,17 · 0,18 · 0,16 s.
+
+### Gardes par soustraction
+
+| fichier | lignes | octets | soustraction |
+|---|---|---|---|
+| `controle_attributions.py` | 1 626 → 1 664 | +3 368 | exacte (`ce6a23a493b6c0cb` rendu) |
+| `non_regression.sh` | 3 111 → 3 163 | +3 679 | exacte (`4eea6d1df505e211` rendu) |
+
+**Pour annuler** : retirer le bloc `FIN_NOMBRE`/`FIN_VERSION` et remettre `(?![\d.,])` aux trois sites de `ou_trouve_nombre()`, plus le bloc `0 terdecies` du harnais. Rien d'autre.
+
+### Ce qui reste, mesuré et non corrigé
+
+📌 **L'ESPACE n'est dans le regard-avant ni avant ni après ce correctif**, donc « 1 449 » est trouvé dans « 1 449 000 » (français) — un faux positif dans la direction du **SILENCE**. Le corriger est un **DURCISSEMENT**, donc il demande exactement le balayage avec réseau que ce correctif n'a pas pu faire. **Non corrigé, non ordonné.**
+
+📌 **Les trois sites de la passe C2**, ci-dessus. **Non corrigé, non ordonné.**

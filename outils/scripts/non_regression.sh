@@ -1808,6 +1808,61 @@ if [ -f "$ROOT/outils/scripts/non_regression/murs_lus.py" ]; then
   fi
 fi
 
+# ── 0 terdecies. UN NOMBRE ÉCRIT EN FIN DE PHRASE (06/12/2026)
+#    La borne de droite de « ou_trouve_nombre() » s'écrivait « (?![\d.,]) ». Le point et la
+#    virgule y sont pour une raison JUSTE — « 1,699 » ne doit pas être trouvé dans « 1,699.5 »,
+#    qui est une AUTRE valeur — mais la classe ne distingue pas un séparateur décimal d'une
+#    PONCTUATION, et « (?:[.,]0+)? » ne peut pas consommer un point suivi d'une espace. Un
+#    nombre en fin de phrase était donc déclaré « absente des pages citées » alors que la page
+#    LUE le porte. MESURÉ sur la veille imac du 06/12, page MacRumors du 06/11 : « starts at
+#    $1,699. » et « starts at $1,449. » absents, « $1,499 for the model » trouvé — MÊME page,
+#    MÊME phrase. Direction d'erreur la plus coûteuse : une réserve écrite sur un chiffre JUSTE,
+#    ce que le défaut du 10/10 avait déjà fait faire une fois, dans la MÊME fonction.
+#    🟢 La borne juste est un AFFAIBLISSEMENT STRICT : prouvé sur les 324 suffixes de deux
+#    caractères, ZÉRO cas « ancienne trouve, neuve non ». La seule transition possible est
+#    « absent → trouvé », PAR CONSTRUCTION — et c'est la preuve de non-régression, un balayage
+#    des 341 documents demandant le réseau en séquentiel strict.
+#    ⛔ Les TROIS sites de la passe C2 ne sont PAS touchés : la même détente y rend
+#    l'ACQUITTEMENT plus facile, direction du FAUX NÉGATIF que le correctif du 11/10 qualifie de
+#    « plus grave que le faux positif ». Le témoin recense les formes et refuse une QUATRIÈME.
+if [ -f "$ROOT/outils/scripts/non_regression/passe_d_fin_phrase.py" ]; then
+  echo "▶ Passe D : un nombre écrit en FIN DE PHRASE (aucun réseau, 0,17 s)"
+  PD_OUT="$CUR/passe_d_fin_phrase.txt"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/passe_d_fin_phrase.py" > "$PD_OUT" 2>&1; then
+    # ⚠️ ON REMONTE LES LIGNES DE MESURE, pas seulement le compte : une borne qui passe
+    #    n'imprime rien, et « une alerte que personne ne lit n'existe pas » (27/10).
+    grep -E "incident 06/12|monotonie :" "$PD_OUT"
+    tail -1 "$PD_OUT"
+    # ⚠️ LE GARDE LIT LE DÉNOMINATEUR (bornes JOUÉES), jamais le numérateur — règle du 26/10,
+    #    et l'ancre est robuste à la colonne (mon défaut du 04/11, qui refusait tous les pushs).
+    ATTENDU_PD=25
+    LU_PD=$(sed -n "s/^[[:space:]]*PASSE D FIN DE PHRASE : \([0-9]\{1,\}\)\/\([0-9]\{1,\}\) borne.*/\2/p" "$PD_OUT")
+    if [ "$LU_PD" != "$ATTENDU_PD" ]; then
+      echo "  ✗ ${LU_PD:-0} borne(s) jouée(s), $ATTENDU_PD attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_PD à jour en disant pourquoi."
+      exit 1
+    fi
+    # ⚠️ TROIS EXIGENCES DE LIGNE : une borne qui passe n'imprime rien, donc sans elles le log ne
+    #    garde aucune trace de ce qui a été mesuré. Et elles ne sont pas redondantes avec le
+    #    compte : un témoin amputé de ses PRINTS garderait son dénominateur.
+    for L in "incident 06/12 : 1,699 et 1,449 en fin de phrase -> TROUVES" \
+             "monotonie :" "recensement :"; do
+      if ! grep -qF "$L" "$PD_OUT"; then
+        echo "  ✗ la ligne « $L » n'est pas imprimée — le log ne garde plus trace de la mesure."
+        exit 1
+      fi
+    done
+  else
+    grep '✗' "$PD_OUT" | head -9
+    echo "  ✗ LA PASSE D NE VOIT PLUS UN NOMBRE ÉCRIT EN FIN DE PHRASE, ou la détente s'est élargie."
+    echo "    La borne juste est « pas de chiffre, et pas de séparateur suivi d'un chiffre » : elle"
+    echo "    accepte « \$1,699. » et refuse toujours « 1,699.5 », « 1,699,5 » et « 1,6995 »."
+    echo "    Les deux constantes restent DISTINCTES : unifier FIN_VERSION à FIN_NOMBRE est un"
+    echo "    DURCISSEMENT (« v18 » dans « v18,5 »), c'est-à-dire la direction qui AJOUTE des réserves."
+    exit 1
+  fi
+fi
+
 if [ -f "$ROOT/outils/scripts/non_regression/bfr_journal.py" ]; then
   echo "▶ B-FR sur le journal — ce que le journal AFFIRME d'une page (aucun réseau, 0,1 s)"
   BFJ_OUT="$CUR/bfr_journal.txt"

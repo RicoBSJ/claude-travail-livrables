@@ -747,6 +747,44 @@ def variantes_locale(n):
         v.add(m_.group(1) + "." + m_.group(2))
     return v
 
+# ⚠️ CORRIGE LE 06/12/2026 — LA BORNE DE DROITE DES NOMBRES REFUSAIT UNE PONCTUATION DE FIN DE
+#    PHRASE, ET C'EST LA MEME FAMILLE QUE L'INCIDENT DU 10/10 CI-DESSOUS, DANS LA MEME FONCTION.
+#    « (?![\d.,]) » interdit tout chiffre, point ou virgule apres le nombre. Le point et la virgule
+#    y sont pour une raison JUSTE — « 1,699 » ne doit pas etre trouve dans « 1,699.5 » ni dans
+#    « 1,699,5 », qui sont d'AUTRES valeurs — mais la classe ne distingue pas un separateur decimal
+#    d'une PONCTUATION : « starts at $1,699. Education pricing » fait echouer le regard-avant, parce
+#    que « (?:[.,]0+)? » ne peut pas consommer « . » suivi d'une espace (il exige des chiffres apres
+#    le point). Un nombre ecrit en FIN DE PHRASE etait donc declare « absente des pages citees »
+#    alors que la page LUE le porte — la direction d'erreur la plus couteuse, puisque la passe D fait
+#    alors ecrire une reserve sur un chiffre JUSTE, et que c'est exactement ce que le 10/10 a fait
+#    faire une fois.
+#    INCIDENT MESURE : veille imac du 06/12/2026, page MacRumors du 06/11 — « starts at $1,699. » et
+#    « Education pricing starts at $1,449. » absents, « $1,499 for the model » trouve, sur la MEME
+#    page et dans la MEME phrase. Le discriminant n'etait pas la page, c'etait la ponctuation.
+#    🟢 LA BORNE JUSTE EST « PAS DE CHIFFRE, ET PAS DE SEPARATEUR SUIVI D'UN CHIFFRE ». Elle est un
+#    AFFAIBLISSEMENT STRICT de l'ancienne : tout ce que l'ancienne acceptait, la neuve l'accepte.
+#    Prouve mecaniquement sur les 324 suffixes de deux caracteres (alphabet espace, point, virgule,
+#    chiffres, lettres, euro, insecable, fin de chaine) : ZERO cas « ancienne trouve, neuve non ».
+#    La SEULE transition possible est donc « absent -> trouve », jamais l'inverse, PAR CONSTRUCTION
+#    — et c'est la preuve de non-regression, un balayage du corpus demandant le reseau sur 341
+#    documents, ce qui n'est pas faisable sequentiellement.
+#    ⛔ DEUX CONSTANTES ET NON UNE, SUR MESURE : « motif_v » n'a JAMAIS eu la virgule dans sa classe
+#    (un numero de version ne s'ecrit pas avec une virgule), donc lui donner FIN_NOMBRE serait un
+#    DURCISSEMENT — « v18 » cesserait d'etre trouve dans « v18,5 » —, c'est-a-dire la direction
+#    d'erreur INVERSE, celle qui ajoute des reserves. Chaque site recoit l'affaiblissement MINIMAL
+#    de SA classe, et une borne ACCEPTEE du temoin interdit de les unifier.
+#    ⛔ ET LES TROIS SITES DE LA PASSE C2 NE SONT PAS TOUCHES, sur decision bornee : la meme detente
+#    y rend l'ACQUITTEMENT plus facile — « la page la porte », « la page porte maintenant X » —
+#    c'est-a-dire la direction du FAUX NEGATIF, que le correctif du 11/10/2026 qualifie lui-meme de
+#    « plus grave que le faux positif corrige le meme jour ». Les y porter demande un balayage du
+#    corpus AVEC reseau : non fait, non ordonne.
+#    📌 ET UN DEFAUT VOISIN RESTE, MESURE ET NON CORRIGE : l'ESPACE n'est pas dans le regard-avant,
+#    ni avant ni apres ce correctif, donc « 1 449 » est trouve dans « 1 449 000 » (francais) — un
+#    faux positif dans la direction du SILENCE. Le corriger est un DURCISSEMENT, donc il demande le
+#    balayage que ce correctif n'a pas pu faire.
+FIN_NOMBRE  = r"(?![\d])(?![.,]\d)"
+FIN_VERSION = r"(?![\d])(?!\.\d)"
+
 def ou_trouve_nombre(n):
     """Nombres : recherche BORNEE. Sans bornes, 0.1.0 est 'trouve' dans 10.1.0 et
     un nombre a deux chiffres est trouve dans n'importe quelle page. Le brut est
@@ -770,8 +808,8 @@ def ou_trouve_nombre(n):
     #    litteralement de service-public.fr, s'y sont ajoutees. 108 des 293 documents du depot portent
     #    au moins un nombre a separateur (corpus mesure le 10/10/2026 : 274 .docx).
     corps_n = re.sub(r"\\?[ \u00a0\u202f]", "[ \u00a0\u202f]?", re.escape(n))
-    motif = re.compile(r"(?<![\d.,])" + corps_n + r"(?:[.,]0+)?(?![\d.,])")
-    motif_v = re.compile(r"(?<![\d.])v" + re.escape(n) + r"(?![\d.])")
+    motif = re.compile(r"(?<![\d.,])" + corps_n + r"(?:[.,]0+)?" + FIN_NOMBRE)
+    motif_v = re.compile(r"(?<![\d.])v" + re.escape(n) + FIN_VERSION)
     for u, r in textes.items():
         if motif.search(r):
             return u, "texte"
@@ -780,7 +818,7 @@ def ou_trouve_nombre(n):
             return u, "brut (rendu JS)"
     # ㉟ la graphie du document n'a rien donne : on essaie les AUTRES LOCALES du meme nombre
     for alt in sorted(variantes_locale(n) - {n}):
-        ma = re.compile(r"(?<![\d.,])" + re.escape(alt) + r"(?:[.,]0+)?(?![\d.,])")
+        ma = re.compile(r"(?<![\d.,])" + re.escape(alt) + r"(?:[.,]0+)?" + FIN_NOMBRE)
         for u, r in textes.items():
             if ma.search(r):
                 return u, "texte, ecrit « %s »" % alt
