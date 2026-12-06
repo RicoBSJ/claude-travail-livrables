@@ -10254,3 +10254,116 @@ Sauvegarde au scratchpad **d'abord** (`43fd9572510e035d`), neuf réparations **p
 📊 **Vérifié derrière, un contrôle à la fois, sans parallélisme** : `controle_attributions.py` **0 bloquant**, B-FR lit le journal et **n'en retient aucune citation** (2 spans écartés faute d'affirmation de portage au présent — mon paragraphe est à l'imparfait, temps de la conservation, règle du 03/11) ; `controle_decompte.py` **exit 2 inchangé** ; `controle_edition_precedente.py` **aucun rejeu** ; gate `--docs` **exit 0**. sha256 `43fd9572510e035d` → `c066bf514d69f5ee`, `document.xml` **106 198 → 107 544** octets, texte **13 356 → 14 412** caractères. ⚠️ Et ㊳ ter réaffiche son alerte préexistante — *« le run le plus récent de cette série en est le pire rendement mesurable »*, 0,334 $ / 1 000 car., rang 4/4 — avec sa réserve `ⓘ document CORRIGÉ depuis le run`, qui se déclenche ici **à bon droit**.
 
 📌 **Piste bornée, non faite, non ordonnée** : le balayage des entités doublement échappées dans les `<w:t>` est un **contrôle de dix lignes, sans réseau, sans tiers**, dont la borne est mesurée (**2 documents sur 353, et l'un des deux hors périmètre**). Il appartiendrait à `controle_integrite_livrables.py`, qui est déjà appelé par le harnais — mais il juge un **rendu** et non des octets, donc ce serait une capacité neuve de ce contrôle, à calibrer à part.
+
+---
+
+## 06/12/2026 — Fiche de la veille iMac n° 31 : la SIGNATURE `in 3 · cache-read 10 688` EST UNE CLASSE, QUATRE JOBS EN SEPT JOURS, ET ELLE N'EST CONSIGNÉE NULLE PART COMME TELLE
+
+Ordre : « écris la fiche de la veille 2026-12-06_veille_imac ». Audit **standard** : sources aspirées et vérifiées par appariement exact, contrôles rejoués un par un sans parallélisme, aucune page en contexte. Fiche : `sources/veille/imac/2026-12-06_veille_imac.fiche.md`, **101 lignes / 20 073 octets**, convention `0 écart`, 4 wikiliens résolus.
+
+### Le run
+
+| Mesure | Valeur |
+|---|---|
+| Créneau | **dimanche 06/12/2026 08:03:00** — conforme (`cron 3 8 * * 0`) |
+| Coût | **8,1506 $ / 8,00 $ = 102 %** |
+| Tours · durée | **1 tour** · 907 714 ms (15 min 8 s) |
+| Compteurs | in 3 · out 3 414 · **cache-read 10 688** · cache-write 162 127 |
+| Diagnostic | `is_error=True · subtype=error_max_budget_usd · stop_reason=tool_use` |
+| Sortie | **exit 1**, 1 tentative (fail-fast), `pas de commit`, marque d'échec **72 h** |
+| Livrable | écrit quand même : 6 239 car. utiles · **2 tableaux** · 20 relations · 11 URL |
+
+**㊳ REFUSE** : `0 contrôle tracé`, échec non déclaré dans le document. Le `.docx` reste **non suivi**, **seule la fiche est publiée** — même traitement que l'ai-act du 04/12 et que la muse du 05/12 avant correction.
+
+### 🔴 CE QUI DÉPASSE CE DOCUMENT : UNE SECONDE CLASSE D'ANOMALIE, ET ELLE EST INVISIBLE COMME CLASSE
+
+Mesuré sur les **59 logs** du dossier, pas supposé : **quatre runs portent `in 3 · cache-read 10 688` à l'octet**, avec un `cache-write` dans la bande **162 127 – 162 828** :
+
+| Run | Coût | Plafond | Tours | Durée |
+|---|---|---|---|---|
+| `rbpp-pipeline_20261130` | **6,3438 $** | 6,00 $ · **106 %** | 1 | 1 231 406 ms |
+| `neuropsychologie-lecon_20261201` | **4,4544 $** | 4,00 $ · **111 %** | 4 | 496 059 ms |
+| `ai-act-veille_20261204` | **7,0041 $** | 7,00 $ · **100 %** | 1 | 1 046 821 ms |
+| `imac-veille_20261206` | **8,1506 $** | 8,00 $ · **102 %** | 1 | 907 714 ms |
+
+🔴 **Les quatre compteurs sont GELÉS pendant que le coût varie d'un facteur 1,8, que les tours valent 1, 4, 1 et 1 et que la durée varie d'un facteur 2,5.** C'est la démonstration la plus nette que ce dépôt ait produite de sa propre conclusion — *ce qui paie est ce que le log ne porte pas* (serafin 11/11, imac 15/11, ai-act 21/11, imac 22/11) — et la **première** où les compteurs sont **constants** au lieu d'être simplement décorrélés. Une cinquième occurrence porte l'unité **doublée** : `imac-veille_20261129_214826`, `in 6 · cache-read 21 376`, 3 tours, 77 %, exit 0.
+
+⚠️ **C'est une SECONDE classe, distincte de celle que `CLAUDE.md` nomme déjà.** L'anomalie « tous les compteurs à **zéro** en quelques millisecondes » existe par ailleurs, trois fois : imac 08/11 (4 ms), rbpp 23/11 (4 ms), **imac 29/11_080300 (772 ms, 8,0487 $)**. La classe gelée n'est pas celle-là : elle dure des minutes et produit un livrable.
+
+🔴 **ET LA SEULE TRACE DE LA CLASSE GELÉE DANS LE DÉPÔT EST UNE LIGNE RECOPIÉE.** Mesuré : `10688` → **0 occurrence** dans `CLAUDE.md`, **0** dans `JOBS.md` ; `10 688` → **1** dans `JOBS.md`, et c'est la ligne `[mesure]` du run rbpp du 30/11 transcrite comme un incident isolé. **Rien dans le dépôt ne dit que ce motif se répète.**
+
+⛔ **Conséquence pratique, et elle va contre la règle du 16/10** : le plafond d'imac, relevé de 7 à 8 $ le 22/11, a été franchi **deux fois** depuis — 29/11 à **101 %** (772 ms, compteurs à zéro) et 06/12 à **102 %** (compteurs gelés). **Les deux franchissements sont des anomalies, aucun n'est une consommation ordinaire** : le seul run **complet** à 8 $ est le rattrapage du 29/11, à **77 %**. Relever à 9 $ ne protégerait de rien, et c'est la première fois dans ce dépôt qu'un dépassement argumente **contre** le relèvement. Plafond **inchangé**.
+
+### 🔴 DEUX URL DE SOURCE FABRIQUÉES, EN 404, LÀ OÙ LE PROMPT PRESCRIT LES DEUX BONNES ET INTERDIT CE GESTE AU LITTÉRAL
+
+| Ce que le document publie | Code | Ce que le prompt prescrit | Code |
+|---|---|---|---|
+| `macrumors.com/2026/11/06/apple-announces-imac-m6/` | **404** | `…/2026/11/06/ipad-mini-oled-and-m6-imac-available-today/` | **200 · 14 196 car.** |
+| `9to5mac.com/2026/10/27/imac-m6-announcement/` | **404** | `…/2026/10/27/apple-launches-new-imac-with-powerful-m6-chip/` | **200 · 4 160 car.** |
+
+Sondées **une adresse à la fois**, `curl 0`. ⛔ **Ce ne sont pas des traits perdus : les deux slugs sont RÉÉCRITS en formulations plausibles**, même hôte et même date de chemin, rien de commun au-delà. Et la phrase qui précède ces deux URL dans le prompt dit : *« cite l'ARTICLE daté, jamais la racine du site — une page d'accueil du jour ne porte pas un fait publié trois semaines plus tôt »*. La même instruction est enfreinte une **troisième** fois dans le même document : la rumeur OLED du 19/11 est attribuée à `9to5mac.com/` **nu**.
+
+⚠️ **Et A6 n'y voit rien, dans les deux sens** : elle exempte un 404 **déclaré**, or le document les déclare `✅`. Une URL **périmée** laisse une trace d'archive et se répare en cherchant le contenu (règle du 25/10) ; une URL **inventée** n'a jamais existé — rien ne la trahit qu'une sonde. **Le pont avec l'ai-act du 04/12 est exact : deux liens morts annoncés 200 là, deux adresses fabriquées annoncées ✅ ici.**
+
+### 🟢 ET LES CINQ FAITS ACQUIS SONT RECOPIÉS JUSTES — PREMIER PASSAGE RÉEL DU BLOC VERSÉ LE 22/11
+
+Vérifié au degré ① sur `consomac.fr/comparateur/mac/imac-m6` (**200 · 19 537 car.**), fenêtres lues par `lire_page.py` :
+
+- `1 799 €` = M6 **10 coeurs**, 16 Go, 256 Go, **2 ports** · `1 999 €` = 12 coeurs, 256 Go, 4 ports
+- **`2 219 €` = 12 coeurs, 16 Go, SSD 256 Go, 4 ports, `Mat` (nano-texturé, `MH2U4FN/A`) OU 12 coeurs, 16 Go, SSD 512 Go, 4 ports, `écran Retina` (verre standard, 4 coloris, `MH1F4FN/A` en vert)**
+- `2 439 €` = 24 Go, 512 Go
+
+**Les cinq lignes du document sont exactes, les deux variantes à 2 219 € sont distinguées par le VERRE**, et sa note explicative reprend l'interdiction du 22/11 mot pour mot. Les trois prix US sont **① LITTÉRAL** sur l'article MacRumors prescrit : `1,499`, `1,699`, `1,449`.
+
+⚠️ **Autrement dit : le job a recopié les faits et inventé leurs adresses.** Le correctif du 22/11 a tenu sur ce qu'il visait et pas sur ce qu'il supposait acquis.
+
+### 🔴 ET `controle_faits_imac.py` EST INERTE SUR LE DOCUMENT QUI PORTE CES FAITS — SECONDE FOIS
+
+`0 ligne(s) de grille M6 lue(s) · 0 prix en dollars lu(s) · 0 contradiction(s)`. C'est l'angle mort consigné le 22/11 comme une **réserve de portée** — *« le tableau met chaque champ dans sa propre cellule, donc son libellé M6 ne porte aucun stockage et aucune de ses lignes de grille n'est lue »* — **retrouvé à l'identique sur une seconde édition, deux semaines plus tard**. Le contrôle le **dit** (`motif inerte, et il le dit`), ce qui est le bon comportement ; le résultat net est que **les cinq lignes et les trois prix US ont été justes sans qu'aucun contrôle ne le vérifie** — c'est moi qui l'ai mesuré, à la main. **Un contrôle dont la portée dépend de la mise en cellule d'un tableau est à la merci du gabarit que le job choisit chaque semaine.**
+
+### 🔴 `controle_decompte.py` EST AVEUGLE SUR CETTE SÉRIE DEPUIS LE 29/11 : UN CHIFFRE DANS UN TITRE, ET L'ALERTE N'EST LUE PAR PERSONNE
+
+Le document porte une rubrique `7. Sources` de onze entrées — **dix `✅` et une `⚠`** — et le contrôle rend `LISTE NON RECONNUE … ✅ 0 · ⚠ 0 · ⛔ 0 · total 0`.
+
+**Cause, une ligne** : `R_HEAD = re.compile(r"^[^\w]{0,6}Sources?\b[^\n]{0,80}$")` (ligne 77) n'autorise que des caractères **non alphanumériques** avant « Sources », et `7` est un `\w`.
+
+🧪 **Causalité démontrée sur une copie au scratchpad, le fichier du dépôt intouché** : en laissant le motif accepter un numéro de section (`(?:\d+[.)]?\s*)?`), le **même** contrôle sur le **même** fichier passe de **0** à `✅ 10 · ⚠ 1 · sans symbole 1 · total 12`, et l'édition du 29/11 de **0** à `✅ 4 · total 4`.
+
+📊 **Borne mesurée sur les 100 `.docx` de `sources/veille/`** : **16 listes à zéro**, dont **exactement 2 portent un titre numéroté ET des symboles réels** — les imac du 29/11 et du 06/12. Les quatorze autres sont des notes qui n'emploient pas la rubrique, donc **0 faux positif** pour le correctif. Trajectoire de la série : **9 · 18 · 8 · 0 · 0** (08/11, 15/11, 22/11, 29/11, 06/12).
+
+🔴 **ET L'ALERTE EST SILENCIEUSE AU GATE, CE QUI EST LE DÉFAUT LE PLUS GRAVE DES DEUX.** La ligne part sur **stderr** (`controle_decompte.py:395`) ; le gate (`non_regression.sh:1999`) fait `… > "$CUR/doc_dec.txt" 2>&1` et ne compare que le **code de sortie**, puis imprime `✓ … décompte exit 2`. Or **exit 2 est aussi le code d'une note qui n'annonce légitimement aucun décompte** : « le contrôle n'a pas trouvé la rubrique » est donc **indiscernable** de « il n'y avait rien à comparer », et les deux passent en `✓`. *Un garde satisfait par un état cassé* — c'est le trou comblé le 05/11 pour la ligne des murs lus, **non comblé pour celle-ci**.
+
+📌 **Remède à portée, non fait, non ordonné** : la classe de caractères de `R_HEAD`, **et** la remontée de la ligne stderr au gate, qui est la moitié qui compte.
+
+### Les lignes de récapitulatif sont ABSENTES, pas fausses
+
+Le prompt exige `🔗 Liens : …` et `👤 Noms propres : …`. **Aucune des deux ne figure dans le document.** La fiche du 29/11 demandait de *« vérifier que celui du 06/12 n'est pas nul lui aussi »* : il n'est pas nul, **il n'existe pas**. Joué à la main, `controle_noms_propres.py` écrit `4 pages lues · 7 non lues · 2 noms non retrouvés` — « Neural Engine » et « Ming-Chi Kuo ».
+
+### La moitié Windows est revenue sans une page qui la porte, et N-1 avait écrit la prédiction
+
+Cinq lignes de prix (`1 092–1 149 €`, `1 349–1 649 €`, `1 099 € (promo 899 €)`, `1 199 € (promo 949 €)`, `1 149 €`) attribuées à `fnac.com/`, `darty.com/` et `hp.com/fr-fr/` — **trois racines de site**. Mesuré : les deux premières rendent **403** et ne sont pas lues ; `hp.com/fr-fr/` **est lue** (7 897 car.) et ne porte **ni « OmniStudio », ni la référence `27-cw0030nf`, ni aucun des cinq prix**. Et **« Cdiscount » est nommé comme source sans aucune adresse nulle part**, ce que la passe A2 ne voit pas (`A2 : (aucun)`) — elle cherche des noms d'autorité, pas des enseignes. La fiche du 29/11 disait : *« s'il en reproduit, c'est qu'il les a reprises d'une page qu'il faudra exiger lue »*.
+
+### ㊳ ter : le pire rendement du dépôt
+
+**1,306 $ / 1 000 car.** — **rang 5/5** de la série (médiane des quatre autres **0,547**) et **maximum des 23 runs mesurables du dépôt**, **49 % au-dessus** du second (ai-act 04/12, 0,877). Distribution des 23 : 0,203 – 1,306, médiane 0,406. ⚠️ Les **cinq** pires sont tous des runs qui ont touché leur plafond — le détecteur écrit le 21/11 retrouve seul la corrélation.
+
+### Les cinq points de vigilance de N-1, notés
+
+| | Point | Verdict |
+|---|---|---|
+| ① | les remises Cyber Monday survivront-elles ? | ✅ **tranché** : expirées le 30/11, retour au tarif Apple Store partout — le fait de la semaine |
+| ② | remesurer le M4 reconditionné | ⚠️ **non résolu et DÉCLARÉ** : page Refurb en **HTTP 000**, `1 429 €` hérité du 22/11 |
+| ③ | exiger une page lue pour les prix Windows | 🔴 **ÉCHOUÉ**, exactement comme prédit |
+| ④ | vérifier que le `👤` n'est pas nul | 🔴 **PIRE** : la ligne est **absente** |
+| ⑤ | ne pas reconduire le `1 699 €95` de LDLC | ✅ **0 occurrence** — mais la configuration réapparaît en `1 349–1 649 €`, **plus bas et non lu** |
+
+### Ce que je n'ai pas interrogé, et il faut le dire
+
+- **La vérité de la rumeur OLED** : non cherchée hors des pages citées. Établi : **aucune page du document ne la porte** (`Kuo`, `Ming-Chi Kuo` → ④ ABSENT, zéro jeton), pas qu'elle soit fausse.
+- **Les prix Windows chez Fnac, Darty, Cdiscount** : 403, 403, aucune adresse. **Non vérifiables par ce dépôt, dans un sens comme dans l'autre.**
+- **La cause des compteurs gelés** : mesurée comme **signature**, pas élucidée. Le log est tout ce dont je dispose, et c'est précisément ce que la classe démontre.
+- **13 298 caractères de l'article MacRumors** : 16 motifs interrogés sur 6 pages. L'appariement exact ne trouve que ce qu'on lui demande.
+
+### Ligne d'avocat du diable
+
+**Ce document est substantiellement juste là où un contrôle le garde, et faux là où aucun ne regarde.** Les cinq lignes de grille et les trois prix US sont exacts au caractère — et `controle_faits_imac.py`, écrit pour eux, lit **zéro**. Les deux URL de source sont **fabriquées** — et A6 les exempte parce que le document les déclare `✅`. La rubrique Sources porte onze entrées — et le décompte lit **zéro**, en le disant sur un flux que personne ne lit. ⚠️ **La conclusion inconfortable est que le taux de verdicts verts de ce dépôt mesure de moins en moins le document et de plus en plus la portée des contrôles** : quatre passes inertes, un contrôle inerte, un décompte aveugle, sept pages sur onze non lues — et `✓ 0 bloquant`.
