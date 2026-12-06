@@ -782,6 +782,53 @@ def variantes_locale(n):
 #    ni avant ni apres ce correctif, donc « 1 449 » est trouve dans « 1 449 000 » (francais) — un
 #    faux positif dans la direction du SILENCE. Le corriger est un DURCISSEMENT, donc il demande le
 #    balayage que ce correctif n'a pas pu faire.
+# ⚠️ CORRIGE LE 06/12/2026 (SECOND GESTE) — L'ESPACE N'ETAIT DANS AUCUNE DES DEUX BORNES, NI
+#    AVANT NI APRES LE CORRECTIF DU MATIN, DONC UN NOMBRE ETAIT TROUVE A L'INTERIEUR D'UN NOMBRE
+#    GROUPE PLUS GRAND. Le defaut est BIDIRECTIONNEL, et le matin je n'en avais flague qu'une
+#    moitie : « 1 449 » etait trouve dans « 1 449 000 » (a DROITE, le separateur n'est pas dans
+#    le regard-avant) ET « 449 » etait trouve dans « 1 449 euros » (a GAUCHE, il n'est pas dans
+#    le regard-arriere). Dans les deux cas la page ne porte PAS le nombre que le document lui
+#    attribue : elle porte un nombre dont celui-ci n'est qu'un FRAGMENT. C'est un faux
+#    ACQUITTEMENT, donc un silence — la direction d'erreur de la passe D qui ne se voit pas.
+#    🟢 LE DISCRIMINANT EST QU'UN GROUPE DE CONTINUATION FAIT TOUJOURS EXACTEMENT TROIS CHIFFRES.
+#    A droite : refuser « separateur + 3 chiffres non suivis d'un chiffre ». A gauche : refuser
+#    « chiffre + separateur » juste avant, mais SEULEMENT si le premier groupe du nombre cherche
+#    fait lui-meme exactement trois chiffres — sans cette condition, « 2 219 » (premier groupe a
+#    UN chiffre) serait refuse dans un tableau aplati « 1 799 2 219 2 439 », ou il est une
+#    cellule a part entiere et non la queue d'un nombre.
+#    ⛔ ET L'ECHAPPATOIRE A QUATRE CHIFFRES N'EST PAS UN ORNEMENT : « en 2026 150 personnes » est
+#    une ANNEE suivie d'un nombre, pas un nombre groupe (un groupe de tete fait 1 a 3 chiffres).
+#    D'ou une ALTERNANCE de deux regards-arriere de LARGEUR FIXE (2 et 5), que Python accepte.
+#    📊 DIRECTION PROUVEE PAR CONSTRUCTION : les deux ajouts sont des regards NEGATIFS, donc c'est
+#    un DURCISSEMENT STRICT — l'inverse du correctif du matin. Mesure sur 524 880 appariements
+#    (cinq nombres x deux prefixes x deux suffixes sur un alphabet de 18) : ZERO cas « ancien
+#    absent -> neuf trouve ». La seule transition possible est « trouve -> absent », donc le
+#    correctif ne peut qu'AJOUTER des reserves, jamais en retirer.
+#    📊 ET L'EFFET EST MESURE SUR LE CORPUS, PAS SUPPOSE — une passe d'aspiration des 411 adresses
+#    des 88 documents exposes, puis un avant/apres EXHAUSTIF hors ligne : 382 valeurs testees,
+#    184 TROUVEES (donc la mesure a du pouvoir), 283 exposees aux deux bornes, et UN SEUL verdict
+#    change. Les 65 adresses sans texte sont exactement celles que ce controle ne lit pas non plus
+#    (43 mortes ou refusees, 13 injoignables, 5 PDF, 4 localhost du projet appli-ia).
+#    🟢 LE SEUL CHANGEMENT EST UN GAIN, DOUBLEMENT : la valeur est « 000 », extraite de
+#    « 1 x discoveringhypnosis.com (000 au ... » dans la note controle-livrables du 16/08/2026 —
+#    c'est un CODE DE SORTIE de curl, pas un contenu, que ㊲ n'exempte pas faute du mot « HTTP » —
+#    et elle etait « confirmee » par « 100 000 euros » sur une page de cotisations sociales, donc
+#    par un FRAGMENT. Le durcissement transforme un faux acquittement en reserve.
+#    ⚠️ ET LA MOITIE DROITE A ZERO EFFET SUR LE CORPUS : elle est PUREMENT PREVENTIVE, et il faut
+#    le dire — le cas « 1 449 dans 1 449 000 », celui que j'avais flague le matin, n'a AUCUNE
+#    occurrence aujourd'hui. Les deux moities ont ete mesurees SEPAREMENT (gauche 1, droite 0,
+#    les deux 1), regle du 12/11.
+#    ⚠️ ET L'AMBIGUITE RESIDUELLE EST IRREDUCTIBLE, PAS UN MANQUE DE TRAVAIL : aspirer.py ecrase
+#    les blancs, donc deux cellules d'un tableau de prix deviennent « 2 219 439 », indiscernable
+#    d'un seul nombre. Le discriminant sauve « 2 219 » dans « 1 799 2 219 » ; il ne sauve PAS
+#    « 899 » dans « 1 299 899 1 099 ». C'est l'ambiguite d'aplatissement que ce depot paie deja
+#    dans controle_decompte.py, controle_noms_propres.py et controle_faits_imac.py.
+#    ⛔ motif_v N'EST PAS TOUCHE : un numero de version ne s'ecrit pas avec un separateur de
+#    milliers, donc ces deux bornes n'y ont aucun sens.
+SEP_MILLE = r"[ \u00a0\u202f]"
+DEBUT_GROUPE = r"(?:(?<![0-9]" + SEP_MILLE + r")|(?<=[0-9]{4}" + SEP_MILLE + r"))"
+FIN_GROUPE = r"(?!" + SEP_MILLE + r"[0-9]{3}(?![0-9]))"
+
 FIN_NOMBRE  = r"(?![\d])(?![.,]\d)"
 FIN_VERSION = r"(?![\d])(?!\.\d)"
 
@@ -808,7 +855,10 @@ def ou_trouve_nombre(n):
     #    litteralement de service-public.fr, s'y sont ajoutees. 108 des 293 documents du depot portent
     #    au moins un nombre a separateur (corpus mesure le 10/10/2026 : 274 .docx).
     corps_n = re.sub(r"\\?[ \u00a0\u202f]", "[ \u00a0\u202f]?", re.escape(n))
-    motif = re.compile(r"(?<![\d.,])" + corps_n + r"(?:[.,]0+)?" + FIN_NOMBRE)
+    # le groupe de tete du nombre cherche fait-il EXACTEMENT trois chiffres ? sinon il ne peut
+    # pas etre un groupe de continuation, et la borne de gauche ne s'applique pas.
+    deb = DEBUT_GROUPE if re.match(r"\d{3}(?!\d)", n) else ""
+    motif = re.compile(deb + r"(?<![\d.,])" + corps_n + r"(?:[.,]0+)?" + FIN_NOMBRE + FIN_GROUPE)
     motif_v = re.compile(r"(?<![\d.])v" + re.escape(n) + FIN_VERSION)
     for u, r in textes.items():
         if motif.search(r):
@@ -818,7 +868,8 @@ def ou_trouve_nombre(n):
             return u, "brut (rendu JS)"
     # ㉟ la graphie du document n'a rien donne : on essaie les AUTRES LOCALES du meme nombre
     for alt in sorted(variantes_locale(n) - {n}):
-        ma = re.compile(r"(?<![\d.,])" + re.escape(alt) + r"(?:[.,]0+)?" + FIN_NOMBRE)
+        deba = DEBUT_GROUPE if re.match(r"\d{3}(?!\d)", alt) else ""
+        ma = re.compile(deba + r"(?<![\d.,])" + re.escape(alt) + r"(?:[.,]0+)?" + FIN_NOMBRE + FIN_GROUPE)
         for u, r in textes.items():
             if ma.search(r):
                 return u, "texte, ecrit « %s »" % alt

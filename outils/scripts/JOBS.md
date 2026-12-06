@@ -10575,3 +10575,114 @@ Chaque sabotage **prouve d'abord qu'il a modifié le fichier** (sha256 avant →
 📌 **L'ESPACE n'est dans le regard-avant ni avant ni après ce correctif**, donc « 1 449 » est trouvé dans « 1 449 000 » (français) — un faux positif dans la direction du **SILENCE**. Le corriger est un **DURCISSEMENT**, donc il demande exactement le balayage avec réseau que ce correctif n'a pas pu faire. **Non corrigé, non ordonné.**
 
 📌 **Les trois sites de la passe C2**, ci-dessus. **Non corrigé, non ordonné.**
+
+---
+
+## 06/12/2026, second geste — `corrige l'espace dans le regard-avant` : un nombre trouvé À L'INTÉRIEUR d'un nombre groupé
+
+**Ordre** : `corrige l'espace dans le regard-avant`. Le défaut avait été flagué le matin même, à la fin du premier correctif, comme « mesuré et non corrigé, non ordonné ».
+
+### Le défaut est BIDIRECTIONNEL, et je n'en avais flagué qu'une moitié
+
+L'espace n'était dans **aucune** des deux bornes d'`ou_trouve_nombre()`, ni avant ni après le correctif du matin :
+
+| côté | nombre cherché | page | verdict avant |
+|---|---|---|---|
+| **DROITE** | `1 449` | `le total de 1 449 000 unites` | ✅ trouvé — c'est un **fragment** |
+| **GAUCHE** | `449` | `le prix de 1 449 euros` | ✅ trouvé — même classe, autre côté |
+
+Dans les deux cas la page ne porte **pas** le nombre qu'on lui attribue : elle porte un nombre dont celui-ci est un fragment. C'est un faux **ACQUITTEMENT**, donc un **silence** — la direction d'erreur de la passe D qui ne se voit pas, par opposition à la réserve fautive corrigée le matin.
+
+### Le discriminant, et pourquoi l'échappatoire à quatre chiffres est nécessaire
+
+**Un groupe de continuation fait toujours exactement trois chiffres.**
+
+```python
+SEP_MILLE = r"[   ]"
+DEBUT_GROUPE = r"(?:(?<![0-9]" + SEP_MILLE + r")|(?<=[0-9]{4}" + SEP_MILLE + r"))"
+FIN_GROUPE = r"(?!" + SEP_MILLE + r"[0-9]{3}(?![0-9]))"
+```
+
+`DEBUT_GROUPE` n'est appliqué que si le **premier groupe du nombre cherché** fait lui-même exactement trois chiffres (`re.match(r"\d{3}(?!\d)", n)`).
+
+⛔ **Sans cette condition, `2 219` serait refusé dans un tableau aplati `1 799 2 219 2 439`**, où c'est une cellule à part entière : son premier groupe fait **un** chiffre, il ne peut donc pas être un groupe de continuation. Le sabotage S3 le prouve.
+
+⛔ **Et l'échappatoire à quatre chiffres n'est pas un ornement** : « en 2026 150 personnes » est une **année** suivie d'un nombre, pas un nombre groupé — un groupe de tête fait 1 à 3 chiffres. D'où une **alternance de deux regards-arrière de largeur fixe** (2 et 5), que Python accepte. La borne ㉒ du témoin **rejoue la variante sans elle** et exige le refus, au lieu d'affirmer qu'elle sert.
+
+### Direction : DURCISSEMENT STRICT, prouvé par construction
+
+Les deux ajouts sont des regards **négatifs** appendus au même motif, donc la nouvelle version ne peut matcher que là où l'ancienne matchait. Mesuré sur **73 205 appariements** (cinq nombres × deux préfixes × deux suffixes sur un alphabet de 11) : **0 cas « ancien absent → neuf trouvé »**.
+
+**C'est l'inverse exact du correctif du matin** : celui-ci retirait des réserves fautives, celui-là en **ajoute**.
+
+### L'effet sur le corpus : mesuré, pas supposé
+
+Une **seule** passe d'aspiration des **411 adresses** des **88 documents exposés** (32 min, tourniquet par hôte, séquentielle), puis un avant/après **exhaustif hors ligne** — la transformation d'aplatissement d'`aspirer.py` est identique ligne pour ligne à celle du contrôle, donc le cache est fidèle.
+
+| mode | changements sur 382 valeurs |
+|---|---|
+| **gauche seule** | **1** |
+| **droite seule** | **0** |
+| **les deux** | **1** (le même) |
+
+- **382 valeurs testées, 184 TROUVÉES** par la version d'avant → la mesure a du **pouvoir** : près de la moitié des valeurs portaient un appariement réel que le durcissement pouvait casser, et une seule l'a été.
+- **283 valeurs exposées** aux deux bornes (73 groupées, 51 à premier groupe de trois chiffres).
+- **0 faux refus.**
+- Les **65** adresses sans texte sont **exactement celles que le contrôle ne lit pas non plus** : 43 mortes ou refusées (403/404/410), 13 injoignables (000), 5 PDF ou non textuelles, 4 `localhost` du projet appli-ia. Le cache **reproduit** donc la production — ce n'est pas une borne inférieure.
+
+🟢 **Et le seul changement est un gain, doublement** : la valeur est `000`, extraite de « 1 × discoveringhypnosis.com (**000** au … » dans `2026-08-16_controle-livrables.docx` — c'est un **code de sortie de curl**, pas un contenu, que ㊲ n'exempte pas faute du mot `HTTP` — et elle était « confirmée » par `100 000 euros` sur `lecoindesentrepreneurs.fr`, c'est-à-dire par un **fragment**. Le durcissement transforme un faux acquittement en réserve.
+
+⚠️ **ET LA MOITIÉ DROITE A ZÉRO EFFET SUR LE CORPUS : elle est PUREMENT PRÉVENTIVE, et il faut le dire.** Le cas `1 449` dans `1 449 000` — celui que j'avais flagué le matin et qui a motivé l'ordre — n'a **aucune** occurrence aujourd'hui. Les deux moitiés ont été mesurées **séparément** (règle du 12/11), et c'est la **gauche**, que je n'avais pas vue, qui porte le seul gain.
+
+### Ce que le correctif ne ferme pas, et c'est irréductible
+
+⚠️ **L'ambiguïté d'aplatissement.** `aspirer.py` écrase les blancs (`\s+` → une espace), donc deux cellules d'un tableau de prix deviennent `2 219 439` — **indiscernable** d'un seul nombre. Le discriminant sauve `2 219` dans `1 799 2 219` (premier groupe à un chiffre) ; il ne sauve **pas** `899` dans `1 299 899 1 099`. **Quatrième contrôle du dépôt que cette ambiguïté touche**, après `controle_decompte.py` (huit faux positifs), `controle_noms_propres.py` (le séparateur de runs) et `controle_faits_imac.py` (la fenêtre du prix).
+
+⛔ **`motif_v` n'est pas touché** : un numéro de version ne s'écrit pas avec un séparateur de milliers, donc ces deux bornes n'y ont aucun sens. Une borne **ACCEPTÉE** (㉑) l'exige, et le sabotage S6 la fait tomber **seule**.
+
+### Le témoin — `non_regression/passe_d_espace_mille.py`
+
+**23 bornes, aucun réseau, aucun tiers, 0,6 s mesurées** (0,59 · 0,61 · 0,62). Pages **fabriquées**. Les trois constantes et la fonction entière sont **extraites** du contrôle ; les deux seules chaînes écrites sont les bornes d'**avant**, faits historiques **fabriqués** et dits tels.
+
+**DIX bornes doivent être ACCEPTÉES** : ⑦ ⑧ (échappatoire à quatre chiffres), ⑨ ⑩ (tableau aplati), ⑪ ⑫ ⑬ (cas nominaux), ⑭ (exemption ㉕), ⑮ (virgule de liste), ⑯ (le correctif du matin tient), ㉑ (`motif_v` intouché).
+
+⚠️ **L'alphabet de la grille est réduit à ses classes d'interaction, et c'est une MESURE de coût** : avec les dix chiffres le lot coûtait **57 s**, ce qu'aucun bloc du harnais ne peut payer. Trois chiffres suffisent (un zéro, un médian, un neuf), les trois séparateurs comptent, la fin de chaîne est un cas à part. ⛔ **Et la grille ne peut PAS exercer l'échappatoire à quatre chiffres** — un préfixe de deux caractères ne la forme pas —, ce qui est dit dans le témoin et couvert par ⑦ ⑧ ㉒ sur des chaînes réelles. Plus une **mémoïsation** : `_viol`/`_gain` étaient appelés par deux bornes **et** deux lignes de mesure, donc la grille tournait **quatre** fois.
+
+**Câblage** : bloc `0 quaterdecies` de `non_regression.sh`, dans le **chemin commun** — mode défaut **et** `--docs`. `ATTENDU_PE=23` lit le **dénominateur**, ancre robuste à la colonne, **trois exigences de ligne**.
+
+### Quinze sabotages, quinze refus — chacune des 23 bornes couverte
+
+| sabotage | bornes qui mordent |
+|---|---|
+| S1 `FIN_GROUPE` vide (moitié DROITE désarmée) | ② ⑤ |
+| S2 `DEBUT_GROUPE` vide (moitié GAUCHE désarmée) | ③ ④ ⑥ ⑱ |
+| S3 condition des trois chiffres retirée | ⑨ ⑳ |
+| S4 échappatoire à quatre chiffres retirée | ⑦ ⑧ |
+| S5 groupe de continuation élargi à 1-3 chiffres | ⑨ ⑩ |
+| S6 les bornes portées à `motif_v` | **㉑ seule** |
+| S7 variante de locale laissée sans les bornes | **⑲ seule** |
+| S8 durcissement INVERSÉ en assouplissement | ② ③ ④ ⑤ ⑥ **⑰** ⑱ ㉒ |
+| S11 `FIN_NOMBRE` durci avec l'espace | ⑦ ⑧ ⑨ ⑩ ⑪ ⑫ ⑬ ⑭ |
+| S12 `DEBUT_GROUPE` élargi au séparateur seul | ⑦ ⑧ ⑬ |
+| S13 les trois constantes supprimées | ① et dix-huit autres |
+| S14 `FIN_NOMBRE` remis à l'ancienne classe | ⑮ ⑯ |
+| S15 l'appel de la passe D retiré | **㉓ seule** |
+| S9 lot amputé d'une borne | auto-test **exit 0** en lisant « 22/22 », harnais **exit 1** sur `ATTENDU_PE` |
+| S10 une ligne de mesure retirée | l'**exigence de ligne** du harnais |
+
+Aucun des quinze ne fait **planter** la cible, donc chacun se voit mordre sur sa borne et non sur un `ATTENDU_`.
+
+### Mon défaut, et il est du genre le plus dangereux
+
+🔴 **MON S8 N'IMPLÉMENTAIT PAS CE QU'IL ANNONÇAIT, ET IL MORDAIT QUAND MÊME — piège du 26/10 repayé, dans sa pire forme.** L'échappement du heredoc transformait `r"|\b"` en **antislash littéral**, donc le sabotage ne produisait pas l'assouplissement annoncé. Il mordait pourtant, sur ② et ⑤, **pour la mauvaise raison** — et j'allais consigner que ⑰, la borne de **direction**, est décorative, c'est-à-dire retirer le garde qui empêche un futur assouplissement silencieux. Remesuré à part avec le bon échappement, le vrai S8 la fait tomber **avec sept autres**.
+
+**Un sabotage qui mord pour la mauvaise raison est pire qu'un sabotage qui ne mord pas : celui-là laisse un lot vert et se voit, celui-ci rend un verdict rassurant et se lit comme une preuve.** La parade est celle du 26/10, d'un cran plus loin : un sabotage doit prouver qu'il a modifié le fichier **et** que la modification a la sémantique annoncée — ici, qu'elle produit bien des cas « ancien absent → neuf trouvé ».
+
+### Gardes par soustraction
+
+| fichier | lignes | octets | soustraction |
+|---|---|---|---|
+| `controle_attributions.py` | 1 664 → 1 715 | +4 505 | exacte (`6cda99a603642f43` rendu) |
+| `non_regression.sh` | 3 166 → 3 217 | +3 583 | exacte (`43d0957666294f21` rendu) |
+
+**Pour annuler** : retirer le bloc `SEP_MILLE`/`DEBUT_GROUPE`/`FIN_GROUPE`, les deux lignes `deb`/`deba` et les deux `+ FIN_GROUPE`, plus le bloc `0 quaterdecies` du harnais. Rien d'autre.

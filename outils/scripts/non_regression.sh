@@ -1863,6 +1863,57 @@ if [ -f "$ROOT/outils/scripts/non_regression/passe_d_fin_phrase.py" ]; then
   fi
 fi
 
+# ── 0 quaterdecies. UN NOMBRE TROUVÉ A L'INTÉRIEUR D'UN NOMBRE GROUPÉ (06/12/2026, second geste)
+#    L'ESPACE n'était dans AUCUNE des deux bornes d'« ou_trouve_nombre() », ni avant ni après le
+#    correctif du matin, et le défaut est BIDIRECTIONNEL : « 1 449 » était trouvé dans
+#    « 1 449 000 » (à droite) et « 449 » dans « 1 449 euros » (à gauche). La page ne porte alors
+#    PAS le nombre qu'on lui attribue : elle porte un nombre dont celui-ci est un FRAGMENT. C'est
+#    un faux ACQUITTEMENT, donc un silence — la direction d'erreur de la passe D qui ne se voit pas.
+#    🟢 Le discriminant est qu'un groupe de continuation fait TOUJOURS exactement trois chiffres,
+#    et l'échappatoire à QUATRE chiffres est nécessaire : « en 2026 150 personnes » est une année
+#    suivie d'un nombre, pas un nombre groupé (la borne ㉒ du témoin le prouve en rejouant la
+#    variante sans elle).
+#    📊 DIRECTION PROUVÉE PAR CONSTRUCTION — les deux ajouts sont des regards NÉGATIFS, donc c'est
+#    un DURCISSEMENT STRICT : 73 205 appariements, ZÉRO cas « ancien absent → neuf trouvé ». Le
+#    correctif ne peut qu'AJOUTER des réserves, jamais en retirer.
+#    📊 ET L'EFFET EST MESURÉ SUR LE CORPUS : une passe d'aspiration des 411 adresses des 88
+#    documents exposés, puis un avant/après exhaustif hors ligne — 382 valeurs, 184 TROUVÉES,
+#    283 exposées, et UN SEUL verdict change : « 000 », un code de sortie curl que ㊲ n'exempte
+#    pas, « confirmé » par le fragment « 100 000 euros ». ⚠️ La moitié DROITE a ZÉRO effet sur le
+#    corpus : elle est PURMENT PRÉVENTIVE, et les deux moitiés ont été mesurées SÉPARÉMENT
+#    (gauche 1, droite 0, les deux 1).
+if [ -f "$ROOT/outils/scripts/non_regression/passe_d_espace_mille.py" ]; then
+  echo "▶ Passe D : un nombre trouvé DANS un nombre groupé plus grand (aucun réseau, 0,6 s)"
+  PE_OUT="$CUR/passe_d_espace_mille.txt"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/passe_d_espace_mille.py" > "$PE_OUT" 2>&1; then
+    grep -E "defaut 06/12 :|durcissement :|corpus mesure :" "$PE_OUT"
+    tail -1 "$PE_OUT"
+    # ⚠️ LE GARDE LIT LE DÉNOMINATEUR (bornes JOUÉES), jamais le numérateur — règle du 26/10,
+    #    et l'ancre est robuste à la colonne (mon défaut du 04/11, qui refusait tous les pushs).
+    ATTENDU_PE=23
+    LU_PE=$(sed -n "s/^[[:space:]]*PASSE D ESPACE DE MILLE : \([0-9]\{1,\}\)\/\([0-9]\{1,\}\) borne.*/\2/p" "$PE_OUT")
+    if [ "$LU_PE" != "$ATTENDU_PE" ]; then
+      echo "  ✗ ${LU_PE:-0} borne(s) jouée(s), $ATTENDU_PE attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_PE à jour en disant pourquoi."
+      exit 1
+    fi
+    for L in "defaut 06/12 :" "durcissement :" "corpus mesure :"; do
+      if ! grep -qF "$L" "$PE_OUT"; then
+        echo "  ✗ la ligne « $L » n'est pas imprimée — le log ne garde plus trace de la mesure."
+        exit 1
+      fi
+    done
+  else
+    grep '✗' "$PE_OUT" | head -9
+    echo "  ✗ LA PASSE D TROUVE DE NOUVEAU UN NOMBRE DANS UN NOMBRE GROUPÉ, ou le durcissement"
+    echo "    s'est étendu. Un groupe de continuation fait exactement TROIS chiffres : la borne de"
+    echo "    gauche ne s'applique que si le premier groupe du nombre cherché en fait trois, sinon"
+    echo "    « 2 219 » serait refusé dans un tableau aplati « 1 799 2 219 2 439 », où il est une"
+    echo "    cellule à part entière. Et l'échappatoire à QUATRE chiffres garde « en 2026 150 »."
+    exit 1
+  fi
+fi
+
 if [ -f "$ROOT/outils/scripts/non_regression/bfr_journal.py" ]; then
   echo "▶ B-FR sur le journal — ce que le journal AFFIRME d'une page (aucun réseau, 0,1 s)"
   BFJ_OUT="$CUR/bfr_journal.txt"
