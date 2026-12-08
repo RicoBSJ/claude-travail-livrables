@@ -10686,3 +10686,111 @@ Aucun des quinze ne fait **planter** la cible, donc chacun se voit mordre sur sa
 | `non_regression.sh` | 3 166 → 3 217 | +3 583 | exacte (`43d0957666294f21` rendu) |
 
 **Pour annuler** : retirer le bloc `SEP_MILLE`/`DEBUT_GROUPE`/`FIN_GROUPE`, les deux lignes `deb`/`deba` et les deux `+ FIN_GROUPE`, plus le bloc `0 quaterdecies` du harnais. Rien d'autre.
+
+---
+
+## 06/12/2026 — TROISIÈME GESTE : LES TROIS SITES DE LA PASSE C2, ET LE DÉMENTI DE MA PROPRE CONSIGNATION DU MATIN
+
+**Ordre reçu** : « corrige les trois sites de la passe C2 ».
+
+### Le défaut, et pourquoi je l'avais écarté le matin
+
+Les trois sites de C2 — `motif` (ligne 1485), `motif_v` (1486) et `mo` (1548) — appariaient un numéro de version avec `(?![\d.,])` / `(?![\d.])`. Une page qui écrit *« la version courante est 8.2.2. »* — **point de phrase** — ne se voyait donc pas porter le `8.2.2` qu'elle porte, et le contrôle imprimait `INTERDIT … cette page NE la porte PAS`.
+
+🔴 **Et `ko_c2` entre dans `pb` (ligne ~1702) : c'est un FAUX REFUS BLOQUANT**, qui coupe tout push touchant le document.
+
+Le matin, en corrigeant la même borne dans `ou_trouve_nombre()`, j'avais consigné dans `CLAUDE.md`, dans le commentaire du contrôle **et** dans le bloc `0 terdecies` du harnais :
+
+> « LES TROIS SITES DE LA PASSE C2 NE SONT PAS TOUCHÉS, sur décision bornée : la même détente y rend l'ACQUITTEMENT plus facile, c'est-à-dire la direction du FAUX NÉGATIF que le correctif du 11/10 qualifie lui-même de plus grave que le faux positif corrigé le même jour. Les y porter demande le balayage avec réseau : non fait, non ordonné. »
+
+**Le mécanisme y est juste et la conséquence fausse.** Une borne plus lâche trouve plus, donc acquitte plus — c'est vrai. Mais je n'avais pas lu ce que l'**échec** de la recherche *fait* : il bloque. Et l'acquittement ajouté est **VRAI** — la page porte bien le numéro qu'on lui attribue. La mesure qui tranchait tenait en un `grep ko_c2`.
+
+⚠️ **Et j'avais surestimé le coût de la mesure** : « demande le balayage avec réseau » — en fait **4 documents sur 355** exposent C2, soit **8 pages à aspirer**, mesuré avant tout geste.
+
+### Le correctif : une seule constante, et c'est mesuré
+
+Les trois sites reçoivent `FIN_VERSION = (?![\d])(?!\.\d)`, **déjà défini** par le geste du matin, donc rien de neuf n'est introduit.
+
+⛔ **Pourquoi `FIN_VERSION` et pas `FIN_NOMBRE`, ni les constantes de groupe** : les trois apparient une **version**, qui ne s'écrit ni avec une virgule décimale ni avec un séparateur de milliers.
+- `FIN_NOMBRE` refuse « ,chiffre » : il casserait `8.2.2,8.2.3`, qui est une **LISTE** où le `8.2.2` est bien la version. Borne ⑭, qui doit être **ACCEPTÉE**.
+- `DEBUT_GROUPE` / `FIN_GROUPE` sont la logique du séparateur de milliers : un **contresens** sur une version. Borne ⑥, **ACCEPTÉE**.
+- Le regard-**arrière** n'est pas touché : le séparateur de milliers n'y a rien à faire non plus, et c'est lui qui refuse `18.2.2`. Borne ㉓, qui l'exige **au littéral**.
+
+### Direction prouvée par construction
+
+| site | borne d'avant | suffixes | violations | cas gagnés |
+|---|---|---|---|---|
+| `motif` (1485) | `(?![\d.,])` | 211 | **0** | 26 |
+| `motif_v` (1486) | `(?![\d.])` | 211 | **0** | 11 |
+| `mo` (1548) | `(?![\d.,])` | 211 | **0** | 26 |
+
+**633 appariements, 0 cas « ancienne trouve, neuve non »** : c'est un **affaiblissement STRICT**, donc la seule transition possible est `INTERDIT → OK/DÉRIVE`, jamais l'inverse — **aucun faux refus ne peut naître d'ici**. Et le sens est préservé : `8.2.20`, `8.2.2.1` et `18.2.2` restent **non trouvés**.
+
+### Corpus mesuré — et l'effet est NUL
+
+Les **355 documents** balayés hors ligne avec la tête du contrôle : **4 exposent C2**, tous du parcours `appli-ia` (clos, job supprimé le 04/10/2026), pour **8 lignes**.
+
+| document | lignes C2 | verdicts |
+|---|---|---|
+| `appli-ia` 01 | 1 | `OK 24.18.1 → nodejs.org` |
+| `appli-ia` 04 | 3 | 2 × `DÉRIVE déclarée 26.7.0`, 1 × `OK` |
+| `appli-ia` 09 | 3 | `OK 22.18.0 · 24.12.0 · 25.2.0 → nodejs.org/api/cli.html` |
+| `appli-ia` 12 | 1 | `OK 2.0.0 → semver.org` |
+
+`ko_c2` = **0 avant comme après**, sortie **identique à l'octet** sur les quatre. 🔴 **Le correctif est donc PUREMENT PRÉVENTIF, et il faut le dire** — comme la moitié droite du geste du soir précédent. 🟢 **Mais la mesure a du POUVOIR** : les **6 `OK`** signifient que le motif **trouve réellement** sur les pages, donc un échec aurait été visible.
+
+Les 8 pages ont été aspirées **séquentiellement, espacées de 15 s** (2 déjà en cache du matin, 6 neuves) : `nodejs.org` × 7 et `semver.org`. `nodejs.org/en/download` rend **2 594 caractères utiles**, donc sous le plancher — c'est voulu, C2 lit aussi le `brut`, « nodejs.org/en/download n'expose ses numéros de version que dans sa charge JavaScript » (11/09/2026).
+
+🧪 **Et vérifié en PRODUCTION, avec le réseau** : `controle_attributions.py` sur la leçon 12 rend `C2 : OK 2.0.0 près de semver.org → la page la porte`, `VERDICT : 0 problème(s) bloquant(s)`, **exit 0** — identique à la mesure hors ligne.
+
+### Le témoin : `non_regression/passe_c2_fin_phrase.py`
+
+**25 bornes, aucun réseau, aucun tiers, 0,43 s mesurées** (0,43 · 0,43 · 0,42), `.docx` et pages **FABRIQUÉS en `tempfile`**.
+
+⛔ **Rien n'est recopié** : `FIN_VERSION`, la **tranche entière** du contrôle (de `declare_mort` à la passe D) **et le regard-arrière des trois sites** sont **extraits** et exécutés. Les deux seules chaînes écrites sont les bornes d'**avant**, qui n'existent plus à ces sites — faits historiques **fabriqués**, et dits tels.
+
+🟢 **La borne ㉑ prouve au lieu d'affirmer** : elle reconstruit la version d'**AVANT** et la rejoue **de bout en bout** sur le même témoin fabriqué, exigeant `NE la porte PAS` et `ko_c2 = 1`. C'est la seule façon de montrer le **refus bloquant** que l'ancienne borne produisait. Et **㉑ bis** exige que la reconstruction ait **réellement eu lieu** — 1 substitution sur la ligne `motif =` —, sans quoi elle testerait un autre site en silence.
+
+**Dix bornes doivent être ACCEPTÉES** : ⑥ ⑦ (pas de constantes de groupe, pas de `FIN_NOMBRE`), ⑪ ⑫ ⑬ (`8.2.20`, `8.2.2.1`, `18.2.2` restent non trouvés), ⑭ (la virgule de **liste**), ⑮ ⑯ ⑰ (affaiblissement strict), ㉓ (le regard-arrière au littéral).
+
+### Treize sabotages, treize refus
+
+| # | sabotage | bornes mordues |
+|---|---|---|
+| S1 | `motif` de C2 remis à l'ancienne classe | ② ⑤ ⑳ ㉑ bis ㉒ |
+| S2 | `motif_v` remis à l'ancienne classe | ③ ⑤ ㉒ |
+| S3 | `mo` remis à l'ancienne classe | ④ ⑤ ㉒ |
+| S4 | les trois passent à `FIN_NOMBRE` | ② ③ ④ **⑦** ㉑ bis ㉑ ㉒ |
+| S5 | `FIN_VERSION` durci à l'ancienne classe | ① ⑧ ⑨ ⑩ ⑭ ⑯ ⑱ ⑳ |
+| S6 | `FIN_VERSION` réduit à `(?![\d])` | ① **⑫** |
+| S7 | `DEBUT_GROUPE` ajouté au `motif` de C2 | **⑥** ㉑ bis ㉑ |
+| S8 | `ko_c2` retiré de `pb` | **⑲** |
+| S9 | lot amputé (borne ⑲ retirée) | `ATTENDU_C2` — auto-test seul **exit 0** en lisant « 24/24 » |
+| S10 | la ligne « direction : » retirée | l'exigence de ligne du harnais |
+| S11 | le regard-**arrière** retiré du `motif` de C2 | ⑬ **㉓** **㉔** ㉑ bis ㉑ |
+| S12 | `FIN_VERSION` réduit à `(?!\.\d)` | ① **⑪** |
+| S13 | `FIN_VERSION` durci d'un `;` | ① ⑧ ⑨ ⑩ ⑭ ⑮ ⑯ ⑰ ⑱ |
+
+**⑥ ⑦ ⑪ ⑫ ⑲ et ㉓ tombent SEULES**, ② ③ ④ tombent **séparément** (un site chacun), et **chacune des 25 bornes est couverte par au moins un sabotage** — vérifié par énumération, pas supposé. Les trois fichiers sont restaurés au **sha256 identique** à chaque sabotage.
+
+### 🔴 Quatre défauts à moi, aucun trouvé par la relecture
+
+1. **Mon `re.subn` de reconstruction portait `\d` dans son TEMPLATE de remplacement** — un échappement **invalide** en Python (`re.error: bad escape \d at position 8`). Les bornes ⑳ et ㉑ échouaient, et c'est **`borne()` qui l'a dit** en convertissant l'exception en `✗`. Remplacé par une **fonction** de remplacement, qui n'a pas de template.
+2. **Mon regard-arrière était RECOPIÉ dans un dictionnaire.** Conséquence mesurée : la borne ⑬ (« `18.2.2` reste non trouvé ») ne pouvait échouer sur **aucune** modification du contrôle — elle n'éprouvait que mon propre dictionnaire —, et le sabotage S11 la laissait **verte**. C'est « un test qui teste une COPIE de la logique ne garde rien » (15/10) appliqué à mon témoin. Il est désormais **lu** dans les trois sites par `ast.literal_eval`, et le préfixe littéral (`v` pour `motif_v`) en est **dérivé**.
+3. **Et une fois lu, une lecture qui RATE faisait lever `PRE` au niveau du module** : le lot entier devenait **MUET** — exit 1 sans un seul `✗`, donc ni les bornes ni le compte ne se voyaient mordre (05/11, 12/11). Le repli est une borne gauche **vide**, qui fait échouer ⑬ et ㉓ **bruyamment**, plus une borne **㉔** qui dit que la lecture a eu lieu.
+4. **Mon alphabet de grille n'avait pas de `;`** : le sabotage S13 laissait ⑮ et ⑰ **vertes**, seule ⑯ mordait. *Un durcissement sur un caractère absent de l'alphabet est invisible* — 183 → 211 suffixes, et c'est le sabotage qui l'a dit.
+
+⚠️ **Et deux de mes jeux de bornes attendues étaient faux** (S4 prédisait ⑭, S11 prédisait ⑬ seule) : le pilote imprime désormais **l'ensemble réellement mordu**, et les attendus ont été ajustés **à la mesure**, pas l'inverse.
+
+### Gardes par soustraction
+
+| fichier | lignes | octets | soustraction |
+|---|---|---|---|
+| `controle_attributions.py` | 1 714 → 1 739 | +2 192 | exacte (`9c4ec446a51bdc3a` rendu) |
+| `non_regression.sh` | 3 216 → 3 269 puis +327 | +3 963 | exacte, deux fois |
+| `non_regression/passe_d_fin_phrase.py` | 206 → 211 | +461 | exacte |
+| `CLAUDE.md` | 453 → 455 | +7 261 | exacte, trois fois |
+
+🔌 **Et le témoin du matin devient le garde contre un RETOUR** : les deux anciennes classes ont **quitté `CONNUES`** dans la borne ㉕ de `passe_d_fin_phrase.py`, qui recensait les formes de regard-avant du contrôle entier et les y tolérait « à dessein ». Son commentaire et sa ligne imprimée sont corrigés — ils affirmaient un choix délibéré qui n'existe plus. Recensement après le port : **1 regard-avant compilé** (la classe chiffres-seuls de ㊲), **ancienne classe employée 0 fois**, **constantes employées 6 fois**.
+
+**Pour annuler** : remettre `r"(?![\d.,])"` aux lignes `motif` et `mo` de C2, `r"(?![\d.])"` à `motif_v`, retirer le bloc `0 quindecies` du harnais, et remettre `ANC_N, ANC_V` dans `CONNUES`. Rien d'autre.

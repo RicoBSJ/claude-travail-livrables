@@ -1482,8 +1482,33 @@ for mv in re.finditer(r"\bv?(\d+\.\d+\.\d+)\b", corps):
         non_verif += 1          # ⑰ : toutes les pages de ce domaine sont restees vides
         print("   NON VERIFIABLE %-10s pres de %-38s -> page(s) non lue(s) (0 octet) : on ne conclut rien" % (v, dom + chemin))
         continue
-    motif = re.compile(r"(?<![\d.,])" + re.escape(v) + r"(?![\d.,])")
-    motif_v = re.compile(r"(?<![\d.])v" + re.escape(v) + r"(?![\d.])")
+#    ⚠️ CORRIGE LE 06/12/2026 — LES TROIS BORNES DE DROITE DE C2 REFUSAIENT UNE PONCTUATION
+#    DE FIN DE PHRASE, ET LA CONSEQUENCE N'EST PAS CELLE QUE J'AVAIS CONSIGNEE LE MATIN.
+#    « (?![\d.,]) » et « (?![\d.]) » interdisent tout point apres le numero : une page qui
+#    ecrit « la version courante est 8.2.2. » — point de phrase — ne se voyait PAS porter le
+#    8.2.2 qu'elle porte, et le controle imprimait « cette page NE la porte PAS ».
+#    🔴 ko_c2 ENTRE DANS « pb » (ligne ~1702) : c'est donc un FAUX REFUS BLOQUANT, qui coupe
+#    tout push touchant le document — pas un faux negatif. Le matin j'ai ecrit que « la meme
+#    detente y rend l'ACQUITTEMENT plus facile, direction du faux negatif » : le MECANISME
+#    etait juste (plus de correspondances = plus d'acquittements) et la CONSEQUENCE fausse,
+#    parce que je n'avais pas verifie que c'est l'ECHEC de la recherche qui bloque. Et
+#    l'acquittement ajoute est VRAI : la page porte bien le numero qu'on lui attribue.
+#    ⛔ UNE SEULE CONSTANTE, FIN_VERSION, AUX TROIS SITES, PARCE QUE LES TROIS APPARIENT UN
+#    NUMERO DE VERSION : une version ne s'ecrit jamais avec une virgule decimale ni un
+#    separateur de milliers, donc FIN_NOMBRE (qui refuse « ,chiffre ») serait un
+#    DURCISSEMENT inutile ici, et DEBUT_GROUPE / FIN_GROUPE y seraient un contresens —
+#    « 8.2.2,8.2.3 » est une LISTE, et le 8.2.2 y est bien la version. Chaque site recoit
+#    l'affaiblissement minimal de SA classe (regle du matin, appliquee a l'autre passe).
+#    📊 AFFAIBLISSEMENT STRICT AUX TROIS, prouve sur 633 appariements : 0 cas
+#    « ancienne trouve, neuve non », 26 + 11 + 26 cas gagnes. La seule transition possible
+#    est INTERDIT → OK/DERIVE, jamais l'inverse — aucun faux refus ne peut naitre d'ici.
+#    📊 ET L'EFFET SUR LE CORPUS EST NUL, IL FAUT LE DIRE : sur les 355 documents, SEULS 4
+#    exposent C2 (les lecons appli-ia 01, 04, 09 et 12) pour 8 lignes — 6 « OK la page la
+#    porte » et 2 « DERIVE declaree », ko_c2 = 0 avant comme apres. Le correctif est donc
+#    PUREMENT PREVENTIF, et les 6 OK prouvent que la mesure a du POUVOIR (le motif trouve
+#    reellement). Garde : non_regression/passe_c2_fin_phrase.py.
+    motif = re.compile(r"(?<![\d.,])" + re.escape(v) + FIN_VERSION)
+    motif_v = re.compile(r"(?<![\d.])v" + re.escape(v) + FIN_VERSION)
     porte = [u for u in cibles
              if motif.search(textes[u]) or motif.search(bruts[u])
              or motif_v.search(bruts[u])]
@@ -1545,7 +1570,7 @@ for mv in re.finditer(r"\bv?(\d+\.\d+\.\d+)\b", corps):
             for autre in candidats:
                 if autre == v:
                     continue
-                mo = re.compile(r"(?<![\d.,])" + re.escape(autre) + r"(?![\d.,])")
+                mo = re.compile(r"(?<![\d.,])" + re.escape(autre) + FIN_VERSION)
                 if any(mo.search(textes[u]) or mo.search(bruts[u]) for u in cibles):
                     neuf = autre
                     break

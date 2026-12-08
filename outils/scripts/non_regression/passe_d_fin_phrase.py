@@ -158,24 +158,29 @@ def _appel():
 borne("㉔ la passe D APPELLE ou_trouve_nombre, apres son titre", _appel)
 
 # ── CONCORDANCE : aucune QUATRIEME forme de regard-avant de nombre dans le controle entier.
-#    Les trois sites de la passe C2 portent encore l'ancienne classe, A DESSEIN (la meme
-#    detente y rendrait l'ACQUITTEMENT plus facile — direction du faux negatif, 11/10) ; ce
-#    qui est interdit, c'est une forme NEUVE et silencieuse.
+# 🔴 CORRIGE LE 06/12/2026, LE SOIR : les trois sites de la passe C2 ont ETE portes a
+#    FIN_VERSION, et les deux anciennes classes ont donc QUITTE « CONNUES » — c'est ce qui
+#    fait de ㉕ le garde contre un RETOUR a l'ancienne borne, en plus de ⑤ de
+#    non_regression/passe_c2_fin_phrase.py. Ce que disait ce commentaire le matin — « A
+#    DESSEIN, la meme detente y rendrait l'ACQUITTEMENT plus facile, faux negatif » — etait
+#    juste sur le MECANISME et faux sur la CONSEQUENCE : `ko_c2` entre dans « pb », donc
+#    l'echec de la recherche BLOQUE le push, et l'acquittement ajoute est VRAI.
 # ⚠️ RECENSEMENT D'USAGES, PAS TEXTUEL (regle du 27/10) : un regard-avant CITE dans un
 #    commentaire ou une docstring n'est pas un regard-avant employe — la ligne 34 du controle
 #    cite « (?![0-9.,]) » pour en parler, et un test textuel accusait sa propre documentation,
 #    le piege de la coquille citee qui s'immunise elle-meme. On ne releve donc que les lignes
 #    qui COMPILENT un motif. Formes connues : les deux anciennes classes (passe C2, a dessein),
 #    les trois morceaux des deux constantes, et la classe chiffres-seuls de ㊲.
-CONNUES = (ANC_N, ANC_V, r"(?![\d])", r"(?![.,]\d)", r"(?!\.\d)", r"(?![0-9])")
+CONNUES = (r"(?![\d])", r"(?![.,]\d)", r"(?!\.\d)", r"(?![0-9])")
 USAGES = [l for l in PLEIN.split("\n") if "re.compile" in l or "re.finditer" in l]
 # ⚠️ ON RELEVE TOUS LES REGARDS-AVANT, PUIS ON FILTRE SUR « parle-t-il de CHIFFRES ? ».
 #     Un motif qui n'accepte qu'une liste de classes connues est AVEUGLE a une forme neuve —
 #     c'est le defaut du 11/11 (« un predicat qui ne reconnait qu'une forme de ce qu'il cherche
 #     est aveugle aux autres »), et c'est le sabotage S5 qui l'a dit, pas la relecture : une
 #     QUATRIEME classe « (?![\d,;]) » posee au site C2 laissait le lot VERT.
-#     Mesure sur le controle : 6 regards-avant compiles, dont 4 de nombre — « (?![\wÀ-ÿ]) » et
-#     « (?!\.\s) » sont ecartes parce qu'ils ne nomment aucun chiffre.
+#     Mesure sur le controle le 06/12 au soir, APRES le port de C2 : 3 regards-avant compiles,
+#     dont 1 de nombre — la classe chiffres-seuls de ㊲ —, les deux anciennes ayant disparu.
+#     « (?![\wÀ-ÿ]) » et « (?!\.\s) » sont ecartes : ils ne nomment aucun chiffre.
 FORMES = [f for l in USAGES for f in re.findall(r"\(\?![^)]*\)", l)
           if "\\d" in f or "0-9" in f]
 def _inconnues():
@@ -183,7 +188,7 @@ def _inconnues():
 borne("㉕ aucune QUATRIEME forme de regard-avant : %d inconnue(s)" % len(_inconnues()),
       lambda: not _inconnues(), lambda: repr(_inconnues()[:4]))
 print("   recensement : %d regard(s)-avant compile(s) · ancienne classe employee %d fois"
-      " (passe C2, a dessein) · constantes employees %d fois"
+      " (0 attendu depuis le port de C2) · constantes employees %d fois"
       % (len(FORMES), sum(f in (ANC_N, ANC_V) for f in FORMES),
          len(re.findall(r"\+\s*FIN_(?:NOMBRE|VERSION)", PLEIN))))
 

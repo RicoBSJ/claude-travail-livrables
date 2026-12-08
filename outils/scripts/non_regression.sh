@@ -1822,9 +1822,13 @@ fi
 #    caractères, ZÉRO cas « ancienne trouve, neuve non ». La seule transition possible est
 #    « absent → trouvé », PAR CONSTRUCTION — et c'est la preuve de non-régression, un balayage
 #    des 341 documents demandant le réseau en séquentiel strict.
-#    ⛔ Les TROIS sites de la passe C2 ne sont PAS touchés : la même détente y rend
-#    l'ACQUITTEMENT plus facile, direction du FAUX NÉGATIF que le correctif du 11/10 qualifie de
-#    « plus grave que le faux positif ». Le témoin recense les formes et refuse une QUATRIÈME.
+#    🔴 PORTÉ AUX TROIS SITES DE LA PASSE C2 LE MÊME JOUR, LE SOIR — voir « 0 quindecies ».
+#    Ce bloc disait le matin « les TROIS sites de C2 ne sont PAS touchés : la même détente y rend
+#    l'ACQUITTEMENT plus facile, direction du FAUX NÉGATIF ». Le MÉCANISME était juste et la
+#    CONSÉQUENCE fausse : `ko_c2` entre dans « pb », donc c'est l'ÉCHEC de la recherche qui
+#    REFUSE le push, et l'acquittement ajouté est VRAI. Le témoin recense les formes de
+#    regard-avant et refuse une QUATRIÈME — les deux anciennes ayant quitté « CONNUES », il
+#    refuse aussi un RETOUR à l'ancienne borne.
 if [ -f "$ROOT/outils/scripts/non_regression/passe_d_fin_phrase.py" ]; then
   echo "▶ Passe D : un nombre écrit en FIN DE PHRASE (aucun réseau, 0,17 s)"
   PD_OUT="$CUR/passe_d_fin_phrase.txt"
@@ -1910,6 +1914,59 @@ if [ -f "$ROOT/outils/scripts/non_regression/passe_d_espace_mille.py" ]; then
     echo "    gauche ne s'applique que si le premier groupe du nombre cherché en fait trois, sinon"
     echo "    « 2 219 » serait refusé dans un tableau aplati « 1 799 2 219 2 439 », où il est une"
     echo "    cellule à part entière. Et l'échappatoire à QUATRE chiffres garde « en 2026 150 »."
+    exit 1
+  fi
+fi
+
+# ── 0 quindecies. LES TROIS BORNES DE DROITE DE LA PASSE C2 (06/12/2026, le soir)
+#    Les trois sites de C2 — « motif », « motif_v », « mo » — appariaient un numéro de version
+#    avec « (?![\d.,]) » / « (?![\d.]) » : une page qui écrit « la version courante est 8.2.2. »
+#    — point de PHRASE — ne se voyait pas porter le 8.2.2 qu'elle porte, et le contrôle
+#    imprimait « cette page NE la porte PAS ».
+#    🔴 ET `ko_c2` ENTRE DANS « pb » : c'est donc un FAUX REFUS BLOQUANT, qui coupe tout push
+#    touchant le document. Le matin du 06/12, le bloc « 0 terdecies » ci-dessus consignait
+#    l'inverse — « la même détente y rend l'ACQUITTEMENT plus facile, direction du faux
+#    négatif » : le MÉCANISME était juste (plus de correspondances = plus d'acquittements) et la
+#    CONSÉQUENCE fausse, parce que je n'avais pas vérifié que c'est l'ÉCHEC de la recherche qui
+#    bloque. Et l'acquittement ajouté est VRAI : la page porte bien le numéro qu'on lui attribue.
+#    ⛔ UNE SEULE CONSTANTE, FIN_VERSION, AUX TROIS SITES : les trois apparient une VERSION, qui
+#    ne s'écrit ni avec une virgule décimale ni avec un séparateur de milliers — FIN_NOMBRE
+#    serait un durcissement inutile ici (« 8.2.2,8.2.3 » est une LISTE) et DEBUT_GROUPE /
+#    FIN_GROUPE un contresens. Chaque site reçoit l'affaiblissement minimal de SA classe.
+#    📊 AFFAIBLISSEMENT STRICT aux trois, prouvé sur 633 appariements : 0 cas « ancienne trouve,
+#    neuve non », 26 + 11 + 26 cas gagnés. Seule transition possible : INTERDIT → OK/DÉRIVE.
+#    📊 ET L'EFFET SUR LE CORPUS EST NUL, IL FAUT LE DIRE : sur 355 documents, SEULS 4 exposent
+#    C2 (les leçons appli-ia 01, 04, 09 et 12) pour 8 lignes — 6 « OK la page la porte » et 2
+#    « DÉRIVE déclarée », ko_c2 = 0 avant comme après. Le correctif est PURement PRÉVENTIF, et
+#    les 6 OK prouvent que la mesure a du POUVOIR. C'est le témoin, de bout en bout sur un
+#    `.docx` FABRIQUÉ, qui montre le refus que l'ancienne borne produisait.
+if [ -f "$ROOT/outils/scripts/non_regression/passe_c2_fin_phrase.py" ]; then
+  echo "▶ Passe C2 : les trois bornes de droite (aucun réseau, 0,4 s)"
+  C2_OUT="$CUR/passe_c2_fin_phrase.txt"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/passe_c2_fin_phrase.py" > "$C2_OUT" 2>&1; then
+    grep -E "incident 06/12 :|direction :|corpus mesure :" "$C2_OUT"
+    tail -1 "$C2_OUT"
+    # ⚠️ LE GARDE LIT LE DÉNOMINATEUR (bornes JOUÉES), jamais le numérateur — règle du 26/10,
+    #    et l'ancre est robuste à la colonne (mon défaut du 04/11, qui refusait tous les pushs).
+    ATTENDU_C2=25
+    LU_C2=$(sed -n "s/^[[:space:]]*PASSE C2 FIN DE PHRASE : \([0-9]\{1,\}\)\/\([0-9]\{1,\}\) borne.*/\2/p" "$C2_OUT")
+    if [ "$LU_C2" != "$ATTENDU_C2" ]; then
+      echo "  ✗ ${LU_C2:-0} borne(s) jouée(s), $ATTENDU_C2 attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_C2 à jour en disant pourquoi."
+      exit 1
+    fi
+    for L in "incident 06/12 :" "direction :" "corpus mesure :"; do
+      if ! grep -qF "$L" "$C2_OUT"; then
+        echo "  ✗ la ligne « $L » n'est pas imprimée — le log ne garde plus trace de la mesure."
+        exit 1
+      fi
+    done
+  else
+    grep '✗' "$C2_OUT" | head -9
+    echo "  ✗ UNE BORNE DE LA PASSE C2 A CHANGÉ. Si c'est un RETOUR à « (?![\\d.,]) », relis :"
+    echo "    ko_c2 entre dans « pb », donc une page qui écrit « 8.2.2. » en fin de phrase fait"
+    echo "    REFUSER le push d'un document conforme. Si c'est un passage à FIN_NOMBRE, il casse"
+    echo "    la virgule de LISTE ; à DEBUT_GROUPE/FIN_GROUPE, c'est un contresens sur une version."
     exit 1
   fi
 fi
