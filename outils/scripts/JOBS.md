@@ -10857,3 +10857,61 @@ Les 8 pages ont été aspirées **séquentiellement, espacées de 15 s** (2 déj
 ### Vérifications
 
 `controle_convention_fiches.py` sur les deux fiches : **2 fiches lues · 0 rature · 0 écart, exit 0**. `audit_vault.py` : **9 contrôles au vert**, 1 541 liens wiki résolus, « Chaque document a sa note » **✓** (il était ✗ avec 2 problèmes, les deux documents de cette séance). `--integrite` et `--consignes` : exit 0.
+
+---
+
+## 09/12/2026 — Veille SERAFIN-PH écrite À LA MAIN après l'échec du créneau : le FAIT ACQUIS du prompt a changé de prémisse, et le décret qui organise la remontée manquait à la série depuis sept mois
+
+**Ordre reçu** : `écris la veille de serafin-ph ainsi que sa fiche`. Le créneau de 8h03 avait déjà tourné et **échoué sans produire un seul fichier**.
+
+### Le run, et pourquoi le 96 % de la semaine d'avant n'était pas un avertissement
+
+`serafin-ph-veille` du 09/12 : **5,1896 $ / 5,00 $ = 104 %**, **22 tours**, 522 371 ms, `in 24 · out 2 898 · cache-read 727 954 · cache-write 946 192`, `error_max_budget_usd`, `stop_reason=tool_use`, **exit 1**, pas de commit, **0 contrôle tracé**, marque d'échec posée à 08:11 pour 72 h. **Aucun `.docx` produit.**
+
+Trajectoire : **101 %** (plafond 4 $, 11/11, qui a motivé le passage à 5 $) · **64 %** (18/11) · **96 %** (02/12) · **104 %** (09/12).
+
+🔴 **ET LE 96 % DU 02/12 N'EST PAS UNE CONSOMMATION — J'ALLAIS LE CONSIGNER COMME UN AVERTISSEMENT LAISSÉ SANS SUITE, la mesure le démente** : `4,8154 $ · 1 tour · **1 866 ms** · in 3 · out 11 · cache-read 160 400`. Moins de deux secondes et **onze jetons de sortie** pour 4,82 $ — la classe anomalique du dépôt (rbpp à 4 ms le 23/11, imac à 4 ms le 08/11), pas une dérive. Ce run est sorti en **0**, n'a rien écrit, et son auto-push a emporté la leçon de neuropsychologie du 01/12 avant d'être **refusé trois fois par le hook**.
+
+🔴 **QUATRE DES CINQ DERNIERS CRÉNEAUX N'ONT PRODUIT AUCUN DOCUMENT** : 11/11 exit 1 · 25/11 **aucun log** (créneau manqué, machine éteinte) · 02/12 anomalie à 1 866 ms · 09/12 exit 1. **Seul le 18/11** a livré par la voie du job. ⚠️ **Aucun plafond n'est relevé** : non ordonné, et relever ne traiterait que le 104 %, pas le 96 %.
+
+### 🔴 Le FAIT ACQUIS du prompt sur `handicap.gouv.fr` a changé de prémisse aujourd'hui
+
+Le prompt consigne, mesuré les 25 et 28/11 : **HTTP 200 · 93 caractères utiles**, gabarit anti-automate servi avant le routage. Mesuré le 09/12, **deux fois à 60 s d'intervalle** : **HTTP 503 sur tout l'hôte, racine comprise**, corps de 20 340 octets qui aplatit à **228 caractères utiles** — *« En raison d'une opération de maintenance programmée, le site est temporairement indisponible »*, gabarit *Maintenance – Alerte Produit Santé*.
+
+⚠️ **Et cela met deux consignes du prompt en tension** : le fait acquis dit « cite l'adresse vivante, pas celle de l'archive » ; la règle 6, rangée dans les **garde-fous impératifs**, dit « 404 ou 5xx = NE CITE PAS ce lien ». **La règle 6 l'emporte** — un fait daté dont la prémisse ne tient plus ne commande pas une règle impérative. Le lien posé est celui de l'**instantané d'archive du 10/08/2026**, et l'adresse vivante est nommée en clair dans la remarque avec son 503 du jour. 🟢 Les deux instantanés rendent **5 861 et 7 332 caractères utiles**, exactement les comptes du prompt, et **18 formulations sur 18** y sont appariées.
+
+### 🟢 L'apport de fond : un texte réglementaire que la série n'avait jamais cité
+
+**Décret n° 2026-376 du 13 mai 2026**, JORF du **16/05/2026**, pris pour l'application de l'**article 90 de la loi n° 2025-1403 du 30 décembre 2025** de financement de la sécurité sociale pour 2026. ⚠️ Légifrance rend **403** (défi Cloudflare, **non résolu, et je ne l'ai pas tenté**) : le texte est lu sur son **instantané d'archive du 17/05/2026, lendemain du JORF** — 18 085 caractères utiles, **11 formulations sur 11 au degré ①**.
+
+🟢 **Il lève une réserve que la série traînait depuis huit mois** : il vise *« l'avis de la Commission nationale de l'informatique et des libertés en date du 26 mars 2026 »*, alors que la page CNSA du 17/12/2025 écrit encore *« sous réserve de validation par les autorités administratives compétentes (CNIL notamment) »* et que **l'édition du 02/12 reconduisait cette réserve**. Second point corrigé : la fenêtre du recueil est **« entre mars et début juillet 2026 »** (page principale CNSA) et non mars–mai.
+
+📌 **Ce que le décret impose à l'établissement, tout au degré ①** : article 5 — **droit d'opposition écarté**, information à publier *« sur le site internet de chaque établissement et service »*, droits d'accès/rectification/limitation **auprès du DPO de l'établissement** ; article 3 — transmission réservée aux personnels *« spécialement habilités par leur directeur »*, vérification par les ARS ; article 4 — **dix ans** / **un an** ; article 2 — quatre catégories, dont *« notamment le nombre de personnes accompagnées en situation complexe »*.
+
+### Semaine creuse, mesurée et non supposée
+
+Inventaire des actualités CNSA : **20 publications datées**, **une seule dans la fenêtre** du 02 au 09/12 — `TND : ce que 10 ans de recherche nous apprennent sur l'accompagnement`, 09/12/2026, **hors sujet**. Les deux suivantes sont du **01/12**, un jour avant l'ouverture, donc reléguées en rappel (règle 2). Aucune réunion de comité postérieure à la 14e : la liste du prompt n'est pas à mettre à jour.
+
+### Contrôles — tous verts, après correction de mes propres défauts
+
+`controle_attributions.py` **exit 0 · 0 bloquant · 0 à relire** · `controle_decompte.py` **exit 0 COHÉRENT** (`liste ✅ 5 · ⚠ 3 · total 8` contre `annoncé 5/8`) · `controle_edition_precedente.py` **exit 0** · `controle_noms_propres.py` **3 · 0 · 1/10** · `controle_livrable_du_job.py` **exit 1 → exit 0** après déclaration, ㊳ ter 0,247 $/1 000 car., rang 2/4 · intégrité du prompt rejouée verbatim : `11 lien(s), 156 ¶ (marge 145), 4 tableau(x)` · relations externes par `grep -o` : **11** · `controle_convention_fiches.py` **0 écart** · `audit_vault.py` **9/9**, 1 546 liens wiki résolus.
+
+⚠️ **Non vert assumé** : la passe D relève **503**, code de statut donc **instrumentation**, que l'exemption ㊲ ne couvre pas parce que le nombre figure plusieurs fois ; **4 passes sur 10 inertes** (B, B-NOM, C, C2) ; **1 page listée non lue**, Légifrance en 403.
+
+### 🔴 Sept défauts à moi, aucun trouvé par la relecture
+
+① **Trois de mes « ④ ABSENT » venaient de MA requête** — apostrophe droite contre typographique sur `mobilisés jusqu'à l'automne 2026…`, `ministre chargée de l'Autonomie…` et le titre de l'actualité du 09/12. Copier-coller depuis la page : les trois passent en ①, et le fait acquis est **18/18**, pas 16/18 comme je l'avais d'abord mesuré. **Règle du 03/11, cinquième récurrence au moins.**
+② **J'ai nommé une adresse morte pour dire qu'elle est morte, et la passe A l'a refusée DEUX FOIS** : citer `atih.sante.fr/recueil-national-ph-2026` oblige à la lister, et une ressource en 404 est refusée par A6. Retirée une première fois sans voir la **seconde occurrence**, dans le paragraphe de traçabilité. ⚠️ **Et l'édition du 25/11 montre la voie que je n'ai pas prise** : la lister avec un `⛔ HTTP 404` explicite, que A6 exempte parce que le lien mort est **déclaré**.
+③ **Une citation entre guillemets qui n'est sur aucune page** : « sous réserve de validation par la CNIL » au lieu de *« sous réserve de validation par les autorités administratives compétentes (CNIL notamment) »* — **règle 4 du prompt enfreinte par moi**, attrapée par B-FR.
+④ **J'ai fabriqué un faux positif du motif du 05/11** : mon paragraphe rappelant le mur à 93 caractères, placé **après** le tableau des sources, tombait dans la fenêtre du dernier `✅` d'une **autre** ligne → `SOURCE DONNÉE POUR LUE SOUS LE PLANCHER`. Corrigé **structurellement** (le paragraphe remonte avant le tableau), jamais en silençant le motif.
+⑤ **L'instantané du décret n'était pas listé**, donc ses cinq citations n'avaient aucune page lue à laquelle s'apparier : **on liste la page RÉELLEMENT lue**, pas seulement l'adresse canonique.
+⑥ **Une durée d'horloge au milieu d'un triplet de mesure** — 8 min 59 s (temps mur du job) là où la ligne `[mesure]` donne 522 371 ms.
+⑦ **J'allais consigner le 96 % du 02/12 comme un avertissement de consommation** (voir plus haut).
+
+### Avocat du diable
+
+**La série a mis sept à huit mois à citer le texte réglementaire qui organise la remontée dont elle parle chaque semaine**, et c'est une relecture à la main qui l'a trouvé. ⚠️ **Mais ce n'est pas un défaut de diligence du job, c'est un défaut de cadrage de ses sources** : les deux routes qui y mènent sont bloquées à l'automate (Légifrance 403, pages ministérielles 503 ce jour et murées les semaines précédentes), et l'étape 2 du prompt ne pointe **ni Légifrance ni le JORF**. Le remède est dans le prompt, pas dans la note. 📌 **Non fait, non ordonné.** ⚠️ **Et pour le destinataire, le point le plus important est négatif** : un foyer d'hébergement pour **adultes** n'est pas dans la vague du 1er janvier 2027, donc les sept points de vigilance du décret s'imposent aux structures du périmètre et **pas encore à lui** ; les présenter comme imminents pour tous serait le faux empressement que la règle 11 interdit.
+
+### Publication
+
+Le `.docx` **est publié**, à la différence des deux livrables de la veille : ㊳ l'accepte en **exit 0** parce que le document **déclare** l'échec de son exécution et sa relecture hors du job, en tête et en section 7. `en_cours/` est rendu propre, le script générateur supprimé après copie au scratchpad.
