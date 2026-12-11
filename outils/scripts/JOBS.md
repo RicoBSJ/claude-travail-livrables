@@ -10915,3 +10915,69 @@ Inventaire des actualités CNSA : **20 publications datées**, **une seule dans 
 ### Publication
 
 Le `.docx` **est publié**, à la différence des deux livrables de la veille : ㊳ l'accepte en **exit 0** parce que le document **déclare** l'échec de son exécution et sa relecture hors du job, en tête et en section 7. `en_cours/` est rendu propre, le script générateur supprimé après copie au scratchpad.
+
+---
+
+## 11/12/2026 — Veille AI Act écrite À LA MAIN après un TROISIÈME dépassement d'affilée du plafond de 7 $, et la ligne « autorités françaises non désignées » enfin vérifiée à une source primaire
+
+**Ordre reçu** : `écris la veille ai-act ainsi que sa fiche`. Le créneau de 9h03 avait déjà tourné et échoué sans produire un seul fichier.
+
+### Le run, et ce que les compteurs ne disent pas
+
+`ai-act-veille` du 11/12 : **7,0749 $ / 7,00 $ = 101 %**, **28 tours**, 854 116 ms, `in 37 · out 4 913 · cache-read 1 758 048 · cache-write 1 421 127`, `error_max_budget_usd`, `stop_reason=tool_use`, **exit 1**, pas de commit, **0 contrôle tracé**, marque d'échec à 09:17 pour 72 h. **Aucun `.docx` produit.**
+
+🔴 **TROISIÈME DÉPASSEMENT D'AFFILÉE DU PLAFOND DE 7,00 $, SIXIÈME DE CE JOB.** Trajectoire : **61 · 66 · 92 · 101 %** à 5 $ · **76 · 97 %** à 6 $ · **100 · 100 · 101 %** à 7 $ (27/11, 04/12, 11/12), les trois en exit 1, les trois sans commit. Le relèvement du 21/11, décidé sur un avertissement à 97 %, a été reconsommé **dès le premier run complet** — sixième démonstration de *le coût suit le plafond*.
+
+🔴 **ET LES QUATRE COMPTEURS DU `[mesure]` NE PRÉDISENT RIEN, AVEC UN RAPPORT DE 958.** Les trois créneaux à 7 $ : **7,0173 · 7,0041 · 7,0749 $** (écart **1 %**) pour **75 · 1 · 28 tours** et un `cache-read` de **10 236 817 · 10 688 · 1 758 048**. Et **le prompt est identique à l'octet aux 04/12 et 11/12 (55 789 octets)**, 55 689 au 27/11 : **aucun durcissement à payer**. ⚠️ Le run du 04/12 est de la classe à compteurs gelés (`in 3 · cache-read 10 688`) mais il a tourné **1 231 406 ms, soit 20,5 minutes** — ce n'est **pas** l'anomalie à 4 ms déjà consignée, c'est un run long dont le log ne porte presque rien. Ce qui paie est ce que le log ne mesure pas.
+
+⚠️ **AUCUN PLAFOND RELEVÉ : NON ORDONNÉ.** L'argument pour est réel — le plafond s'applique **par tentative**, le fail-fast coupe les tentatives, donc relever n'augmente pas la dépense et ce job a perdu **trois créneaux de suite**. L'argument contre est mesuré cinq fois sur ce dépôt. 📌 **Et une troisième voie n'a jamais été mesurée** : le prompt fait **55 789 octets** et prescrit onze motifs, sept sources socle, un faisceau, un décompte de liens et un contrôle de noms propres — personne n'a mesuré ce que coûterait d'en sortir une partie.
+
+### 🟢 La ligne « autorités françaises non désignées » est vérifiée à une source primaire, pour la première fois de la série
+
+Le prompt dit lui-même que les notes des 04, 11 et 18/09 ont écrit « toujours en navette au JJ/09/2026 » **sans qu'aucune n'ouvre une page qui le dise**. Mesuré le 11/12 sur `digital-strategy.ec.europa.eu/en/policies/market-surveillance-authorities-under-ai-act` (200, **8 211 car.**, dernière mise à jour **25/11/2026**) : `France * Direction générale de la concurrence, de la consommation et de la répression des fraudes (DGCCRF)`, au degré ①.
+
+⚠️ **ET L'ASTÉRISQUE EST LA CLÉ** : « For Single Points of Contact marked with \*, the national designation decision is still pending final adoption ». **27 États listés, 11 astérisqués** — Bulgarie, Chypre, Espagne, Estonie, France, Luxembourg, Pays-Bas, Portugal, République tchèque, Roumanie, Suède — **16** sans. La substance du cadrage du 30/08 est **confirmée et précisée**, pas démentie.
+
+⛔ **Portée limitée, et dite** : c'est l'état de la **notification à la Commission**, pas celui de la **procédure française**. `legifrance.gouv.fr` rend **403**, l'index des dossiers de l'Assemblée nationale (aspiré, 25 121 car.) porte **0 occurrence de DDADUE**, l'index du Sénat testé rend **404**. La note écrit donc `non vérifié à une source pendant cette exécution`, forme exacte qu'exige le motif (5) du 5 bis.
+
+### Trois faits marquants datés dans la fenêtre du 4 au 11/12
+
+① **La directive révisée sur la responsabilité du fait des produits est applicable** — délai de transposition échu, couvre logiciels et IA, perte ou corruption de données = dommage réparable, régime sans faute ; **elle ne vaut que pour les produits mis sur le marché après le 8 décembre 2026**, la directive de 1985 restant applicable avant (d'où le « double standard »). Source : IAPP, Isabelle Roccia, 10/12, degré ①. ⚠️ **Source SECONDAIRE unique** : `eur-lex.europa.eu` a rendu **202 avec un corps vide**, aucune source primaire atteinte — la note le signale.
+② **La Commission prépare un ADDENDUM à ses lignes directrices de 2025 sur les pratiques interdites** pour couvrir (ba)/(bb) : vérification du consentement par reconnaissance de visage, nettoyage des jeux de données, entraînement au refus, sécurité dès la conception des invites, détection des abus, **appréciation au cas par cas**. « The draft addendum is open to feedback until 8 Jan. 2027 ». 🟢 **La prochaine échéance de la série change : le 8 janvier 2027 passe devant le 15**, que le 04/12 annonçait.
+③ **PANAME publiée le 08/12** (événement INESIA du **07/12**) par la CNIL, Inria, le PEReN et l'ANSSI — « Privacy AuditiNg of Ai ModEls », adossée à l'**avis 08/2024 du CEPD du 17/12/2024**, **une trentaine d'industriels volontaires**, réserve des auteurs reprise telle quelle : « un résultat négatif lors d'un audit ne permet pas d'exclure définitivement tout risque de fuite ».
+
+### 🟡 Divergence de comptage signalée, et la référence légale complétée
+
+La page de politique de la Commission écrit « Prohibitions 1-8 became effective in February 2025 » puis « Prohibition 9 was introduced as a part of the AI Omnibus » : elle compte **NEUF** interdictions. `artificialintelligenceact.eu` en compte **DIX**, en séparant « Point (ba) » et « Point (bb) » — comptage retenu par le 04/12. 🟢 Ce qui tranche est la **structure du texte** : « the Digital Omnibus added two further prohibitions », donc deux points insérés, le « 9 » étant une numérotation éditoriale. ⚠️ **Et le fait acquis du prompt est juste mais incomplet** : la frise d'application donne la référence entière — « Article 5(1), first subparagraph, points (ba) and (bb), and **Article 5(1a) and (1b)** ».
+
+### 🟢 Les deux URL mortes du 04/12 retestées, confirmées, remplacées
+
+`cnil.fr/fr/questions-reponses-sur-le-reglement-europeen-sur-lintelligence-artificielle-ia-act` et `ai-act-service-desk.ec.europa.eu/en/timeline` rendent **404** une semaine plus tard : pas des 404 passagers. Vivantes : `cnil.fr/fr/entree-en-vigueur-...-de-la-cnil` (**200 · 25 990**) et, pour la frise, **l'adresse que l'étape 2 du prompt donne depuis l'origine** (**200 · 2 762**). ⛔ Les deux mortes sont **listées avec leur 404 et la mention qu'elles ne doivent plus être reprises** : la seule forme qui satisfasse à la fois la passe A (une page nommée doit être listée) et A6 (un lien mort n'est exempté que **déclaré**).
+
+### 🔴 ET MON DIAGNOSTIC DU 04/12 SUR LES « CINQ TAILLES FAUSSES » EST FAUX : LES CINQ NOMBRES SONT DE VRAIES MESURES, ATTACHÉES AUX MAUVAISES PAGES
+
+Mesuré une adresse à la fois avec la commande même que le motif (10) réemploie : **18 218** est à **0,23 %** de la page de politique (**18 176**), le communiqué de dénudage faisant **3 660** · **16 535** est à **0,11 %** de l'accueil de `artificialintelligenceact.eu` (**16 517**), le billet faisant **26 187** · **25 942** est à **0,2 %** de la vraie Q/R (**25 990**) · **2 764** est à **deux caractères** de la frise officielle vivante (**2 762**). **Le défaut du 04/12 est un défaut d'APPARIEMENT, pas de fabrication** — et le remède n'est pas de remesurer, c'est de ne pas désolidariser une mesure de son adresse. 🟢 **La fiche du 04/12 est amendée en quatre endroits**, selon la doctrine « amende une fiche » : rature + `MESURÉ ET CORRIGÉ le 11/12/2026` ou `tranché le 11/12/2026`, affirmation d'origine conservée visible.
+
+### Contrôles — les six verts
+
+`controle_ai_act.py` **exit 0** · `controle_attributions.py` **exit 0, 0 bloquant** · `controle_decompte.py` **exit 0 COHÉRENT** (`liste ✅ 10 · ⚠ 2 · ⛔ 6 · total 18` contre `10/18 ; 10 ✅ ; 2 ⚠ ; 6 ⛔`) · `controle_edition_precedente.py` **exit 0** · `controle_noms_propres.py` **1 · 0 · 1/12** · `controle_livrable_du_job.py` **exit 1 → exit 0** après déclaration · intégrité du prompt rejouée verbatim : `23 lien(s), 169 ¶ (marge 146)` pour **12 adresses distinctes** · `controle_convention_fiches.py` **0 écart, 4 ratures** · `audit_vault.py` **9/9, 1 551 liens** · gate `--docs` **exit 0**.
+
+⚠️ **Non vert assumé** : **4 motifs sur 11 du 5 bis sont INERTES** et la note l'écrit — (2) format d'en-tête non employé, (3) pas de discours presscorner, (4) aucune page déclarée non extractible, (6) note orange ; **1 B-NOM `A RELIRE`** (une traduction française d'une phrase anglaise, ce que la règle 4 autorise) ; **1 valeur D** (le nombre 403, instrumentation que ㊲ n'exempte pas, présent plusieurs fois) ; **6 pages à 0 octet** (les six ⛔, déclarées) ; **㊳ ter croit le document corrigé** — faux positif connu du motif `CORRIGE`, déclenché par le seul **titre** du journal.
+
+### 🔴 Sept défauts à moi, aucun trouvé par la relecture
+
+① **« 22 tours » écrit là où le log dit 28** — le chiffre du créneau SERAFIN-PH du 09/12, recopié de la séance précédente dans une phrase de mesure. *Une mesure se relit dans son log, pas dans sa mémoire.*
+② **Ma ligne `👤 Noms propres` annonçait `9 · 0 · 0` quand le contrôle imprime `1 · 0 · 1/12`** — c'est-à-dire **le défaut même que ma fiche du 04/12 épinglait huit jours plus tôt** comme « le premier cas mesuré où cette ligne est fausse ». Refait par moi.
+③ **Les cellules « lien » du tableau des sources n'étaient pas des liens** : mon aide `cell()` ne produit que du texte, donc **11 relations pour 18 sources**, et la Q/R de la CNIL, nommée dans le corps, n'était rattachée à rien. ⚠️ **Le contrôle d'intégrité disait « OK, 11 lien(s) » sans rien voir** : il compte les relations, jamais **lesquelles**.
+④ **J'ai mis entre guillemets « (ba) et (bb) »**, qui n'est pas une citation mais ma nomenclature : motif (1) du 5 bis, refus à bon droit.
+⑤ **Ma phrase décrivant le motif (6) contenait « niveau d'alerte » ET « vert » : elle le faisait mordre** — le contrôle a cru voir une note verte à trois faits marquants. *Le texte qui décrit un garde peut le déclencher* : c'est le piège de la coquille citée, à l'envers.
+⑥ **Trois paragraphes nommant le DDADUE n'avaient ni lien ni la forme littérale « non vérifié »** : j'avais écrit « n'a donc PAS été vérifié ce jour », que le motif (5) ne reconnaît pas.
+⑦ **Mon décompte était illisible au contrôle** : « 2 ouvertes sans élément repris ou sous le plancher de lisibilité (⚠) » met **48 caractères** entre le nombre et le symbole, au-delà de la fenêtre de 30 du motif — `controle_decompte.py` lisait « 2 consultées sans nouveauté » et refusait. **Un décompte s'écrit avec son symbole collé au nombre.**
+
+### Avocat du diable
+
+**Le fait le plus utile de cette note n'est pas de l'AI Act**, et sa seule source est un article d'opinion : la directive responsabilité du fait des produits relève de la responsabilité civile, et `eur-lex.europa.eu` n'a rendu aucun octet ce jour. Un lecteur de direction doit savoir que la date du 8 décembre 2026 repose sur **une seule page secondaire**. ⚠️ **Et l'écart entre ce que ce job coûte et ce qu'il rend n'est pas résolu** : trois créneaux à 7 $ pour **zéro document publié par la voie du job**, soit 21 $ et trois notes écrites à la main.
+
+### Publication
+
+Le `.docx` **est publié** : ㊳ l'accepte en **exit 0** parce que le document **déclare** l'échec de son exécution et sa relecture hors du job. `en_cours/` est rendu propre, script générateur supprimé après copie au scratchpad. ⚠️ **Et le `.docx` du 04/12 reste non suivi**, comme sa fiche l'a décidé : son run n'a tracé aucun contrôle et il ne porte aucune déclaration.
