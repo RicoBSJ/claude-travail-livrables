@@ -1607,6 +1607,51 @@ if [ -x "$ROOT/outils/scripts/balayer_adresses.py" ]; then
   fi
 fi
 
+# ── 0 septies bis. LA DÉCISION DE LA SONDE CPF CONTOURNEMENT (11/12/2026)
+# `sonde_cpf_contournement.py` répond à une question de son propriétaire : la formation
+# « Parcours Pratique renforcée » est-elle devenue finançable au CPF ? La sonde elle-même
+# n'est PAS câblée ici — l'état du catalogue d'un tiers n'est pas une régression de ce
+# dépôt, même raison que `balayer_adresses.py` et que `--manques`, et le 26/10 a montré
+# qu'un hook long tue la connexion SSH du push. C'est sa LOGIQUE DE DÉCISION qui est gardée.
+# 🔴 CE QU'ELLE ENCODE, ET QUI A ÉTÉ MESURÉ LE 11/12/2026 : l'hypothèse évidente — « l'offre
+#    n'est pas au catalogue de l'État » — est FAUSSE. Elle y est depuis le 24/06/2026, état
+#    Active, 1 960,00 € TTC, 37 h. Ce qui bloque tient en DEUX champs déposés par
+#    l'organisme : `indicateurVisibiliteMoteur` à « Non », et une session sans dates. Une
+#    offre n'est réservable que si les TROIS verrous sont levés — racine à 200, visibilité à
+#    Oui, session datée — et AUCUN ne suffit seul : au 11/12 l'action est Active et son prix
+#    déclaré, et elle n'est pourtant pas réservable. Les bornes ④ ⑤ ⑥ sont là pour que
+#    personne ne ramène la décision à un seul champ.
+# ⛔ DÉTECTION POSITIVE : un service muet refuse, il ne rend JAMAIS « rien n'a changé ».
+#    Un garde satisfait par un état cassé est le défaut qui revient le plus ici.
+# ⛔ AUCUN TIERS : les bornes de bout en bout tournent sur un serveur HTTP LOCAL, donc ce
+#    lot ne peut pas périmer sur la panne d'un site ni sur une décision de Contournement.
+if [ -x "$ROOT/outils/scripts/non_regression/cpf_contournement.py" ]; then
+  echo "▶ La sonde CPF sait-elle encore dire « réservable » ? (serveur local, aucun tiers, 2,5 s)"
+  CPF_OUT="$CUR/cpf_contournement.txt"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/cpf_contournement.py" > "$CPF_OUT" 2>&1; then
+    tail -1 "$CPF_OUT"
+    # même garde qu'ATTENDU_BAL : le total est CALCULÉ depuis le lot, donc un lot amputé
+    # imprimerait un « N/N » plus petit sans que rien ne refuse. Le sed lit le DÉNOMINATEUR.
+    ATTENDU_CPF=34
+    # ⚠️ L'ancre est ^[[:space:]]* et NON « .* » : la ligne du témoin commence en colonne 1,
+    #    donc un « .* » suivi d'une espace ne l'apparie pas, LU_CPF reste vide et le bloc
+    #    refuse un lot SAIN. C'est exactement le défaut du 04/11 sur ATTENDU_CT, refait ici
+    #    au premier jet — et c'est la borne ㉞ du témoin qui le garde désormais, en LISANT
+    #    ce sed dans ce fichier au lieu d'en reprendre une copie.
+    LU_CPF=$(sed -n 's/^[[:space:]]*\([0-9]\{1,\}\)\/\([0-9]\{1,\}\) bornes de la sonde CPF.*/\2/p' "$CPF_OUT")
+    if [ "$LU_CPF" != "$ATTENDU_CPF" ]; then
+      echo "  ✗ ${LU_CPF:-0} borne(s) de la sonde CPF jouée(s), $ATTENDU_CPF attendue(s) — un lot"
+      echo "    amputé imprimerait un total plus petit et passerait au vert."
+      exit 1
+    fi
+  else
+    grep '✗' "$CPF_OUT" | head -5
+    echo "  ✗ LA DÉCISION DE LA SONDE CPF A PERDU UNE BORNE — une offre masquée pourrait être"
+    echo "    déclarée réservable, ou un service muet rendu pour « rien n'a changé »."
+    exit 1
+  fi
+fi
+
 # ── 0 octies. LE FAISCEAU DE CERTIFICATS EST-IL COMPLET ? (26/10/2026)
 # `ca_bundle.py` ne connaissait QU'UN intermédiaire, écrit en dur : celui que l'AIA du certificat
 # de `has-sante.fr` désigne. Le 26/10, `cnsa.fr` est tombé du MÊME défaut — certificat réémis le

@@ -11031,3 +11031,54 @@ Le dépôt compte **7 jobs** pour **38,00 $ par semaine**, **tous hebdomadaires*
 ### Publication
 
 Quatre fichiers publiés : le résumé exhaustif dans `livrables/documents/`, la première veille, sa fiche et la note de dossier dans `sources/veille/cpf-contournement/`. `en_cours/` rendu propre, les deux scripts générateurs retirés après copie au scratchpad. ⚠️ **Les trois `.docx` non suivis des jobs morts (ai-act 04/12, HAS 07/12, neuro 08/12) le restent** : ils ne sont pas l'objet de cet ordre.
+
+---
+
+## 11/12/2026, LE SOIR — LA SONDE CPF EST ÉCRITE AVEC SON TÉMOIN, ET LA MESURE DES DIX OFFRES DÉMENT LA MOITIÉ DE MON AVOCAT DU DIABLE
+
+**Trois décisions du propriétaire** : pas de job planifié (la veille se relance à la main) · un script avec son témoin · une vérification ponctuelle des dix autres offres.
+
+### 🔴 LA VÉRIFICATION PONCTUELLE A CORRIGÉ LA NOTE PUBLIÉE QUATRE HEURES PLUS TÔT
+
+Les dix offres du catalogue CPF de Contournement, sondées **une par une** au registre public — identifiants relevés un par un dans un navigateur, sur le bouton de demande de chaque page, le catalogue étant une application rendue en JavaScript.
+
+| Offre | Visib. | Racine | Session datée | Prix TTC | Dernière MAJ |
+|---|---|---|---|---|---|
+| FOCUS-AIRTABLE | Non | 404 | non | 1 200 € | aucune |
+| FOCUS-NOTION | Non | 404 | non | 1 450 € | aucune |
+| **PARCOURS-RENFORCE** | Non | 404 | non | **1 960 €** | 24/06/2026 |
+| INTER-AIRTABLE | Non | 404 | aucune session | 1 650 € | 13/07/2026 |
+| PARCOURS-PROGRESSIF | Non | 404 | non | 1 500 € | 02/10/2026 |
+| VIBE-LOVABLE | Non | 404 | non | 1 500 € | 05/10/2026 |
+| PARCOURS-ETENDU | Non | 404 | non | 1 960 € | 09/10/2026 |
+| CLAUDE-COWORK | Non | 404 | **oui** | 1 700 € | 12/10/2026 |
+| VIBE-CODING | Non | 404 | aucune session | 1 700 € | 19/10/2026 |
+| PARCOURS-INTER | Non | 404 | **oui, 2 sessions** | 2 000 € | 19/11/2026 |
+
+🟢 **① Le masquage est GÉNÉRAL** — dix sur dix, sans exception. La question que la note laissait ouverte est tranchée : ce n'est pas une offre oubliée, c'est un catalogue entier qui n'est pas publié. 🔴 **② ET LA MÊME MESURE DÉMENT L'AUTRE MOITIÉ DE MON AVOCAT DU DIABLE** : j'avais écrit *« le dossier n'a pas bougé depuis le 24 juin 2026 … rien ne garantit que l'organisme ait l'intention de publier »*. Les dates de dernière mise à jour vont du **24/06 au 19/11/2026** : l'organisme est revenu **huit fois** sur son catalogue en six mois, la dernière **trois semaines** avant la note. **L'immobilité de cette offre-ci n'est pas celle de l'organisme**, et je l'avais lue comme telle. 🟢 **③ Et un fait que je n'attendais pas : LES DEUX VERROUS SE LÈVENT SÉPARÉMENT** — deux offres ont déjà une session **datée** sans être visibles, dont le parcours en téléprésentiel dont le site annonce des sessions du 1er au 4 février et du 22 au 25 mars 2027. Les dates arrivent **avant** la visibilité, donc une date posée sur l'offre cible est un **signal avancé**, pas une fausse alerte. ⚠️ Deux offres ont **zéro session** et deux autres **aucune date de MAJ** : des dossiers déposés puis laissés.
+
+### 🧪 LA CORRECTION DU `.docx` — PURE ADDITION, GARDE PAR SOUSTRACTION VÉRIFIÉE
+
+Deux marqueurs datés en fin des deux puces concernées, **hors de tout hyperlien, aucun texte après eux** (vérifié sur le XML, pas sur le texte extrait) · les deux libellés d'origine conservés mot pour mot au **📝 Journal des corrections** · une section neuve portant le tableau des dix offres. Les marqueurs ne nomment pas la section de journal (règle du 04/11) et ne portent aucun chiffre suivi de `car.` (règle du 31/10). 🟢 **Soustraction : retirer exactement les deux marqueurs, la section et les trois entrées rend le document d'avant À L'IDENTIQUE, et l'arithmétique ferme — 3 758 caractères ajoutés, 3 758 mesurés.**
+
+### 🔴 DEUX DÉFAUTS À MOI, ET LE SECOND EST UN PIÈGE QUE CE DÉPÔT DOCUMENTE DÉJÀ
+
+**① Ma garde par soustraction comparait du texte DÉCODÉ à du XML ÉCHAPPÉ.** Les marqueurs étaient bien dans le document, en `&apos;`, et ma vérification cherchait `'` : elle a répondu *« marqueur ① présent : 0 »* sur un patch **juste**. C'est la règle du 01/11 — *un garde de soustraction doit comparer dans le MÊME espace de représentation que l'outil qu'il surveille* — enfreinte dans le geste même qui l'applique. **② ET MON EXTRACTEUR DE TEXTE APPARIAIT `<w:tblPr>`.** Le motif `<w:t[^>]*>` : `[^>]*` avale `blPr`, donc le XML des tableaux entrait dans le texte compté. Conséquence mesurée : j'ai publié dans la fiche **« 26 870 caractères, 107 ¶ porteurs, 2 tableaux, marge 101 »** là où le document en porte **15 504 · 182 · 3 · 176**. ⛔ **Ce piège est documenté dans l'avertissement de `controle_integrite_livrables.py` lui-même**, et je l'ai refait le jour même. Les contrôles du dépôt, eux, passent par `extract_docx.py` et n'ont jamais été touchés : **seules mes mesures ad hoc étaient fausses**. Fiche corrigée par rature datée.
+
+### 🛡 `sonde_cpf_contournement.py` + `non_regression/cpf_contournement.py` — 34 BORNES, SERVEUR LOCAL, AUCUN TIERS
+
+La sonde fait **trois interrogations publiques par offre**, compare à `outils/scripts/reference/cpf_contournement.json` et sort en 0 ou 1 en **nommant** le champ qui a bougé. ⛔ **Elle n'est PAS câblée au harnais** — l'état du catalogue d'un tiers n'est pas une régression de ce dépôt, même raison que `balayer_adresses.py` et `--manques`, et le 26/10 a montré qu'un hook long tue la connexion SSH du push. C'est sa **logique de décision** qui est gardée, hors réseau.
+
+⛔ **LES TROIS VERROUS, ET AUCUN NE SUFFIT SEUL** : racine à 200, visibilité à Oui, session datée. Les bornes ④ ⑤ ⑥ le prouvent une par une, parce que l'état du 11/12 — action **Active**, prix **déclaré** — montre qu'on peut être « actif » et pas réservable. ⛔ **DÉTECTION POSITIVE** : un service muet **refuse**, il ne rend jamais « rien n'a changé » (borne ㉖) ; un champ mesuré à `None` est dit **NON MESURÉ**, jamais égal (borne ⑭) ; une référence **vide** refuse (borne ㉗). ⛔ **AUCUN TIERS** : les bornes de bout en bout tournent sur un **serveur HTTP local**, donc ce lot ne peut pas périmer sur la panne d'un site ni sur une décision de Contournement — contrairement aux témoins qui ont bloqué TOUS les pushs les 15, 22 et 23/10, le 04/11 et le 22/11.
+
+🧪 **Dix sabotages, dix refus**, chacun prouvant d'abord qu'il a modifié le fichier (sha256 avant → après) et restauré au **sha256 identique** ; **⑧, ㉗, ㉙ et ㉚ tombent SEULES**, donc aucune n'est redondante. Le lot amputé rend un auto-test en **exit 0** lisant « 32/32 » — c'est `ATTENDU_CPF=34` qui refuse.
+
+🔴 **ET DEUX DE MES BORNES ÉTAIENT FAUSSES AU PREMIER JET.** ㉚ comptait les `.parent` de `RACINE` et en exigeait **deux** : la sonde vit dans `outils/scripts/`, il en faut **trois** — elle **accusait un script juste**. Elle **exécute** désormais le calcul tel qu'il est écrit et vérifie qu'il retombe sur la racine du dépôt. Et ㉑ s'écrivait `A and B and C or D` avec un `D` presque toujours vrai : **une borne qui ne peut pas échouer** (règle du 26/10), dans un lot écrit pour appliquer cette règle.
+
+🔴 **ET MON `sed` DE COMPTE LISAIT DU VIDE, DONC LE HARNAIS REFUSAIT UN LOT SAIN.** Ancré sur `.* `, il exige un caractère puis une espace avant le numérateur — or la ligne du témoin commence **en colonne 1**. `LU_CPF` restait vide, et le mode défaut sortait en **1** sur un dépôt propre : **le défaut du 04/11 sur `ATTENDU_CT`, refait à l'identique**. Ancre corrigée en `^[[:space:]]*`, et une borne **㉞** le garde désormais en **LISANT le `sed` dans `non_regression.sh`** au lieu d'en reprendre une copie — sabotage : ancre remise à `.* ` → **㉞ mord seule**.
+
+🔌 **Câblage** : `sonde_cpf_contournement.py` entre dans `SURVEILLES` du hook (le témoin y est déjà par le motif de répertoire), bloc **`0 septies bis`** du harnais, `ATTENDU_CPF=34`, **2,5 s mesurées** (2,60 · 2,54 · 2,54). Après câblage : `categories_hook.py` **49/49**, **26 témoins · 33 scripts de premier niveau · 0 orphelin**. Harnais mode défaut : **exit 0, zéro ✗**.
+
+### Publication
+
+Veille corrigée, fiche amendée par **trois ratures datées**, note de dossier complétée, sonde + témoin + référence publiés. `en_cours/` rendu propre. ⚠️ **Et la cadence retenue est « à la main, sur demande »** : une veille quotidienne aurait été le premier job à cette fréquence du dépôt, pour trois appels HTTP qui rendent un code de retour.
