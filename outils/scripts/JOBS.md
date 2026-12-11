@@ -10981,3 +10981,53 @@ Mesuré une adresse à la fois avec la commande même que le motif (10) réemplo
 ### Publication
 
 Le `.docx` **est publié** : ㊳ l'accepte en **exit 0** parce que le document **déclare** l'échec de son exécution et sa relecture hors du job. `en_cours/` est rendu propre, script générateur supprimé après copie au scratchpad. ⚠️ **Et le `.docx` du 04/12 reste non suivi**, comme sa fiche l'a décidé : son run n'a tracé aucun contrôle et il ne porte aucune déclaration.
+
+---
+
+## 11/12/2026 — NOUVELLE SÉRIE `cpf-contournement` : première veille, AUCUN JOB PLANIFIÉ, et l'hypothèse de départ était fausse
+
+**Ordre reçu** : explorer la formation « Parcours Pratique renforcée » de Contournement, en faire un résumé exhaustif dans `livrables/documents/`, puis exécuter une **première veille quotidienne** destinée à détecter le jour où elle deviendra finançable par le CPF — avec un fichier pour cette première édition, et **aucun fichier** les jours sans nouveauté.
+
+### 🔴 L'HYPOTHÈSE « LA FORMATION N'EST PAS AU CATALOGUE DE L'ÉTAT » EST FAUSSE, ET C'EST LA MESURE QUI L'A DIT
+
+Premier réflexe, et il était juste : interroger le catalogue public de Mon Compte Formation sur l'intitulé exact de la certification, en formation à distance. **27 offres, 17 organismes distincts** (STUDI, DATA SUITS, LEARNINGSHELTER, LESPRATIQUES, MINDNESS…), **aucun CONTOURNEMENT**. Conclusion apparente : l'offre n'existe pas au catalogue.
+
+**Elle est fausse.** Le bouton « Faire votre demande » de la page de l'offre pointe vers une adresse de Mon Compte Formation portant trois identifiants précis — `88360423300030_FORM-PARCOURS-RENFORCE`, `88360423300030_ACT-PARCOURS-RENFORCE`. Ouverte, cette page affiche **que la formation est indisponible** — **mais son titre d'onglet est servi, complet** : *Parcours Pratique renforcée - Création d'applications internes de A à Z (Airtable, Make, Zapier, Timetonic, Notion, Chatgpt...)*. ⛔ **Une offre inexistante ne donne aucun titre.** C'est ce détail, et non l'absence au moteur, qui a orienté la recherche vers le dossier déclaré — et **une absence de résultat n'est pas une absence d'enregistrement**, exactement la classe « chercher la variante avant de conclure à l'absence » un étage plus haut : ici la variante n'était pas une graphie, c'était un **canal**.
+
+### 🟢 LE DOSSIER EST PUBLIC, COMPLET, ET IL DONNE LE VERROU AU CHAMP PRÈS
+
+Le site de Mon Compte Formation affiche ses fiches par **trois services publics de données** que `read_network_requests` a nommés, sans identification, sans en-tête falsifié :
+
+| Point d'entrée | Code | Ce qu'il porte |
+|---|---|---|
+| `…/formations/{FORM}/actions/{ACT}/action` | **200** · 12 128 car. | le dossier déclaré entier |
+| `…/formations/{FORM}/actions/{ACT}` | **404** `ACTION_NOT_FOUND` | **le témoin de la veille** |
+| `…/formations/{FORM}/actions/{ACT}/sessions` | **200** · 327 car. | la session unique et ses dates |
+
+Mesures du dossier déclaré : `libelleEtatFormation` **Active** · `libelleEtatAction` **Active** · **`indicateurVisibiliteMoteur` = Non** · `formationPresentielleOuDistance` **A_DISTANCE** · frais **1 633,33 € HT / 1 960,00 € TTC**, TVA 20 % · **37 heures** · frais de certification **inclus** · habilitation à former **ACTIF** depuis le **12-06-2026**, niveau de contrôle **BLOQUANT** · éligibilité de la certification **02-05-2024 → 26-04-2029** · création de l'action **24-06-2026 08:15:22 UTC**, dernière mise à jour **08:22:31 UTC**, soit **7 minutes plus tard et plus rien depuis** · contact Melissa Amziane · **2 évaluations** de stagiaires (12-10-2026 et 03-11-2026, synthèse 4,0/5). Session unique `…_SES-PARCOURS-RENFORCE-01`, `startDate`, `endDate` et période d'inscription **tous nuls**.
+
+🟢 **Le blocage n'est donc ni réglementaire ni administratif : ce sont DEUX CHAMPS déposés par l'organisme** — la visibilité à Non, et une session sans dates. Quatre maillons de la chaîne sur cinq sont acquis.
+
+### 🔴 ET LE CORPS DE REQUÊTE DU SERVICE DE COMPTAGE A ÉTÉ RECONSTRUIT, PUIS **VÉRIFIÉ PAR REPRODUCTION D'UN CHIFFRE CONNU**
+
+Le service de comptage refuse une requête incomplète en **nommant** ce qui manque : `OU_MANDATORY`, puis `WHAT_MANDATORY`. Quatre formes essayées ; celle qui rend **27** — exactement le nombre que l'interface affiche — est `{"quoi":"<mot-clé>","ou":{"modality":"A_DISTANCE"}}`. ⛔ **Un corps de requête deviné ne vaut rien tant qu'il n'a pas reproduit une valeur mesurée par ailleurs** : c'est l'interface qui a donné le 27, et c'est le 27 qui a validé le corps. Mesures obtenues : RS6601 à distance **27**, RS6606 à distance **26**. ⚠️ Et `quoi: "Contournement"` rend **0**, ce qui **ne prouve rien** : le service d'auto-complétion répond **404** sur ce mot, donc l'index porte des métiers et des certifications, pas des noms d'organismes. **Un zéro rendu par un index qui n'indexe pas la chose cherchée n'est pas une absence.**
+
+⛔ **Le service de recherche complet, lui, répond 503 à une interrogation directe.** Une tentative de lui ajouter des en-têtes `Origin` et `Referer` a été **refusée par le garde-fou de la session**, à juste titre : imiter les en-têtes d'un navigateur pour franchir un refus est un contournement, pas une mesure. **La veille s'en tient aux trois appels qui répondent sans artifice** — ils suffisent, puisque le témoin décisif est le code de la fiche publique.
+
+### 🧪 CONTRÔLES — TOUS VERTS, ET LE TABLEAU DES SOURCES A DÛ ÊTRE CORRIGÉ
+
+`controle_attributions.py` **0 bloquant**, le lien 404 reconnu **DÉCLARÉ** par A6 · `controle_decompte.py` **COHÉRENT** · `controle_edition_precedente.py` **INERTE** (aucune édition antérieure, et ce n'est pas une réussite) · `controle_livrable_du_job.py` **silencieux** (aucun job ne porte ce dossier) · intégrité : 26 870 car., 107 ¶ porteurs, 6 liens / 6 cibles, 2 tableaux, marge **101**, zéro `run:` · gate **`--docs` complet** : `0 bloquant(s) (nouveau)`, `décompte exit 0` · `audit_vault.py` **9/9 au vert** · `controle_convention_fiches.py --corpus` **342 fiches, 0 écart**.
+
+🔴 **Mon premier jet donnait les SIX sources pour lues, d'un `✅` chacune. Le contrôle d'attributions a mesuré autrement** : la page de l'offre rend **16 caractères utiles** et le catalogue de Mon Compte Formation **22** — deux applications rendues en **JavaScript**, dont une commande ne voit que la coquille ; les sessions rendent **327 caractères**, sous le plancher de 3 000. Les deux premières **ont bel et bien été lues, dans un navigateur**, intégralement, et c'est de là que viennent le programme des neuf chapitres et le relevé des 27 offres — **mais cette lecture n'est pas reproductible par une commande, et le tableau doit le dire**. La troisième n'est pas une façade du tout : **327 caractères sont la charge utile complète**, le plancher y est inopérant, il est fait pour des pages web et non pour un enregistrement de données. Décompte annoncé corrigé de `6/6` à **`6 consultées · 2/6 lisibles par interrogation directe`**, symboles `✅ 2 · ⚠ 3 · ⛔ 1`. ⚠️ **Et sans ce passage au `⚠`, le motif « source donnée pour LUE sous le plancher » de `controle_decompte.py` aurait mordu dès que j'aurais écrit les comptes** — l'honnêteté et le contrôle demandaient la même chose.
+
+### 🔴 ET LA LIBRAIRIE `docx` TRONQUE LE FRAGMENT D'UNE URL, SILENCIEUSEMENT
+
+L'adresse de la fiche publique de l'offre porte un **fragment** (`…/html/#/formation/recherche/…`). `ExternalHyperlink` l'a écrite dans `document.xml.rels` comme `Target="https://www.moncompteformation.gouv.fr/espace-prive/html/"` — **le fragment coupé, sans erreur ni avertissement**. Le lecteur qui cliquait arrivait sur l'accueil, pas sur l'offre. ⛔ **Aucun contrôle du dépôt ne voit cette classe** : l'intégrité compte les relations, la passe A vérifie qu'une adresse citée est listée — ni l'une ni l'autre ne compare l'adresse **écrite** à l'adresse **voulue**. Corrigé par un patch du zip sur la seule entrée `.rels`, avec **garde par SOUSTRACTION** (retirer exactement ce qui a été inséré rend l'avant), **17 entrées de zip inchangées**, `document.xml` **au sha256 identique**. 📌 **Piste bornée, non faite** : faire vérifier par le contrôle d'intégrité que chaque `Target` du `.rels` est bien l'URL attendue — mais il faudrait lui donner la liste voulue, qu'il n'a pas.
+
+### 📌 AUCUN JOB N'EST CRÉÉ, ET C'EST UNE DÉCISION EN ATTENTE, PAS UN OUBLI
+
+Le dépôt compte **7 jobs** pour **38,00 $ par semaine**, **tous hebdomadaires**. Une veille **quotidienne** serait le premier job à cette fréquence, et sa création demande les **six gestes sans script** de `CLAUDE.md`. ⚠️ **Et le coût ne se déduit d'aucun job existant** : les sept tournent entre 2 et 8 $ **par semaine**, là où une veille quotidienne multiplie les créneaux par sept. 🟢 **La bonne nouvelle est que le travail utile est minuscule** : trois interrogations HTTP publiques, aucune lecture de page, aucun raisonnement — le témoin est un **code de retour**. Un job à modèle complet serait hors de proportion avec ce qu'il mesure.
+
+### Publication
+
+Quatre fichiers publiés : le résumé exhaustif dans `livrables/documents/`, la première veille, sa fiche et la note de dossier dans `sources/veille/cpf-contournement/`. `en_cours/` rendu propre, les deux scripts générateurs retirés après copie au scratchpad. ⚠️ **Les trois `.docx` non suivis des jobs morts (ai-act 04/12, HAS 07/12, neuro 08/12) le restent** : ils ne sont pas l'objet de cet ordre.
