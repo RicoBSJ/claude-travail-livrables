@@ -11082,3 +11082,70 @@ La sonde fait **trois interrogations publiques par offre**, compare à `outils/s
 ### Publication
 
 Veille corrigée, fiche amendée par **trois ratures datées**, note de dossier complétée, sonde + témoin + référence publiés. `en_cours/` rendu propre. ⚠️ **Et la cadence retenue est « à la main, sur demande »** : une veille quotidienne aurait été le premier job à cette fréquence du dépôt, pour trois appels HTTP qui rendent un code de retour.
+
+---
+
+## 13/12/2026 — VEILLE iMac N°32 : LE RUN A ÉCHOUÉ À 103 %, L'AGENT A POUSSÉ TROIS MINUTES AVANT QUE LE HARNAIS LE SACHE, ET ㊳ REFUSE LE DOCUMENT
+
+Fiche écrite sur ordre, audit **STANDARD** : sources aspirées, citations et chiffres appariés au degré ①, contrôles rejoués verbatim sous `env -i`, continuité N-1, **aucune page en contexte**.
+
+### 🔴 LE DÉFAUT DE MÉCANIQUE : UN PUSH DEPUIS L'INTÉRIEUR DU RUN PRÉCÈDE LE VERDICT DU RUN
+
+Le créneau de 8h03 est mort sur son plafond — **8,2228 $ pour 8,00 $ (103 %)**, `error_max_budget_usd`, `stop_reason=tool_use`, **1 tour**, **1 123 958 ms**, `in 3 · out 2 655 · cache-read 10 688 · cache-write 170 777`, exit **1**, `[git] Job en erreur — pas de commit`, **0 contrôle tracé**. Le wrapper dit vrai : *lui* n'a rien committé. Le commit `2eb69e7` est de **08:18:49**, signé par l'agent ; `run_job.sh` écrit son `[diagnostic]` à **08:21:58**.
+
+🟢 **MÉCANISME PROUVÉ, PAS SUPPOSÉ** : log tronqué à ses **7 premières lignes** — l'état exact à 08:18:49 —, `controle_livrable_du_job.py --logs` rend **exit 0 et AUCUNE ligne de provenance** ; sur le log complet il rend `⛔ vient d'une exécution ÉCHOUÉE … 0 contrôle tracé`, **exit 1**. ⛔ **㊳ est bloquant depuis le 16/10 et n'a rien pu faire : le fait qu'il lit n'existait pas encore.** Famille de *« un log n'est pas un run »* (23/10) et *« un run n'est pas une publication »* (06/11), un cran plus loin. 📌 **Non corrigé, non ordonné** : aucun garde ne regarde l'**ordre** entre le push d'un agent et le verdict de son wrapper.
+
+⚠️ **Conséquence mesurée** : `--docs` sort en **1** sur ce document, pour **deux** raisons — `✗ Chaque document a sa note` (levée par la fiche) et **㊳, qui pose `STATUT=1`** (`non_regression.sh:2153`). Le second ne se lève qu'en faisant **DÉCLARER** au `.docx` l'échec de son run **et** sa relecture hors du job, les deux en ET. **Tant que ce n'est pas écrit, tout push qui touche ce `.docx` est refusé.**
+
+### 🔴 QUATRE RÉFÉRENCES PRODUIT MORTES QUI RÉPONDENT 200 — UNE CLASSE QUE `balayer_adresses.py` NE SAIT PAS NOMMER
+
+Mesuré au `%{url_effective}`, une adresse à la fois, faisceau compris :
+
+| Adresse déclarée `✅ HTTP 200 — Consultée` | Redir. | Adresse finale |
+|---|---|---|
+| `ldlc.com/fiche/PB00656789.html` | 1 | `https://www.ldlc.com/` |
+| `lenovo.com/…/ideacentre-aio-27iph11/len102i0056` | 2 | `https://www.lenovo.com/fr/fr/laptops/` |
+| `dell.com/…/dell-ec27260-aio-desktop/caec27260fr` | 2 | `https://www.dell.com:443/fr-fr` |
+| `store.hp.com/…Product.aspx?id=9X7A8EA` | 2 | `https://www.hp.com/fr-fr/shop/` |
+
+Elles ne portent **rien** de ce qu'on leur attribue : `PB00656789` **0**, `IdeaCentre` **0**, `27IPH11` **0**, `EC27260` **0**, `1 092` **0**, `1 149` **0**, `1 349` **0**, `1 649` **0**, `749` **0**, `1 473` **0** ; la page Dell n'a **aucun prix en euros** ni **aucun « 27 »**. ⛔ **Aucun des huit verdicts du balayage ne l'attrape** : 2xx, corps riche (6 808 à 36 443 car. utiles), pas de gabarit, pas de code d'erreur — ce n'est ni `FACADE`, ni `MUR`, ni `MUET`, ni `MORTE`, ni `REFUS`, ni `PANNE`, ni `DNS`. **C'est l'inverse du `MUR` : là une page vivante paraît muette, ici une page morte paraît vivante.** 📌 **Piste bornée, non faite** : le discriminant est déjà dans `curl` — `%{num_redirects}` non nul **et** adresse finale réduite à la racine ou à un rayon.
+
+🟢 **Deux contrôles aux angles morts disjoints ont convergé** (règle du 25/10) : la passe D a rendu `A VERIFIER 1 338` et `1 498` « absente des pages citees », et `controle_noms_propres.py` **6 noms non retrouvés sur 12 pages LUES, 0 page non lue** — dont `Arrow Lake`, `Arrow Lake-H` et `IdeaCentre AIO`. ⚠️ Et le document **se contredit lui-même** : son corps écrit trois fois que ces prix viennent de `WebSearch`, son tableau des sources les attribue à des pages `✅ Consultée`.
+
+### 🔴 TROIS CHIFFRES FAUX DANS LA SECTION APPLE REFURBISHED
+
+Annoncé **29 847 car. utiles** → mesuré **22 510**, deux fois, par deux outils (**−24,6 %**). Annoncé **« 29 annonces »** → **33** (occurrences de `Ancien prix`), et `29` a **0 occurrence**. Annoncé **« prix d'entrée 1 599 € »** → minimum réel **1 439 €**, suivi de 1 469 €. Cascade arithmétique : la hausse *« 1 429 € → 1 599 € (+170 €) »* devient **+10 €**, et *« dès 1 599 €, −200 € (−11 %) »* devient **−360 € (−20 %)**. ⚠️ **La page est pilotée par son stock, donc une remesure à cinq heures ne tranche pas seule — mais les deux chiffres annoncés se contredisent entre eux** : la page aurait **gagné** quatre annonces en **perdant** 7 337 caractères. ✅ Un point tient : **aucun M6 reconditionné**, `M6` à **0 occurrence**.
+
+### 🔴 L'ATTRIBUTION DES TROIS PRIX US EST REJOUÉE SEPT JOURS APRÈS SA CORRECTION, ET D'UNE FAÇON NEUVE
+
+Le journal du 06/12 avait mesuré que **MacRumors 06/11 porte les trois** et que **9to5Mac 27/10 ne porte que `$1,499`**. Le 13/12 écrit *« sources : MacRumors 06/11/2026 et 9to5Mac 27/10/2026 »* pour les trois — **la formulation dénoncée, mot pour mot** — et **remplace l'adresse** par `macrumors.com/2026/10/27/m6-imac-pre-orders-release-date/`, mesurée au degré ① : `$1,499` **①**, `$1,699` **①**, **`$1,449` ABSENT**. L'adresse du 06/12 (`…/2026/11/06/ipad-mini-oled-and-m6-imac-available-today/`, 14 175 car.) porte **les trois au degré ①**. ⚠️ Le libellé affiché reste `MacRumors 06/11/2026` pour un article du **27 octobre**, et **9to5Mac n'a aucune adresse dans le document** — la passe A ne le voit pas, un organe de presse sans domaine n'étant pas une adresse. ⛔ **L'axe ① n'a pu nommer que l'ombre** : « 499 » *revenu SEUL*, faute d'un accompagnateur à moins de 80 caractères (borne du 19/10, qui évite deux faux refus en production).
+
+### 🟢 CE QUI TIENT : LA GRILLE, ET C'EST LE GARDE DU 22/11 QUI LA TIENT
+
+`controle_faits_imac.py` rend **0 contradiction**. Sur le comparateur consomac (HTTP 200, **18 827 car.** contre 18 805 annoncés, **22 caractères d'écart**), `MH2U4FN/A` et `MH154FN/A` sont au degré **①**, et la page écrit *« iMac M6 (2026) 24" 16 Go 256 Go Argent Nano Texture (MH2U4FN/A) 2 219,00 € »*. Les quatre prix sortent en ④ **pour la seule raison de la graphie `2 219,00 €`**. Les deux variantes à 2 219 € sont distinguées par **le verre**, comme le fait acquis le prescrit. **Le garde qui existe a fonctionné ; les quatre défauts sont tous là où il n'y a pas de garde.**
+
+### 🔴 DEUX AFFIRMATIONS DE LA FICHE DU 06/12 SONT DÉMENTIES PAR LA MESURE
+
+**⑥ « les deux franchissements viennent d'anomalies, pas d'une consommation ».** Relevé sur les quatre derniers logs : **29/11 = anomalie** (8,0487 $, **772 ms**, les quatre compteurs à **zéro**) · **06/12 = 907 714 ms**, `out 3 414`, `cache-write 162 127` · **13/12 = 1 123 958 ms**, `out 2 655`, `cache-write 170 777`. **Les deux derniers sont de vraies consommations, et la fiche du 06/12 a mal décrit son propre run.** Trajectoire réelle : **101 % (anomalie) · 102 % · 103 %**, les deux derniers à 1 tour. ⚠️ **Signature gelée** : `in 3 · cache-read 10 688` **identique à l'unité** aux deux créneaux, à une semaine d'écart, pour des durées qui diffèrent de 24 %.
+
+**⑦ « le décompte est aveugle à un titre qui commence par un chiffre ».** Le 13/12 porte le **même** titre `7. Sources` et le décompte y lit **13 entrées** (`✅ 12 · ⛔ 1`) ; sur le 06/12 il rend `LISTE NON RECONNUE … total 0`. 🔴 **Et j'ai d'abord lu cela comme un démenti de l'observation, à tort** : l'observation du 06/12 est **juste**, c'est son **explication** qui ne l'est pas — le chiffre du titre n'est pas le discriminant. **La cause reste à trouver, et renuméroter le titre l'aurait masquée.** 📌 Non fait, non ordonné.
+
+### 📐 RENDEMENT : PIRE MESURABLE DE LA SÉRIE, ET LE DÉTECTEUR DU 21/11 RETROUVE SEUL LE CAS
+
+**0,904 $ / 1 000 car. utiles** (8,2228 $ pour **9 093 car.**), **rang 5/5**, médiane des autres **0,646**. Contre le 06/12 : **+0,9 % de coût pour −27,9 % de texte** (12 615 → 9 093 car.).
+
+### Verdict des contrôles
+
+| Contrôle | Résultat |
+|---|---|
+| `controle_attributions.py` | **exit 0 · 0 bloquant** sur dix passes · 1 citation FR à relire (faux positif) · **2 valeurs en D qui sont de VRAIS défauts** |
+| `controle_decompte.py` | **exit 2 — AUCUN DÉCOMPTE ANNONCÉ** (liste lue : 12 ✅ · 1 ⛔ · total 13) |
+| `controle_edition_precedente.py` | exit 0 — « 499 » signalé *revenu seul*, non bloquant |
+| `controle_faits_imac.py` | **0 contradiction** · 1 ligne de grille lue · 0 prix en dollars lu (motif **inerte** faute de la machine nommée) |
+| `controle_noms_propres.py` | **6 non retrouvés sur 12 pages LUES, 0 non lue** |
+| `controle_livrable_du_job.py` (㊳) | **exit 1 — REFUSÉ** · ㊳ bis muet · ㊳ ter rang **5/5** |
+| `non_regression.sh --docs` | **exit 1** (coffre + ㊳) |
+| `audit_vault.py` après la fiche | **9/9 au vert**, 1 559 liens |
+| `controle_convention_fiches.py` | **343 fiches · 0 écart** |
+
+⚠️ **Et le niveau d'alerte survit à l'audit** : 🟠 MODÉRÉ → **🟢 BAS** est juste — remises Cyber Monday expirées, grille Apple Store France inchangée au degré ①, aucune remise revendeur France. **Ce sont ses pièces justificatives qui ne tiennent pas, pas sa conclusion.**
