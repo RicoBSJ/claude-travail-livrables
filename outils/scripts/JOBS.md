@@ -11149,3 +11149,55 @@ Le journal du 06/12 avait mesuré que **MacRumors 06/11 porte les trois** et que
 | `controle_convention_fiches.py` | **343 fiches · 0 écart** |
 
 ⚠️ **Et le niveau d'alerte survit à l'audit** : 🟠 MODÉRÉ → **🟢 BAS** est juste — remises Cyber Monday expirées, grille Apple Store France inchangée au degré ①, aucune remise revendeur France. **Ce sont ses pièces justificatives qui ne tiennent pas, pas sa conclusion.**
+
+---
+
+## 14/12/2026 — LA VEILLE iMac DU 13/12 EST CORRIGÉE, ET DEUX DES TROIS CHIFFRES QUE JE LUI REPROCHAIS ÉTAIENT JUSTES
+
+Ordre « corrige X ». Sauvegarde au scratchpad **avant** tout geste, patch du XML, édits **par position de la fin vers le début**, échanges **locaux à un run**.
+
+### 🟢 CE QUI EST CORRIGÉ, ET SUR QUELLE MESURE
+
+**① L'attribution des trois prix US.** La note écrivait *« sources : MacRumors 06/11/2026 (HTTP 200) et 9to5Mac 27/10/2026 »* pour `$1,499`, `$1,699` et `$1,449`. Mesuré : l'adresse **réellement liée** était celle du **27 octobre** (`m6-imac-pre-orders-release-date`, 11 212 car.), qui porte `$1,499` ① et `$1,699` ① **mais PAS `$1,449`** ; celle du **6 novembre** (`ipad-mini-oled-and-m6-imac-available-today`, 14 175 car.) porte **les trois au degré ①**. 🟢 **Les deux relations sont repointées** vers la seconde, le libellé du tableau corrigé, et l'attribution des trois montants à 9to5Mac retirée — le journal du 06/12 avait déjà mesuré que cet article ne porte que le prix d'entrée. **Le défaut était un rejeu, sept jours après sa correction, par un chemin NEUF** : non pas la formulation seule, mais le **remplacement de l'adresse juste par une qui en porte moins**.
+
+**② Quatre références produit revendeurs sont MORTES et répondent 200.** Mesuré au `%{url_effective}`, une adresse à la fois, faisceau compris : `ldlc.com/fiche/PB00656789.html` → **1 redirection** → `ldlc.com/` · `lenovo.com/…/ideacentre-aio-27iph11/len102i0056` → **2** → `lenovo.com/fr/fr/laptops/` (une page de **portables**) · `dell.com/…/caec27260fr` → **2** → `dell.com/fr-fr` · `store.hp.com/…id=9X7A8EA` → **2** → `hp.com/fr-fr/shop/`. Elles ne portent **rien** de ce qu'on leur attribuait : `PB00656789`, `IdeaCentre`, `27IPH11`, `EC27260`, `1 092`, `1 149`, `1 349`, `1 649`, `749`, `1 473` à **0 occurrence**, la page Dell sans **aucun** prix en euros. 🟢 Les quatre statuts passent de `✅ Consultée` à `⚠ REDIRIGÉE`, les quatre usages à `NON ATTRIBUABLE`, et quatre paragraphes portent un marqueur. ⛔ **Les montants ne sont ni confirmés ni démentis** : ils ne sont pas attribuables à une page lue — ce que le corps de la note disait **déjà trois fois** en citant `WebSearch`, pendant que son tableau disait le contraire.
+
+**③ La taille annoncée de la page Apple Refurbished.** 29 847 caractères utiles annoncés, **22 510 mesurés** — **trois fois en vingt-quatre heures**, par `controle_attributions.py` puis `aspirer.py`, résultat **identique à l'unité** : ce n'est donc pas une dérive d'inventaire. Les deux occurrences portent la valeur mesurée et sa date.
+
+**④ Les deux lignes de récapitulatif et le décompte des sources.** `🔗` annonçait « 12 testés · 10 retenus · 2 écartés (403×2) » alors que Fnac et Darty **n'ont aucune adresse** dans le document et que **quatre des douze** redirigent. `👤` ne suivait pas le format prescrit. Et la note n'annonçait **aucun** décompte de sources : `controle_decompte.py` sortait en **2**.
+
+**⑤ La déclaration qui lève ㊳.** Le journal dit l'échec de l'exécution **ET** la relecture hors du job, en ET (doctrine du 16/10).
+
+### 🔴 ET DEUX DES TROIS CHIFFRES QUE J'AVAIS ACCUSÉS DANS LA SECTION REFURB ÉTAIENT JUSTES — J'AI FAILLI « CORRIGER » TROIS LIGNES JUSTES
+
+Ma fiche du 13/12 écrivait que le prix d'entrée de **1 599 €** était faux et que le minimum réel était **1 439 €**. 🔴 **Les `1 439 €` sont des MacBook Air 15 pouces M5.** La page `apple.com/fr/shop/refurbished/mac/imac` sert aussi des annonces **MacBook Air, MacBook Pro et Mac mini**, et mon balayage prenait **tous** les prix qu'elle porte. Restreint aux iMac : **minimum 1 599,00 €**, exactement ce qu'annonce la note, pour un *« iMac 24 pouces reconditionné avec puce Apple M4, CPU 10 cœurs et GPU 10 cœurs, Gigabit Ethernet - Argent »*. La cascade que j'en tirais — hausse ramenée à +10 €, écart comparatif à −360 € — **était donc fausse de bout en bout**. ⛔ **C'est la leçon du 22/11 repayée** (*« une grille fausse fait accuser une ligne juste »*), et la règle du 25/10 appliquée non pas à une commande mais au **périmètre** d'une mesure : *avant d'accuser un fichier, relire l'invocation qui le mesure*.
+
+⛔ **Et le compte de « 29 annonces » n'a PAS été touché, parce qu'il n'est pas vérifiable** : trois méthodes de comptage appliquées au texte aplati rendent **5, 8 et 26** selon qu'on apparie les prix aux libellés de produit ou qu'on compte les libellés seuls. **Une mesure qui ne se reproduit pas ne corrige rien** — le journal porte une entrée « Non corrigé, et dit » pour ce point, pour la hausse de 170 € qui en découle, et pour les 22 caractères d'écart du comparateur consomac, qui sont une dérive de page et non un défaut.
+
+### 🔴 TROIS AUTRES DÉFAUTS À MOI PENDANT LA CORRECTION
+
+**① Ma garde par soustraction avait le signe du décalage inversé.** Elle calculait les positions du document final en soustrayant au lieu d'ajouter, a refusé un patch **juste**, et **rien n'a été écrit** — `git status` vide, sha256 intact, vérifié. Le sens d'échec était bon et le diagnostic trompeur ; c'est la garde qui s'est dénoncée elle-même. Corrigée en calculant les positions **sur le document final** puis en relisant de la fin vers le début.
+
+**② J'ai écrit `hp.com/fr-fr/shop` dans une cellule de statut, et cela a ROUVERT un bloquant de la passe A** : `INTERDIT hp.com/fr-fr/shop — page citée dans le corps et ABSENTE des Ressources`, **`VERDICT : 1 problème bloquant`**. 🔴 **C'est l'incident du 23/10 à l'identique, dans le geste même qui corrigeait des adresses** — et l'exemption posée le 25/10 ne couvre que les **marqueurs**, pas une **cellule de tableau**. Les trois cellules nomment désormais le marchand en clair ; les adresses complètes vivent dans le journal, après la sentinelle, où la passe A ne les collecte pas. Remesuré : **0 bloquant**.
+
+**③ Ma ligne `👤` annonçait `6 interrogés · 6 non retrouvés`, et la correction l'a ramenée à `4 · 4`.** Mes remplacements ont retiré `IdeaCentre AIO` et `Windows AiO` du vocabulaire du document, donc `controle_noms_propres.py` n'interroge plus que quatre noms. ⛔ **Un chiffre mesuré AVANT une correction ne vaut plus APRÈS** (règle du 05/12) : la ligne a été remesurée après coup et elle est stable à 4/4.
+
+### 🧪 GARDES ET MESURES FINALES
+
+🟢 **Garde par SOUSTRACTION dans l'espace du XML** (règles du 26/10 et du 01/11), sur les trois passes : retirer exactement les édits insérés rend le document d'avant **à l'identique**. **7 marqueurs**, chacun vérifié **dernier run de son paragraphe, hors de tout hyperlien, sans texte après lui** — sur le **XML**, pas sur le texte extrait (règle du 23/11) ; **0** marqueur nommant la section de journal (04/11) ; **0** marqueur portant un chiffre suivi de `car.` (31/10). **23 relations externes, 23 servies, 0 orpheline** (26/10). Texte extrait **9 093 → 16 674** caractères, **5 tableaux** (plancher du prompt : 2), **0** `run: new TextRun`.
+
+| Contrôle | Avant | Après |
+|---|---|---|
+| `controle_livrable_du_job.py` (㊳) | `⛔ REFUSÉ`, exit 1 | **`✓ DÉCLARÉ … Accepté`, exit 0** |
+| `controle_decompte.py` | `AUCUN DÉCOMPTE ANNONCÉ`, exit 2 | **`COHÉRENT`** (`✅ 8 · ⚠ 4 · ⛔ 1 · 13`, annoncé **8/13**), exit 0 |
+| `controle_attributions.py` | 0 bloquant | **0 bloquant** (après le détour par 1, cf. défaut ②) |
+| `controle_edition_precedente.py` | OK | **OK sur ses trois axes** |
+| `controle_faits_imac.py` | 0 contradiction | **0 contradiction** |
+| `controle_noms_propres.py` | 6 interrogés · 6 non retrouvés | **4 · 4 · 0 page non lue** |
+| `non_regression.sh --docs` | **exit 1** | **exit 0** |
+| `audit_vault.py` | 9/9 | **9/9**, 1 559 liens |
+| `controle_convention_fiches.py` | 343 · 30 ratures · 0 écart | **343 · 33 ratures · 0 écart** |
+
+🟢 **B-FR a lu le corps ET le journal** : `0 citation du journal retenue, 7 spans écartés faute d'affirmation de portage` — la borne du 03/11 en action sur un journal neuf de neuf paragraphes, qui conserve par doctrine les libellés fautifs.
+
+⚠️ **Ce que la correction ne répare pas, et c'est dit** : le document a été **publié et poussé** sur un dépôt public avant tout contrôle, et aucune correction ne défait cela. Le vrai correctif est en amont — **empêcher un agent de pousser avant que son run soit jugé** — et il n'existe pas. 📌 Non fait, non ordonné.
