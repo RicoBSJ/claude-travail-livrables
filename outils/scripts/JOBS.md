@@ -11201,3 +11201,47 @@ Ma fiche du 13/12 écrivait que le prix d'entrée de **1 599 €** était faux e
 🟢 **B-FR a lu le corps ET le journal** : `0 citation du journal retenue, 7 spans écartés faute d'affirmation de portage` — la borne du 03/11 en action sur un journal neuf de neuf paragraphes, qui conserve par doctrine les libellés fautifs.
 
 ⚠️ **Ce que la correction ne répare pas, et c'est dit** : le document a été **publié et poussé** sur un dépôt public avant tout contrôle, et aucune correction ne défait cela. Le vrai correctif est en amont — **empêcher un agent de pousser avant que son run soit jugé** — et il n'existe pas. 📌 Non fait, non ordonné.
+
+---
+
+## 15/12/2026 — LEÇON NEUROPSYCHOLOGIE N°06 : LE RUN A RÉUSSI, LA LEÇON PASSE TOUT, ET ELLE N'EST PAS PUBLIÉE
+
+Fiche écrite sur ordre, audit **STANDARD**. Le créneau du mardi 8h03 a rendu `exit 0`, `subtype=success`, **4 tours**, 420 103 ms, **3,9473 $ pour 4,00 $, soit 99 %**.
+
+### 🔴 LE PUSH A ÉTÉ REFUSÉ TROIS FOIS, ET PAS À CAUSE DE LA LEÇON
+
+`pre-push : ✗ PUSH REFUSÉ` ×3, cause **hook** et non transport. ㊳ refuse **trois AUTRES documents** que la liste blanche de l'auto-push (`livrables/lecons` + `sources/veille`) a emportés dans le même commit : `2026-12-08_lecon-neuropsychologie_05` (run à **101 %**), `2026-12-04_veille_ai-act`, `2026-12-07_veille_has-actualite`. Mesuré : **`549dce3` est local, `origin/main` est resté à `6e4011a`, 1 commit en avance**. ⚠️ **C'est la cascade du 06/11 à trois documents et deux semaines** — *un bloquant refuse le push du job qui l'a produit, puis celui de tous les jobs suivants*. ⛔ Et la cause `hook` commande le geste **opposé** à `transport` : relancer le job ne sert à rien, il faut corriger les documents. 🟢 **Et la leçon n°04 montre que le remède marche** : elle vient aussi d'un run échoué (**111 %**) et ㊳ rend **`✓ … Accepté`, exit 0**, parce qu'elle **déclare**.
+
+### 🟢 LA LEÇON ELLE-MÊME EST PROPRE
+
+`controle_attributions.py` **exit 0 · 0 bloquant** sur dix passes, **0 valeur en D**, **5 pages LUES sur 5** (12 405 à 50 425 car. utiles). Intégrité mesurée à la main **identique au récapitulatif que le run a écrit lui-même** : 102 ¶ porteurs · 5 hyperliens · 3 tableaux · **marge 97** · 0 `run: new TextRun`. `controle_noms_propres.py` : **1 interrogé · 1 non retrouvé** (« MSD Manuals », faux positif plausible que le run avait lui-même qualifié) · **0 page non lue**. Et les **quatre** structures cérébrales nommées sont **① LITTÉRAL** sur une page liée — `Broca`, `Wernicke`, `pariétal`, `sous-cortical`.
+
+### 🔴 LE CRITÈRE DE PROMOTION DE L'ÉTAPE 5 BIS EST JOUÉ — TROIS LEÇONS EN RETARD — ET SON VERDICT EST QU'IL NE PEUT PAS SE FAIRE TEL QUEL
+
+Le prompt le prescrit **après la leçon n°3** ; on est à la n°6, et le run du jour le **dit lui-même** dans une note structurelle. Joué sur les six leçons, une à la fois, espacées de 12 s :
+
+| Motif | Faux positifs | Vrais | Verdict |
+|---|---|---|---|
+| ① source mesurée muette donnée pour lue | 0 | 0 | promouvable par la lettre |
+| ② chiffre de test absent des pages liées | 0 | 0 | promouvable par la lettre — **mais AVEUGLE** |
+| ③ les trois interdits de périmètre | **1** | 0 | **NON PROMOUVABLE** |
+| ④ fonction attribuée à une structure | 0 | 0 | promouvable par la lettre — **mais AVEUGLE** |
+| ⑤ ressource listée jamais nommée | 0 | **1** | **OUI — le seul qui ait une dent en six leçons** |
+
+⛔ **Dénominateur 5 sur 6 : la leçon n°02 fait PLANTER le contrôle.** `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb5 in position 11` dans `subprocess.run(…, capture_output=True, text=True)` — **sans `errors=`**. **Cause prouvée** : la n°02 lie un **PDF de 3 616 392 octets** (`centre-ressource-rehabilitation.org/IMG/pdf/fonctions_cognitives.pdf`), dont les premiers octets sont `%PDF-1.5\r\n%\265` — **`0xb5` à l'offset 11**, exactement l'octet et la position de la trace. 🔴 **Un contrôle qui plante ne peut pas être promu bloquant** : il emporterait le push sur une trace de pile et non sur un verdict, et **un plantage n'imprime aucun motif** (règle du 12/11). **Correctif d'un mot — `errors="replace"` — et il conditionne toute promotion.** 📌 Non fait, non ordonné.
+
+🔴 **ET LE FAUX POSITIF DU MOTIF ③ ACCUSE LA CONSIGNE QU'IL GARDE.** La leçon n°01 écrit *« il n'appartient pas au chef de service de **coter** ou d'interpréter le bilan, mais de poser ces questions au psychologue »* — la phrase qui **énonce l'interdit** —, et le motif la relève comme une **infraction** à cet interdit. ⛔ **C'est le défaut consigné le 07/11 pour ce parcours même**, où le motif ① exigeait « non lisible » quand le prompt faisait écrire « n'est pas lisible » : *un contrôle et la consigne qu'il garde doivent nommer la même chose*. Le motif apparie `coter` **sans regarder s'il est NIÉ**, et la négation est la forme sous laquelle un interdit s'écrit.
+
+### 🔴 TROIS MOTIFS SUR CINQ SONT AVEUGLES, ET LA CAUSE EST UNE SEULE : UNE LISTE EN DUR
+
+**②** itère sur un tuple `TESTS` de **quinze entrées** où **« Token Test » ne figure pas** — la leçon publie pourtant `Token Test : 23/36`. **③** apparie un vocabulaire **fermé** (`cotation|coter|passation|administrer le test|barème|étalonnage|note brute|note standard`) : **un score nu `NomDuTest : N/M` passe**. **③** encore, pour le diagnostic, exige un **verbe** (`présente|souffre|est atteint|serait`) : les **cinq cas nommés** de la leçon sont écrits **par apposition** (*« M. D., 42 ans, AVC il y a 3 ans »*) et sont invisibles. **④** itère sur un tuple `STRUCT` qui **ne contient pas « hémisphère »** (**0** occurrence dans tout le script), alors que la leçon attribue la prosodie à **l'hémisphère droit**. ⛔ **Quatrième fois que ce dépôt paie « une liste, jamais un motif »** après `setup_launchd.sh`, `rattrapage_jobs.sh` et la table dossier → job de ㊳. 🟢 **Les deux motifs qui ont tenu, ① et ⑤, sont les deux seuls STRUCTURELS.**
+
+⚠️ **Et `Token Test : 23/36` tombe sous la LETTRE de l'interdit du parcours** — *« aucune procédure ou cotation de test »* — dans un extrait déclaré **fictif**, ce qui borne le risque réel. **Mais la fiction n'est pas ce qui l'a sauvé** : le motif est muet parce qu'un tuple est incomplet, et **il serait tout aussi muet sur un score réel**.
+
+### ⚠️ DEUX AFFIRMATIONS SANS PAGE, DEUX AUTORITÉS SANS ADRESSE, TROIS FAUTES DE LANGUE
+
+**`1874`** (« Wernicke (1874) ») est **ABSENT des cinq pages** — `Broca` et `1861` sont ① sur Wikipedia. La date est très probablement juste : le défaut est d'**attribution**, pas de vérité. **`prosodie`** est **ABSENT des cinq pages**, et c'est la fonction que la leçon attribue à l'hémisphère droit. ⛔ La passe D ne les voit pas (hors contexte d'attribution) et le motif ④ non plus (tuple). Le **« référentiel HAS 2022 »** et la **nomenclature SERAFIN-PH** sont affirmés **sans aucune adresse**, et la passe A2 rend `(aucun)` — même angle mort que `9to5Mac` nommé sans domaine dans la veille imac du 13/12. Enfin **« peinesera »** pour « peinera », et **« Pas une illectronisme »** — double faute de genre et de mot, l'**illectronisme** étant l'illettrisme **numérique** là où il s'agit de lire des panneaux : le terme attendu est **illettrisme**. ⛔ **Aucun contrôle du dépôt ne lit l'orthographe d'un livrable** — `controle_orthographe.py` ne juge que `CLAUDE.md` et `JOBS.md`.
+
+### 📐 ET LE PLAFOND EST AU BORD POUR LE QUATRIÈME CRÉNEAU DE SUITE
+
+Relevé sur les **cinq logs survivants** (la purge à 30 jours a emporté celui de la n°01) : **69 · 96 · 111 · 101 · 99 %**, plafond à **4,00 $ inchangé depuis la création du 07/11/2026**. ⛔ **Deux dépassements, puis deux créneaux à moins de 4 % de la marge, et l'avertissement à 96 % du 24/11 est resté sans suite** — exactement la configuration que la règle du 16/10 demande de traiter **AVANT** le dépassement, et elle a déjà coûté **deux livrables non publiés**. ㊳ ter : **0,380 $ / 1 000 car. utiles, rang 5/5**, médiane des autres 0,327. 📌 **Décision du propriétaire, non prise** — et le contre-argument reste mesuré quatre fois sur ce dépôt : *le coût suit le plafond*.
