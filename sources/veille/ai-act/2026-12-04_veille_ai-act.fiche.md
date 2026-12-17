@@ -4,7 +4,7 @@ source: 2026-12-04_veille_ai-act.docx
 date_creation: 2026-12-04
 date_veille: 2026-12-04
 veille: ai-act
-statut: veille-non-publiee
+statut: veille-corrigee-publiable
 tags:
   - veille/ai-act
   - registre/perso
@@ -46,15 +46,17 @@ Document source : [[2026-12-04_veille_ai-act.docx]]
 
 **⛔ ET LE RISQUE LE PLUS CONCRET EST UNE DATE : CE DOCUMENT NON VÉRIFIÉ SERA PUBLIÉ SAMEDI MATIN SI RIEN N'EST FAIT.** `run_job.sh:477` fait un `git add sources/veille livrables/lecons …` **en bloc**, donc le premier job qui réussit et committe emportera ce `.docx` non suivi avec son propre livrable. Le prochain créneau de la liste blanche est **`muse-veille`, samedi 06/12 à 8h03**, soit dans environ **38 heures** — le job créé aujourd'hui même. C'est la classe du 06/11, mesurée quatre fois : **« ne pas publier » n'est pas un état passivement tenable**, un livrable non suivi dans un dossier de la liste blanche est un livrable en attente de publication par quelqu'un d'autre.
 
+**Mise à jour du 17/12/2026 — ce que la correction a changé, et ce que cette fiche avait vu juste.** Le document est corrigé et ㊳ l'accepte. ⚠️ **Et c'est cette fiche qui a redressé ma première correction** : j'avais tenu la frise pour morte et je l'avais **décliquée**, alors qu'elle est vivante à l'adresse que l'étape 2 du prompt donne depuis l'origine — c'est la ligne « la frise officielle vivante rend 2 762 caractères utiles » de cette fiche qui l'a dit, et mon sondage avait porté sur un chemin tronqué. Le diagnostic d'appariement établi ici le 11/12 est confirmé par trois mesures du 17/12 : **18 218** est à **0,18 %** de `digital-strategy…/policies/regulatory-framework-ai` (**18 186**) et **16 535** à **0,10 %** de la page d'accueil de `artificialintelligenceact.eu` (**16 519**). 🔴 **Et un défaut à moi, mesuré** : j'ai d'abord lu un écart de 97 caractères sur la frise comme une divergence entre deux outils de mesure ; une aspiration **fraîche** a montré que mon premier chiffre venait d'un **cache périmé** et que les deux outils s'accordent à trois caractères près — la page a simplement grossi de **3,5 %** en treize jours. **Comparer deux mesures n'est pas comparer deux outils.**
+
 ## Verdict des contrôles
 
 | Contrôle | Verdict |
 |---|---|
-| `controle_livrable_du_job.py` ㊳ | ⛔ **REFUSÉ** — 7,0041 $ / 7,00 $ (100 %), 1 tour, `error_max_budget_usd`, **0 contrôle tracé**, aucune déclaration d'échec dans le document |
+| `controle_livrable_du_job.py` ㊳ | ~~⛔ **REFUSÉ** — aucune déclaration d'échec dans le document~~ → **MESURÉ ET CORRIGÉ le 17/12/2026** : le `.docx` porte un `📝 Journal des corrections — 17 décembre 2026` qui déclare l'échec et la relecture hors du job. **✓ Accepté, exit 0.** Les mesures du run sont inchangées : 7,0041 $ / 7,00 $ (100 %), 1 tour, `error_max_budget_usd`, **0 contrôle tracé** |
 | ㊳ ter (rendement) | ⚠️ **rang 6/6 des runs mesurables de la série** — 0,877 $ / 1 000 car. utiles contre une médiane de 0,501 ; *le run le plus récent en est le pire rendement* |
 | ㊳ bis (décompte des liens) | ○ le log ne porte **aucun** récapitulatif : le run est mort avant de l'écrire. Correct, et sans rapport avec la cécité au gras `**Liens**` |
-| `controle_attributions.py` | ⛔ **2 bloquants** — A6 : `ai-act-service-desk…/en/timeline` et `cnil.fr/…questions-reponses…` en **HTTP 404**, cités comme vivants (㉘). Plus 3 pages non lues, 1 B-FR `NON VERIFIABLE`, 1 B-NOM `A RELIRE`, 1 valeur à relire en D |
-| `controle_ai_act.py` (5 bis) | ⛔ **NOTE REFUSÉE** — 5 tailles annoncées fausses : 18 218 vs 3 657 (×2), 25 942 vs 2 937, 16 535 vs 26 194, 2 764 vs 859 |
+| `controle_attributions.py` | ~~⛔ **2 bloquants** — A6 : deux adresses en HTTP 404 citées comme vivantes~~ → **MESURÉ ET CORRIGÉ le 17/12/2026** : les deux **PAGES sont vivantes**, seules les adresses étaient fausses — la frise officielle était tronquée de son chemin intermédiaire et la Q/R de la CNIL avait un slug jamais juste. Les deux liens sont **repointés**, rien n'est décliqué, **A6 rend « (aucun) » et le verdict 0 bloquant**. Plus 3 pages non lues, 1 B-FR `NON VERIFIABLE`, 1 B-NOM `A RELIRE`, 1 valeur à relire en D |
+| `controle_ai_act.py` (5 bis) | ~~⛔ **NOTE REFUSÉE** — 5 tailles annoncées fausses~~ → **MESURÉ ET CORRIGÉ le 17/12/2026** : **OK, exit 0**. Les deux tailles mal appariées portent désormais celle de la page qu'elles nomment (3 662 et 26 189), les deux adresses repointées rendent leurs propres mesures justes, et la frise porte sa mesure du jour (2 861). Seule subsiste l'exemption légitime de `iapp.org/news`, page d'index |
 | `controle_decompte.py` | ✅ **cohérent** — liste ✅ 5 · ⚠ 1 · ⛔ 2 = 8 testés, 6 retenus, 2 écartés ; aucun décompte d'édition annoncé (exit 2, normal pour cette série) |
 | `controle_edition_precedente.py` | ✅ **OK sur les trois axes** — 0 rejeu. ⚠️ Et c'est précisément ce vert qui est trompeur : voir la régression du lien mort ci-dessus |
 | `controle_noms_propres.py` | ⚠️ 2 non retrouvés, **les deux faux positifs** : « Annexe III » est une référence légale française confrontée à des pages anglaises, « Pertinence ESSMS » est un **titre de section du document**, recollé par l'aplatissement des runs |

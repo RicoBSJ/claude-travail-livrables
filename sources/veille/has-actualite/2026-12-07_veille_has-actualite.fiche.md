@@ -4,7 +4,7 @@ source: 2026-12-07_veille_has-actualite.docx
 date_creation: 2026-12-07
 date_veille: 2026-12-07
 veille: has-actualite
-statut: veille-non-publiee
+statut: veille-corrigee-publiable
 tags:
   - veille/has-actualite
   - registre/pro
@@ -25,7 +25,7 @@ tags:
   - theme/quatre-prescriptions-de-N-1-non-honorees
   - theme/trois-fois-la-meme-erreur-de-code-de-sortie
 audit: standard
-publication: "non — ㊳ refuse (exit 1) : run mort à 103 % de son plafond, 0 contrôle tracé, aucune déclaration au journal. Le .docx reste NON SUIVI par git ; seule cette fiche est publiée, sur le précédent de la veille ai-act du 04/12."
+publication: "oui après correction du 17/12/2026 — le run du 07/12 est mort à 103 % de son plafond, 0 contrôle tracé ; le .docx porte désormais un Journal des corrections du 17/12/2026 qui déclare l'échec et la relecture hors du job, et ㊳ passe de REFUSÉ (exit 1) à Accepté (exit 0). Les quatre défauts relevés ici y sont corrigés, dont la qualification juridique qui contredisait ses sources."
 ---
 
 # 2026-12-07_veille_has-actualite
@@ -36,7 +36,7 @@ Document source : [[2026-12-07_veille_has-actualite.docx]]
 
 ## Résumé
 
-**⛔ CE DOCUMENT N'EST PAS PUBLIABLE EN L'ÉTAT, ET IL N'EST PAS PUBLIÉ.** Le créneau du lundi 07/12 à 8h30 a consommé **6,2011 $ pour 6,00 $, soit 103 % du plafond**, en **32 tours** et **707 367 ms (11 min 47 s)**, `subtype=error_max_budget_usd`, `stop_reason=tool_use`, **exit 1**, `[git] Job en erreur (exit 1) — pas de commit`. `controle_livrable_du_job.py` relève **0 contrôle tracé dans le log** — *ce document n'a été vérifié par personne* — et refuse : **exit 1**, `⛔ REFUSÉ : le document ne DÉCLARE pas l'échec de son exécution ni sa relecture hors du job`. Le `.docx` existe pourtant, complet, **4 709 caractères utiles**, 51 paragraphes porteurs de texte, 0 tableau : un livrable abandonné en pleine vérification.
+~~**⛔ CE DOCUMENT N'EST PAS PUBLIABLE EN L'ÉTAT, ET IL N'EST PAS PUBLIÉ.**~~ → **MESURÉ ET CORRIGÉ le 17/12/2026** : il l'est après correction, voir la mise à jour en fin de résumé. Le créneau du lundi 07/12 à 8h30 a consommé **6,2011 $ pour 6,00 $, soit 103 % du plafond**, en **32 tours** et **707 367 ms (11 min 47 s)**, `subtype=error_max_budget_usd`, `stop_reason=tool_use`, **exit 1**, `[git] Job en erreur (exit 1) — pas de commit`. `controle_livrable_du_job.py` relève **0 contrôle tracé dans le log** — *ce document n'a été vérifié par personne* — et refuse : **exit 1**, `⛔ REFUSÉ : le document ne DÉCLARE pas l'échec de son exécution ni sa relecture hors du job`. Le `.docx` existe pourtant, complet, **4 709 caractères utiles**, 51 paragraphes porteurs de texte, 0 tableau : un livrable abandonné en pleine vérification.
 
 **🔴 TROIS CRÉNEAUX CONSÉCUTIFS DE `rbpp-pipeline` N'ONT RIEN PUBLIÉ, ET C'EST MESURÉ SUR LES LOGS, PAS DÉDUIT.** 23/11 matin **exit 1** (5,0134 $ / 5,00 $, 100 %, **1 tour, 4 ms**, l'anomalie à compteurs gelés que le dépôt qualifie d'anomalie et non de dérive) · 23/11 rattrapage **exit 7** (4,3183 $ / 6,00 $, 72 %, 6 tours, retenu par `TOURS_MINI`) · 30/11 **exit 1** (6,3438 $ / 6,00 $, **106 %**, 1 tour) · 07/12 **exit 1** (103 %, 32 tours). Les deux éditions du 23/11 et du 30/11 n'existent dans le dépôt que **parce qu'elles ont été publiées à la main après déclaration au journal** ; celle-ci est la troisième, et elle n'a pas de déclaration. Les deux derniers runs **exit 0** de ce job datent des **09/11 (56 %)** et **16/11 (64 %)**.
 
@@ -89,11 +89,13 @@ Treize requêtes d'appariement exact contre les **quatre sources du document** (
 | `60 recommandations` | ① LITTÉRAL | Vidal, Caducée |
 | `pentobarbital` · `sécobarbital` · `thiopental` · `cisatracurium` | ① LITTÉRAL | PDF |
 
-Contrôles rejoués, un par un, sous `env -i` : `controle_livrable_du_job.py` (**exit 1**, ㊳ ⛔ REFUSÉ · ㊳ ter 1,317 $/1 000 car., rang 5/5 · ㊳ bis muet) · `controle_attributions.py` (**exit 0**, 0 bloquant, 5 passes inertes) · `controle_decompte.py` (**exit 0**, LISTE NON RECONNUE) · `controle_edition_precedente.py` (**exit 0**, OK sur trois axes, ① inerte) · `controle_noms_propres.py` (1 nom interrogé, 0 page lue) · le **contrôle d'intégrité du prompt extrait de `jobs_config.json` et rejoué verbatim** (**exit 0**, XML conforme, 0 lien, marge 51). Plus deux balayages de corpus : rels contre adresses en clair sur les 7 dernières éditions, et le piège du journal vide sur les **356** documents.
+Contrôles rejoués, un par un, sous `env -i` : `controle_livrable_du_job.py` (~~**exit 1**, ㊳ ⛔ REFUSÉ~~ → **MESURÉ ET CORRIGÉ le 17/12/2026** : **exit 0, ✓ Accepté**, la note déclarant son échec et sa relecture · ㊳ ter 1,317 $/1 000 car., rang 5/5 · ㊳ bis muet) · `controle_attributions.py` (**exit 0**, 0 bloquant, 5 passes inertes) · `controle_decompte.py` (**exit 0**, LISTE NON RECONNUE) · `controle_edition_precedente.py` (**exit 0**, OK sur trois axes, ① inerte) · `controle_noms_propres.py` (1 nom interrogé, 0 page lue) · le **contrôle d'intégrité du prompt extrait de `jobs_config.json` et rejoué verbatim** (**exit 0**, XML conforme, 0 lien, marge 51). Plus deux balayages de corpus : rels contre adresses en clair sur les 7 dernières éditions, et le piège du journal vide sur les **356** documents.
 
 ### Ce que STANDARD n'a pas interrogé
 
 **L'appariement exact ne trouve que ce qu'on lui demande, et voici ce que je ne lui ai pas demandé.** Les **26 autres pages** du PDF primaire au-delà des passages sondés : les treize requêtes couvrent les substances, les mallettes, la date d'adoption, le circuit pharmaceutique et la formation, **pas** les délais de préparation, les conditions de conservation et de transport, ni le protocole de surveillance renforcée, ni la liste des curares par indication — un défaut y resterait invisible. Les deux autres publications citées — **recommandations cocaïne/crack du 1er décembre** et **colloque périnatalité du 8 décembre** — n'ont **aucune source** dans le document et n'ont été confrontées à rien : ni leur existence, ni leur date, ni leur public cible. La rubrique « pertinence ESSMS » est un raisonnement propre au document, donc hors de portée de tout appariement. Et le `Flash Sécurité Patient n° XX` n'a pas été identifié : son numéro réel demanderait une recherche que l'audit standard ne fait pas. ⚠️ Enfin, les quatre adresses du document **n'étant pas des relations**, aucun balayage futur ne les rouvrira : ce que cette fiche mesure aujourd'hui est tout ce qui sera jamais mesuré sur elles.
+
+**Mise à jour du 17/12/2026 — les quatre défauts sont portés, et sur un point cette fiche était plus juste que ma première lecture.** ① **`référentiel opposable` est retiré** : le libellé devient « Ces recommandations ne sont pas opposables en elles-mêmes : un décret en Conseil d'État est en préparation et leur articulation avec lui reste à préciser », et le journal porte les trois mesures qui le démentaient — `vidal.fr` et `caducee.net` au degré ①, et **zéro occurrence du mot « opposable »** dans les trente pages de la recommandation, ouverte et relue. ② **Les « kits » deviennent des « mallettes »**, avec la composition exacte de la R25 ; ⚠️ et la mesure a corrigé ma propre lecture : le mot `kit` a bien **zéro occurrence** dans le PDF, mais **les nombres annoncés étaient exacts** — trois mallettes pour la voie orale (R25) et deux identiques pour la voie intraveineuse (R26) —, ce sont les **trois sous-libellés** qui étaient inventés, non le compte. ③ **La date d'adoption est dédoublée** en « 18 novembre 2026 (adoption par le Collège) ; publication le 19 novembre 2026 », exactement le reproche fait ici. ④ **Le `n° XX` du Flash Sécurité Patient** devient « numéro non relevé ». 🔴 **Et deux manques ne sont PAS corrigés, sur décision bornée** : les quatre adresses restent **en clair et non liées**, et la note n'a toujours **pas de rubrique « Sources » à statuts** — `controle_decompte.py` sort donc en **2, LISTE NON RECONNUE**. Les deux tiennent au gabarit d'Étape 7 du prompt, pas à cette note : les corriger serait ré-écrire le document, pas le corriger. Le journal le dit.
 
 ## Notes liées
 
