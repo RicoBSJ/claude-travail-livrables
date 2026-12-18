@@ -366,6 +366,64 @@ bloc_integrite () {
   return $INT_KO
 }
 
+# ---- LA DÉCLARATION DE DÉPENDANCES DE en_cours/package.json TIENT-ELLE ? (18/12/2026) --------
+# POURQUOI. Ce fichier est SUIVI par git, il a changé le 15/12 à 08:10:31 (docx ^9.15.3 →
+#    ^9.16.2) et il est resté TROIS JOURS non commité sans que rien ne le dise : il
+#    n'appartenait à AUCUNE catégorie du hook. Cinquième occurrence de la classe, après
+#    CLAUDE.md (27/10), rattrapage_jobs.sh (06/11), non_regression/ (11/11), les livrables
+#    (12/11). Il a été trouvé en NETTOYANT en_cours/, pas par un contrôle.
+# ⛔ CE QUI N'ÉTAIT PAS LE DÉFAUT, ET LA BORNE ② L'ÉPINGLE : `^9.15.3` COUVRE 9.16.2 (caret =
+#    >=9.15.3 <10.0.0). La déclaration n'a JAMAIS été incohérente avec le disque, et j'avais
+#    écrit l'inverse le 18/12 sans le mesurer. Le défaut est le CÂBLAGE, pas le contenu.
+# 📊 CE QUI DÉCIDE DE LA PORTÉE, MESURÉ LE 18/12 : le seul recensement SAIN des dépendances
+#    d'un prompt est `require()` — un require('X') EST une dépendance, zéro faux positif par
+#    construction. Mesuré : docx dans 4 prompts. Un recensement en PROSE a été essayé puis
+#    ABANDONNÉ : dans une fenêtre de 140 car. autour de `node_modules`, un motif de nom de
+#    paquet npm rend docx et pptxgenjs mais AUSSI 13 non-modules (« ans », « note », « page »,
+#    « utilisant »…), et pdf-parse n'est dans AUCUNE fenêtre. Treize fausses accusations pour
+#    deux gains. pptxgenjs et pdf-parse sont donc HORS de portée du motif ②, et le dit.
+# ⛔ ET IL DIT CE QU'IL NE PEUT PAS VOIR : node_modules absent → « NON VÉRIFIABLE », jamais un
+#    vert (gitignoré, un clone neuf n'en a pas) ; une plage non interprétée ou une PRÉVERSION
+#    → « non interprétée », jamais devinée. Un garde satisfait par un état cassé est le défaut
+#    qui revient le plus ici ($SEMENCE non vide, les deux photos vides, le ✅ sur un mur, c9).
+# 🧪 Témoin sur arborescence FABRIQUÉE en tempfile, tranche EXTRAITE du contrôle, aucun réseau,
+#    aucun tiers, aucune date — ce lot ne peut pas périmer sur la panne d'un site.
+bloc_dependances () {
+  local DEP_OUT="$CUR/dependances_prompts.txt" DEP_KO=0 LU_DEP
+  local ATTENDU_DEP=31        # le garde lit le DÉNOMINATEUR, jamais les réussies (26/10)
+  echo "▶ La déclaration de dépendances tient-elle ? (arborescence fabriquée, aucun réseau, 0,8 s)"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/dependances_prompts.py" > "$DEP_OUT" 2>&1; then
+    sed -n '1p' "$DEP_OUT"
+    LU_DEP=$(sed -n "s/^[[:space:]]*[0-9]\{1,\}\/\([0-9]\{1,\}\) bornes dependances prompts.*/\1/p" "$DEP_OUT")
+    if [ "${LU_DEP:-0}" != "$ATTENDU_DEP" ]; then
+      echo "  ✗ ${LU_DEP:-0} borne(s) jouée(s), $ATTENDU_DEP attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_DEP à jour en disant pourquoi."
+      DEP_KO=1
+    fi
+  else
+    grep '✗' "$DEP_OUT" | head -9
+    echo "  ✗ LA GARDE DE LA DÉCLARATION DE DÉPENDANCES NE TIENT PLUS. Soit le contrôle ne voit"
+    echo "    plus un require() non déclaré — et six des sept prompts AFFIRMENT que docx est"
+    echo "    installée —, soit il mord trop : huit bornes qui doivent être ACCEPTÉES le gardent"
+    echo "    (le caret qui COUVRE, la plage non lue, la préversion, +build, fs, ./relatif,"
+    echo "    node_modules absent, la catégorie ancrée)."
+    DEP_KO=1
+  fi
+  # ── ET LE VERDICT RÉEL, parce qu'une alerte que personne ne lit n'existe pas (27/10).
+  local DVOUT="$CUR/dependances_verdict.txt"
+  env -i $PY "$ROOT/outils/scripts/controle_dependances.py" > "$DVOUT" 2>&1
+  local DVCODE=$?
+  grep -E '^  (⛔|⚠️ |ⓘ |✓ )' "$DVOUT" | head -12
+  tail -1 "$DVOUT"
+  if [ "$DVCODE" != "0" ]; then
+    echo "  ✗ LA DÉCLARATION DE DÉPENDANCES NE TIENT PAS — en_cours/package.json ne parse plus,"
+    echo "    ne déclare plus un module qu'un prompt appelle par require(), ou porte une plage"
+    echo "    que la version installée ne satisfait pas. Six jobs en dépendent, en headless."
+    DEP_KO=1
+  fi
+  return $DEP_KO
+}
+
 # ── LE COFFRE OBSIDIAN EST-IL RELU AU MOMENT DU PUSH ? (17/11/2026)
 #    La fiche has-actualite du 16/11 portait QUATRE wikiliens écrits `[[…fiche.md]]` là où la
 #    règle du coffre veut `[[…fiche]]`. Les quatre cibles EXISTAIENT sur le disque : le défaut
@@ -578,6 +636,16 @@ if [ "$MODE" = "--integrite" ]; then
   bloc_coffre    || INT_MODE_KO=1
   bloc_convention_fiches || INT_MODE_KO=1
   exit $INT_MODE_KO
+fi
+
+# ── mode --dependances : ce que le hook lance quand un push ne porte QUE en_cours/package.json
+#    0,8 s mesuré, là où le mode normal coûte ~190 s — et une montée de version est un push
+#    d'une ligne. ⛔ Le mode APPELLE bloc_dependances, il ne recopie rien (règle du 15/10) : le
+#    témoin ET le verdict réel y passent, donc ce que le hook lance est ce que le chemin commun
+#    vérifie. La borne ㉖ du témoin LIT cette branche et exige l'appel.
+if [ "$MODE" = "--dependances" ]; then
+  bloc_dependances
+  exit $?
 fi
 
 # Effectif ATTENDU de chaque lot de témoins (23/09/2026). Les trois boucles de témoins contrôlaient ce
@@ -2128,6 +2196,7 @@ bloc_coherence_skill || exit 1
 bloc_publication || exit 1
 
 bloc_integrite || exit 1
+bloc_dependances || exit 1
 bloc_coffre || exit 1
 bloc_convention_fiches || exit 1
 bloc_isolation_import || exit 1

@@ -60,7 +60,7 @@ ROOT="$(git rev-parse --show-toplevel)"
 #   lance le harnais complet, qui ne les exécute pas. Ce que cela attrape est le dommage
 #   collatéral (un .plist, une fiche, un classeur cassés par ailleurs), pas leur logique propre.
 #   Le dire ainsi évite la pire erreur : lire « 0 orphelin » comme « tout est testé ».
-SURVEILLES='^(jobs_config\.json|outils/scripts/(controle_attributions\.py|controle_decompte\.py|extract_docx\.py|non_regression\.sh|hooks/pre-push|controle_astrologie_karmique\.py|controle_psychopathologie\.py|controle_ai_act\.py|controle_edition_precedente\.py|non_regression/muter_docx\.py|chercher\.py|aspirer\.py|lire_page\.py|supprimer_job\.sh|refaire_classeur\.py|maj_xlsx_jobs\.py|controle_livrable_du_job\.py|controle_orthographe\.py|controle_noms_propres\.py|controle_faits_imac\.py|controle_convention_fiches\.py|rattrapage_jobs\.sh|controle_integrite_livrables\.py|balayer_adresses\.py|sonde_cpf_contournement\.py|ca_bundle\.py|audit_vault\.py|controle_clauses_parcours\.py|fiches_obsidian\.py|fiches_veille\.py|setup_launchd\.sh|teardown_launchd\.sh|nr_trace\.sh|non_regression/[a-z0-9_]+\.py|non_regression/temoins_logs/.*))$'
+SURVEILLES='^(jobs_config\.json|outils/scripts/(controle_attributions\.py|controle_decompte\.py|extract_docx\.py|non_regression\.sh|hooks/pre-push|controle_astrologie_karmique\.py|controle_psychopathologie\.py|controle_ai_act\.py|controle_edition_precedente\.py|non_regression/muter_docx\.py|chercher\.py|aspirer\.py|lire_page\.py|supprimer_job\.sh|refaire_classeur\.py|maj_xlsx_jobs\.py|controle_livrable_du_job\.py|controle_orthographe\.py|controle_noms_propres\.py|controle_faits_imac\.py|controle_convention_fiches\.py|rattrapage_jobs\.sh|controle_integrite_livrables\.py|controle_dependances\.py|balayer_adresses\.py|sonde_cpf_contournement\.py|ca_bundle\.py|audit_vault\.py|controle_clauses_parcours\.py|fiches_obsidian\.py|fiches_veille\.py|setup_launchd\.sh|teardown_launchd\.sh|nr_trace\.sh|non_regression/[a-z0-9_]+\.py|non_regression/temoins_logs/.*))$'
 ASPIRATION='^outils/scripts/(controle_attributions\.py|extract_docx\.py)$'
 # (2 bis) LES DEUX ÉTAPES 5 BIS SORTIES DES PROMPTS LE 08/10/2026 et leur fabricant de
 # mutations → non_regression.sh --complet, parce que c'est LÀ que vivent leurs témoins
@@ -131,7 +131,24 @@ DESARMEMENT='^outils/scripts/(run_job\.sh|non_regression_runner\.sh|hooks/pre-pu
 # chaque fichier du coffre, plus un nom FABRIQUÉ, y soit couvert : resserrer LIVRABLES refuse.
 # ⚠️ Le mode --coffre (1,7 s mesuré) existe pour la main ; le hook ne le lance pas, par cette mesure.
 LIVRABLES='^(sources/veille|livrables/(lecons|quiz|infographies|projets|controles|documents))/'
-touche=0; complet=0; runner=0; consignes=0; desarm=0; livrables=0; docs=()
+# ── LA DÉCLARATION DE DÉPENDANCES (18/12/2026) ────────────────────────────────────────────────
+# POURQUOI. `en_cours/package.json` est SUIVI par git, il a changé le 15/12 à 08:10:31 (docx
+# ^9.15.3 → ^9.16.2) et il est resté TROIS JOURS non commité sans que rien ne le dise : il
+# n'appartenait à AUCUNE catégorie, donc un push qui ne touchait que lui ne déclenchait RIEN.
+# Même classe que CLAUDE.md sans catégorie (27/10), rattrapage_jobs.sh (06/11), le répertoire
+# non_regression/ entier (11/11) et les 451 livrables (12/11) — cinquième occurrence.
+# ⛔ CE QUI N'ÉTAIT PAS LE DÉFAUT : `^9.15.3` COUVRE 9.16.2 (caret = >=9.15.3 <10.0.0), donc la
+#    déclaration n'a jamais été incohérente avec le disque. Le défaut est le CÂBLAGE, et la
+#    borne ② du témoin l'épingle pour qu'on ne « corrige » pas demain ce qui était juste.
+# ⛔ POURQUOI UN MODE DÉDIÉ ET NON SURVEILLES : le mode normal coûte ~190 s, celui-ci 0,8 s, et
+#    une montée de version est un push d'une ligne. Il n'est lancé que si rien d'autre ne l'a
+#    fait (touche != 1), le chemin commun du harnais portant déjà l'appel — la fonction est
+#    définie UNE FOIS pour les deux (règle du 15/10 : une logique copiée ne garde rien).
+# ⛔ LE MOTIF EST ANCRÉ : `en_cours/*.js` est gitignoré et jetable, `node_modules/` aussi — les
+#    attraper lancerait un contrôle sur des fichiers que git ne porte pas. La borne ㉔, qui doit
+#    être ACCEPTÉE, l'exige, et elle essaie les trois voisins.
+DEPENDANCES='^en_cours/package\.json$'
+touche=0; complet=0; runner=0; consignes=0; desarm=0; livrables=0; dependances=0; docs=()
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue     # suppression de branche
   if [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then
@@ -160,6 +177,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   echo "$fichiers" | grep -Eq "$CONSIGNES" && consignes=1
   echo "$fichiers" | grep -Eq "$DESARMEMENT" && desarm=1
   echo "$fichiers" | grep -Eq "$LIVRABLES" && livrables=1
+  echo "$fichiers" | grep -Eq "$DEPENDANCES" && dependances=1
   for d in $(echo "$fichiers" | grep -E "$DOCS"); do [ -f "$ROOT/$d" ] && docs+=("$ROOT/$d"); done
 done
 if [ "$touche" = "1" ]; then
@@ -211,6 +229,25 @@ pre-push : ✗ PUSH REFUSÉ — un script qui appelle git sous un hook ne désar
   l'environnement, ou le fait APRÈS son premier appel à git. Le 27/10, ce défaut a fait
   résoudre le dépôt jetable du runner vers LE VRAI DÉPÔT, passé en core.bare=true pendant
   un push. Le détail est ci-dessus.  Passer outre : git push --no-verify
+MSG
+    exit 1
+  fi
+fi
+# la déclaration de dépendances : 0,8 s pour la seule chose que personne ne regardait — six des
+# sept prompts AFFIRMENT que docx est « installée dans en_cours/node_modules » comme un fait
+# (seul muse-veille dit de vérifier avant d'installer), donc un package.json cassé tue six jobs
+# en headless, sous plafond, sans diagnostic. Comme pour les consignations, on ne lance le mode
+# dédié que si le mode normal ne tourne pas déjà : son chemin commun porte le même appel.
+if [ "$touche" != "1" ] && [ "$dependances" = "1" ]; then
+  echo "pre-push : la déclaration de dépendances est dans ce push → non_regression.sh --dependances (0,8 s)…"
+  if "$ROOT/outils/scripts/non_regression.sh" --dependances; then
+    echo "pre-push : ✓ la déclaration tient — push autorisé"
+  else
+    cat <<'MSG'
+pre-push : ✗ PUSH REFUSÉ — en_cours/package.json ne parse plus, ne déclare plus un module qu'un
+  prompt appelle par require(), ou déclare une plage que la version installée ne satisfait pas.
+  Six des sept prompts affirment que docx y est déclarée : le détail est ci-dessus.
+  Passer outre : git push --no-verify
 MSG
     exit 1
   fi
