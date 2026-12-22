@@ -11500,3 +11500,88 @@ Plafond **5,00 $ depuis le 11/11** (posé après le 101 % de ce jour-là). Depui
 ⚠️ **FAUX POSITIF NON CORRIGÉ** : `controle_attributions.py` classe **16 citations françaises en `A RELIRE`** qui ne sont pas des citations de source mais des **formulations que la leçon propose ou proscrit** (« refuse de reconnaître ses difficultés », « ne perçoit pas ses troubles », « il le fait quand il veut »). B-FR apparie tout ce qui est entre guillemets français et ne distingue pas la **citation** de la **mention**. Non bloquant, donc le coût est du bruit — mais sur une leçon dont le sujet même est *le choix des mots*, c'est la plus grande part de sa sortie.
 
 ⚠️ **AVOCAT DU DIABLE.** Les cinq motifs de l'Étape 5 bis sont **en avertissement depuis la création du parcours**, et leur critère de promotion a été joué le 15/12 : il conclut que **la promotion ne peut pas se faire**. Sept leçons plus tard, le seul motif qui ait jamais mordu sur un vrai défaut est ⑤. Autrement dit : **ce parcours est gardé par un contrôle qui sort toujours en 0, dont trois motifs sur cinq sont aveugles par liste en dur, qui plante sur un PDF, et dont le seul contrôle de continuité du dépôt ne regarde même pas ce dossier.** Ce qui a tenu la leçon du jour n'est aucun de ces gardes : ce sont les onze recherches littérales passées à la main.
+
+---
+
+## 22/12/2026 — VEILLE iMac DU 20/12 CORRIGÉE À LA MAIN : NEUF DÉFAUTS, ET C'EST SA PROPRE FICHE QUI M'A RATTRAPÉ SUR LE DIXIÈME QUI N'EN ÉTAIT PAS UN
+
+**Ordre reçu** : `oui, nettoie en_cours/ et corrige la veille imac`. Le `.docx` du 20/12 était **non suivi par git** depuis deux jours, produit par un créneau qui a dépensé **15,9709 $** en trois tentatives sans rien committer : **2,7417 $ (34 %, 8 tours)** et **5,2086 $ (65 %, 8 tours)** morts **SOUS** le plafond sur `terminal_reason=rapid_refill_breaker`, puis **8,0206 $ (100 %, 1 tour, 1 018 245 ms)** coupé par `error_max_budget_usd`.
+
+### 🔴 MON ERREUR, ET ELLE EST LA PLUS INSTRUCTIVE DE LA SÉANCE : J'ALLAIS SUPPRIMER UN FAIT VRAI
+
+L'audit du jour a cherché `1 784 €` et `17/12/2026` sur la dépêche consomac du **19/12** — la seule que le tableau citait en regard —, obtenu **deux ④ ABSENT**, et conclu que la troisième ligne du tableau des offres était fausse. Le patch la remplaçait par une offre **« Amazon / JoyBuy à 1 799 € »**, et il a tourné : la ligne fabriquée a vécu dans le fichier réel pendant quelques minutes.
+
+🔴 **La fiche du 20/12, écrite la veille, portait la mesure juste depuis le début** : le `1 784 €` est **réel**, mais il vient d'une **autre** dépêche — `bonplan-25350-un-imac-m6-avec-quatre-ports-a-1-784-au-lieu-de-1-999.html`, signée **Sylvain** le **17 décembre 2026 à 17:49**. Resondée seule ce jour, faisceau compris : **HTTP 200 · 37 427 octets bruts · 3 069 caractères utiles**, et six requêtes rendent `1 784 €` **①**, `17 décembre 2026` **①**, `11 %` **①**, `quatre ports` **①**, `Cdiscount` **②** et `Expiré` **②**. La page écrit *« est à 1 784 € chez CDiscount au lieu de 1 999 € chez Apple dans le coloris rose, soit 11% de remise »* et, en tête, *« Attention, ce bon plan a été marqué comme expiré »*.
+
+⛔ **Et mon remplacement était une fabrication** : `1 799 €` et `JoyBuy` sont **① séparément** sur la dépêche du 19/12 — mais `1 799 €` y est le **prix Apple** (*« à 1 699 € chez Amazon … au lieu de 1 799 € chez Apple »*) et rien n'apparie les deux chaînes. **C'est « compter des co-occurrences n'énumère pas un ensemble » (22/11) appliqué à une paire : deux chaînes présentes ne font pas un fait.**
+
+🟢 **Ce qui était vraiment faux sur cette ligne, la fiche le disait aussi** : la colonne « Marchand » écrivait *« Consomac — bon plan »* quand le marchand est **CDiscount** et consomac la source ; la colonne « Couleur » portait un tiret quand la source dit **rose** ; et la mention **« expiré »** manquait. Le prix et la remise (`−215 € (−10,8 %)`, soit 215/1 999 = 10,76 %, l'arrondi juste du calcul là où la page arrondit à 11 %) étaient **exacts**.
+
+⚠️ **Huitième récurrence de « mon ④ venait de ma requête », et la première où la requête visait la MAUVAISE PAGE et non la mauvaise graphie.** Les sept précédentes étaient des apostrophes, des abréviations, une capitale, des décimales groupées. Celle-ci est d'une autre famille : **chercher un fait sur la page que le document cite, au lieu de chercher la page qui le porte**. La règle de méthode est à un cran au-dessus de celle de la graphie — *avant de conclure qu'un chiffre est faux, chercher s'il n'existe pas une autre page du même site qui l'énonce*.
+
+🔴 **Et le mécanisme qui m'a sauvé est celui du 16/12, à l'identique : la fiche de N savait mieux que mon audit de N+2.** Les tags du frontmatter du 20/12 nommaient déjà cinq des neuf défauts, dont deux que mon audit n'avait **pas vus du tout** — le fait acquis du Neural Engine et les trois prix Windows. **Lire la fiche AVANT de mesurer, pas après.**
+
+### Les neuf défauts corrigés
+
+| # | Défaut | Mesure |
+|---|---|---|
+| ① | ㊳ refusait : run échoué, **0 contrôle tracé** | déclaration en ET écrite au journal → `✓ Accepté` |
+| ② | `bonplan-25367_imac-m6.html` | **HTTP 404** ; la vraie est `bonplan-25367-quelques-imac-m6-en-promo-des-1-699.html` → **200, 2 951 car.** |
+| ③ | `news/5695_bons-plans-mac-et-ipad-semaine-51-2026.html` | **404** ; le gabarit du site est `news-<id>-<slug>.html` et les vraies news sont en 25xxx — adresse fabriquée |
+| ④ | Marchand, coloris et expiration de la 3ᵉ offre | voir ci-dessus : le prix était juste, l'attribution non |
+| ⑤ | « la remise la plus importante … (−5,6 %) » | démentie par le tableau de la même page (CDiscount −250 €, −12,5 %) et par sa propre synthèse |
+| ⑥ | Rubrique Sources illisible | `controle_decompte.py` : **`LISTE NON RECONNUE`, exit 2** |
+| ⑦ | « Premières remises significatives … français » | la première remise FR date du **23/11/2026** (Boulanger, consomac 25181) et l'édition n° 30 l'a déjà titrée ainsi |
+| ⑧ | « 16 cœurs Neural Engine — double par rapport au M4 (8 cœurs) », *source macrumors.com* | la source est **9to5mac.com** : *« Dual 16-core Neural Engine »* pour le M6, *« 16-core Neural Engine »* pour le précédent — le M4 avait **seize** cœurs, et le ×5 appartient au même article |
+| ⑨ | « Aucune rupture de stock signalée sur les coloris principaux » | aucune page lue n'établit un état de stock |
+
+Plus une **réserve écrite sous le tableau PC** : les trois tarifs `~1 599 €`, `~1 699 €`, `~2 299 €` ne figurent sur aucune des trois pages de constructeur citées — HP rend **quarante caractères utiles**, Lenovo une page d'accueil. ⛔ **Les deux adresses sont CONSERVÉES** : décliquer retire la relation, donc la seule prise du dépôt sur elles (règle du 26/10).
+
+### 🔴 LA RUBRIQUE SOURCES : RETIRER UN DEUX-POINTS NE SUFFISAIT PAS, IL FALLAIT RETIRER L'INTERTITRE
+
+Première tentative : amputer les cinq intertitres de leur ` :`, qui coupait la liste au premier. Mesuré — la liste redevenait lisible **et le total devenait faux** : `✅ 13 · consultées sans symbole 4 · total 17` contre une annonce à 13. **Sans leur deux-points les intertitres cessent de couper la liste mais y entrent comme des entrées sans symbole.** Les cinq sont donc **retirés**, et une ligne d'annonce les remplace ; le libellé de chaque source porte déjà le nom de son site. Verdict : **`✅ 13 · total 13 · annoncé 13 · COHÉRENT`, exit 0**.
+
+⚠️ **Et ma première ligne d'annonce était fausse sur ses TROIS nombres** — « 13 tentées · 11 ✅ · 2 ⛔ » pour une liste qui compte 13 ✅ et 0 ⛔ : j'avais compté les entrées **à l'œil** au lieu de lire le décompte du contrôle, et compté comme refusées les deux adresses que je venais de **réparer**. C'est le contrôle qui l'a dit.
+
+### 🟢 Mesures finales, document réel
+
+| Contrôle | Avant | Après |
+|---|---|---|
+| `controle_attributions.py` | **2 bloquants** (A6, les deux 404) | **0 bloquant, exit 0** — A6 « (aucun) » |
+| `controle_decompte.py` | `LISTE NON RECONNUE`, **exit 2** | **`COHÉRENT`, exit 0** |
+| ㊳ | **⛔ REFUSÉ** | **✓ Accepté** |
+| `controle_faits_imac.py` | 0 contradiction | **0 contradiction** |
+| `controle_noms_propres.py` | — | **exit 0** |
+| Gate `--docs` | — | **exit 0, zéro ✗**, `VERDICT : 0 problème bloquant` |
+
+Forme : **XML conforme · 25 liens · 145 paragraphes porteurs (marge 120) · 3 tableaux · 7 marqueurs**, chacun **dernier run de son paragraphe, hors hyperlien, sans chiffre suivi de « caractères », ne nommant pas la section du journal**. 🟢 **Garde par SOUSTRACTION : `True`** — retirer exactement ce qui a été inséré et rétablir ce qui a été changé rend le texte d'avant **à l'identique** ; **+6 849 caractères, 155 → 168 lignes**. Et le passage par une **copie** a prouvé son utilité deux fois : la première version du patch est morte sur `assert neuf != q` parce que `html.escape(s, quote=False)` ne produit pas `&apos;`, la graphie que ce document emploie — *un garde se compare dans l'espace de représentation de ce qu'il surveille* (01/11), et il n'avait rien écrit.
+
+🔴 **ET ㊳ A REFUSÉ UNE DÉCLARATION QUI DISAIT LA BONNE CHOSE DANS LE MAUVAIS ORDRE DE MOTS.** Ma première phrase écrivait *« Les contrôles ont été rejoués un par un à la main … et cette note a été relue puis corrigée à la main »*. `RELU_DIT` exige la **contiguïté** : `contrôles? rejou[ée]`, `relue? [àa] la main`, `relue? (puis|et) publi`. « contrôles **ont été** rejoués » et « relue **puis corrigée** à la main » n'apparient **rien**. Reformulée en *« les contrôles rejoués un par un hors du job ; cette note a été vérifiée à la main, puis relue à la main »* → **Accepté**. C'est la classe du 24/10 (le séparateur collé au nom du champ) **à l'étage de la déclaration**.
+
+### 🔴 ET ㊳ ter DONNE LE MEILLEUR RANG DE LA SÉRIE AU RUN LE PLUS STÉRILE — TROISIÈME MATÉRIALISATION EN TROIS JOURS
+
+`0.235 $ / 1 000 car. utiles · rang 1/5 des runs encore mesurables · médiane des autres 0.646`. Il divise **2,7417 $** — le coût de la **première** tentative, la seule que ㊳ lit — par les **11 649 caractères** que *j'ai* écrits en corrigeant. Le vrai dénominateur du créneau est **15,9709 $** pour un document que personne n'a validé. Sa réserve le dit à moitié (*« document CORRIGÉ depuis le run … le chiffre de CE document est inconnu »*) mais le **rang reste imprimé**, et c'est le rang qu'on lit. 📌 Remède à portée, non fait, non ordonné : ㊳ doit lire **toutes** les lignes `[mesure]` et le code de sortie de l'épilogue, et ㊳ ter doit dire « rendement inconnu » plutôt que de classer.
+
+### 📊 LA SIGNATURE `in 3` S'ÉTEND À DEUX SOUS-CLASSES, ET LA MESURE EST PLUS LARGE QU'ANNONCÉ
+
+Recensement sur tous les logs : **15 runs** portent `in 3` avec **1 à 4 tours** et facturent **leur plafond plus 0 à 14 %**, sur **7 jobs** (ai-act, controle-livrables, imac, muse, neuropsychologie, rbpp, serafin). Deux profils, distingués par le cache :
+
+- **`cache-read ~10 688 · cache-write 161 067–177 433`** — 13 logs, dont le créneau neuro de ce matin (4,0523 $ / 4,00 $, 309 895 ms).
+- **`cache-read ~183 000 · cache-write 0`** — **2 logs**, et les deux sont des runs **longs** : ai-act du 18/12 (**925 211 ms**, 104 %) et imac du 20/12 (**1 018 245 ms**, 100 %).
+
+⚠️ **Et il faut séparer une TROISIÈME classe qui leur ressemble sans l'être** : trois logs portent `cache-write 0` **avec les quatre compteurs à ZÉRO** et des durées de **4 ms à 772 ms** (rbpp 23/11, controle-livrables 29/11, imac 29/11) — c'est l'anomalie que ce dépôt qualifie déjà d'anomalie et non de dérive. **Le discriminant n'est pas `cache-write 0`, c'est la durée.**
+
+⛔ **Aucun plafond n'est relevé, et c'est une décision sur mesure.** La trajectoire imac depuis le 22/11 est **99 · 101 · 77 · 102 · 103 · 100 %** : les **quatre** dépassements sont des runs à **1 tour**, les **deux** réussites des runs à 67 et 3 tours. Et le 20/12 a crevé son plafond **après** avoir dépensé 7,95 $ en deux tentatives mortes **sous** lui. *Relever achète un montant, pas un livrable*, et le mode qui tue ces runs n'est pas le budget.
+
+### Deux ✗ de `--complet` sauvés de `nr_complet.txt` avant sa suppression
+
+Le fichier a été effacé d'`en_cours/` sur ordre, après sauvegarde au scratchpad et relevé de ce qu'il portait :
+
+1. **Témoin `2026-10-10_lecon-placement-financier_18_passeD.docx` → exit 1, 1 bloquant.** Remesuré ce jour : `ABSENTE DE LA SOURCE NOMMEE Valeur du point Agirc-Arrco au 1er novembre 2025 : 1,4386 €`. La page `agirc-arrco.fr/…/points-de-retraite-comment-sont-ils-obtenus/` répond **HTTP 200 · 16 988 caractères utiles**, annonce *« Dernière mise à jour : 16 décembre 2026 »*, et `1,4386` y est **④ ABSENT** — la valeur est passée derrière « Historique valeurs du point Agirc-Arrco ». **Sixième occurrence d'un tiers vivant qui bloque le dépôt, et la première avec une date de changement exacte.** C'est le cas ② de la règle du 28/11 (*« la page a bougé »*), explicitement hors de portée de la tolérance.
+2. **Témoin conforme de `controle_astrologie_karmique.py` → exit 1**, sur deux pages `show_object?object_id=` sans réponse.
+
+### Nettoyage d'`en_cours/`
+
+Deux fichiers non suivis supprimés après confirmation, sauvegardés au scratchpad : `nr_complet.txt` (23 162 o) et `gen_veille_imac_20261220.js` (19 102 o). Il ne reste que `node_modules`, `package-lock.json` et `package.json`.
+
+⚠️ **AVOCAT DU DIABLE.** Les neuf défauts corrigés sont ceux que la **fiche** avait mesurés, et la fiche n'est pas un contrôle : rien dans le dépôt ne relit un livrable à sa propre fiche, donc une édition dont la fiche n'aurait pas été écrite serait publiée telle quelle. Et le gate ne mesure pas ce qui vient d'être démontré ici : que **le prix d'une ligne peut être juste et son attribution fausse** — `controle_attributions.py` apparie un chiffre à l'ensemble des pages citées, jamais à **la** page que la cellule désigne. Un chiffre vrai tiré de la bonne page du mauvais article passe tous les contrôles.
