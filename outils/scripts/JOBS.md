@@ -11655,3 +11655,37 @@ Forme : **XML conforme · 5 liens · 108 paragraphes porteurs (marge 103) · 3 t
 | Convention des fiches | **4 ratures · 0 écart**, exit 0 |
 
 ⚠️ **AVOCAT DU DIABLE.** Rendre les exemples conformes à la définition **du document** ne les rend pas conformes à la clinique : une paire minimale comme « manteau / marteau » est un bon exemple **pédagogique** de substitution phonémique, mais une vraie paraphasie phonémique produit le plus souvent un **non-mot** (« tracteur » → « trakeur »), ce que la page appelle *« mots déformés »* et *« néologismes »*. Le choix de deux mots existants est un choix de lisibilité pour un public non clinicien — il est défendable et il n'est pas mesuré : aucune des cinq pages ne donne d'exemple concret de paire, et c'est pour cela que la correction s'appuie sur la **définition** et non sur un exemple attesté.
+
+---
+
+## 22/12/2026 — LE CORRIGÉ DE L'EXERCICE 1 DE LA LEÇON N°06 : UN TITRE QUI N'ANNONÇAIT RIEN, ET C'EST UN CONTRÔLE QUI A DICTÉ LA FORME DES RÉPONSES
+
+**Ordre reçu** : `ajoute un corrigé à l'exercice 1` — troisième ordre de la journée sur cette leçon, après les deux coquilles et les exemples de paraphasie. Le défaut avait été mesuré une heure plus tôt en relisant les tableaux : le ¶ en gras **« Corrigé proposé »** existait, et **aucun corrigé ne le suivait**. L'exercice demande d'identifier le trouble de quatre situations **et** d'indiquer ce que cela implique pour l'accompagnement ; il n'en corrigeait aucune.
+
+🟢 **Le gabarit est EMPRUNTÉ, pas inventé.** La leçon **n° 7** du même parcours, écrite la veille, fait suivre son corrigé d'un paragraphe en gras *« Ce que ce corrigé ne prétend pas. »* puis d'une réserve — *« Aucune de ces sept réponses n'est un diagnostic, et aucune ne peut en devenir un sous ma plume »*. La n°03 emploie une autre forme, `Corrigé indicatif : « … »` en une phrase. La forme de la n°07 est retenue parce qu'elle est la plus récente du parcours et la seule à porter sa réserve.
+
+### 🔴 ET C'EST LE MOTIF ③ DE L'ÉTAPE 5 BIS QUI A DICTÉ LA RÉDACTION, PAS MON JUGEMENT
+
+Le motif ③ apparie `\b(?:M\.|Mme|Mlle)\s?[A-ZÉÈ][^.\n]{0,80}\b(?:présente|souffre|est atteint\w*|serait)\b`. Les quatre vignettes sont nommées **M. D.**, **Mme R.**, **M. K.** et **Mme B.** : écrire *« M. D. présente une aphasie de Broca »* aurait fait **refuser le document**, à bon droit — c'est un diagnostic d'une personne nommée, fût-elle fictive, et c'est l'un des trois interdits absolus du parcours. Les quatre réponses sont donc rédigées **sans jamais nommer la personne de leur vignette** : elles s'ouvrent sur `Situation A.` et parlent d'un **profil décrit**, d'une **hypothèse la plus économique**, jamais de quelqu'un. 🟢 **Les quatre motifs ③ rejoués à la main sur le corps rendent 0** — personne nommée **0**, résident/usager **0**, posologie **0**, procédure de test **0**.
+
+⚠️ **C'est la deuxième fois de la journée qu'un contrôle du dépôt dicte une FORME et non seulement un verdict** : ce matin `RELU_DIT` a imposé la contiguïté « contrôles rejoués » dans la déclaration ㊳ ; ici le motif ③ impose le registre de l'hypothèse. **Un garde bien écrit ne corrige pas seulement, il contraint en amont.**
+
+### Les quatre réponses, chacune bâtie sur le même squelette
+
+Ce que les indices **écartent** · l'**hypothèse** la plus économique · le **piège de lecture** · ce qui en découle pour l'**accompagnement**. Les quatre troubles correspondent à quatre lignes du tableau 1 du document, qui est le référentiel interne de la leçon : aphasie de production (type Broca), dysarthrie, trouble pragmatique, manque du mot. Le **discriminant** est écrit à chaque fois — la compréhension préservée pour A, le **canal écrit intact** pour B, le vocabulaire précis pour C, la périphrase pour D.
+
+### 📊 Mesures
+
+Forme : **XML conforme · 5 liens · 115 paragraphes porteurs (marge 110) · 3 tableaux · 4 marqueurs**, chacun **dernier run de son paragraphe, hors hyperlien, sans chiffre suivi de « caractères », ne nommant pas la section du journal** — et **une seule** section `📝 Journal des corrections`, les quatre paragraphes du jour y cohabitant puisque c'est le même jour. 🟢 **Garde par SOUSTRACTION : `True`** — retirer le bloc du corrigé, le marqueur du titre et le paragraphe de journal rend le texte d'avant **à l'identique** ; **+4 096 caractères, 134 → 142 lignes**. Fichier réel **identique à l'octet** à la copie mesurée.
+
+| Contrôle | Verdict |
+|---|---|
+| Étape 5 bis | **`5 page(s) liée(s) · 5 LUE(S) · 0 NON LUE(S)`**, exit 0 |
+| Gate `--docs` | **exit 0, zéro ✗**, `VERDICT : 0 problème bloquant`, `0 bloquant(s) (nouveau)` |
+| Convention des fiches | **6 ratures · 0 écart**, exit 0 |
+
+### 🔴 UN MOTIF ⑤ PRÉEXISTANT, MESURÉ SUR LES TROIS ÉTATS ET NON IMPUTÉ AU JOUR
+
+L'Étape 5 bis rend *« ⑤ ressource listée jamais nommée dans le corps : SOS Handicap — Neuropsychologue et troubles cognitifs en … »*. ⛔ **Ce n'est PAS une régression du jour, et c'est mesuré, pas supposé** : le contrôle a été rejoué sur les **trois** états du document — celui du 15/12 avant toute correction, celui d'après les coquilles et les paraphasies, et celui d'aujourd'hui — et il rend **le même verdict aux trois**. La cinquième ressource est listée et **rien n'en est tiré** : c'est le défaut que le motif ⑤ existe pour dire, et il remonte à la publication. **Non corrigé, non ordonné.**
+
+⚠️ **AVOCAT DU DIABLE.** Un corrigé ajouté sept jours après la leçon n'a été relu par personne d'autre que moi, et c'est la différence avec les trois corrections précédentes : celles-là **restauraient** un fait mesurable — une orthographe, une définition prise à la source, une attribution de marchand —, celle-ci **ajoute du contenu pédagogique**, dont la justesse clinique ne se vérifie sur aucune page. Les quatre hypothèses sont cohérentes avec le tableau 1 du document et avec les quatre vignettes, ce qui est un argument de **cohérence interne**, pas de preuve externe. Et la réserve ajoutée dit exactement cela : ce ne sont pas des diagnostics, et la bonne issue de l'exercice n'est pas d'avoir trouvé le bon mot.
