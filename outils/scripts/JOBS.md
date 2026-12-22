@@ -11585,3 +11585,40 @@ Le fichier a été effacé d'`en_cours/` sur ordre, après sauvegarde au scratch
 Deux fichiers non suivis supprimés après confirmation, sauvegardés au scratchpad : `nr_complet.txt` (23 162 o) et `gen_veille_imac_20261220.js` (19 102 o). Il ne reste que `node_modules`, `package-lock.json` et `package.json`.
 
 ⚠️ **AVOCAT DU DIABLE.** Les neuf défauts corrigés sont ceux que la **fiche** avait mesurés, et la fiche n'est pas un contrôle : rien dans le dépôt ne relit un livrable à sa propre fiche, donc une édition dont la fiche n'aurait pas été écrite serait publiée telle quelle. Et le gate ne mesure pas ce qui vient d'être démontré ici : que **le prix d'une ligne peut être juste et son attribution fausse** — `controle_attributions.py` apparie un chiffre à l'ensemble des pages citées, jamais à **la** page que la cellule désigne. Un chiffre vrai tiré de la bonne page du mauvais article passe tous les contrôles.
+
+---
+
+## 22/12/2026 — LEÇON DE NEUROPSYCHOLOGIE N°06 : LES DEUX COQUILLES CORRIGÉES, SEPT JOURS APRÈS AVOIR ÉTÉ MESURÉES
+
+**Ordre reçu** : `corrige la leçon n°06 (peinesera, illectronisme)`. Les deux défauts avaient été mesurés par la fiche de la leçon le **15/12/2026, le jour même de sa publication**, et vivaient encore dans le dépôt.
+
+| # | Libellé d'origine | Forme juste | Nature |
+|---|---|---|---|
+| ① | *« une personne avec des difficultés d'inhibition **peinesera** à trouver le mot juste »* | **peinera** | mot-valise : « peine » et « sera » soudés |
+| ② | *« Pas **une illectronisme** ni un manque d'éducation. »* | **Pas un illettrisme** | **deux défauts en trois mots** : le mot et son genre |
+
+🔴 **Le ② est le plus intéressant, et le contexte est ce qui tranche.** L'**illectronisme** est un mot français réel — l'incapacité à se servir des outils numériques —, mais le paragraphe qui précède porte sur l'**alexie** et l'**agraphie** et parle de *« lire des panneaux, des menus, des contrats »*, pas d'écrans : le mot attendu est **illettrisme**, qui est de surcroît **masculin**. La correction rétablit aussi le parallèle de la phrase (*« ni un manque d'éducation »*) et celui des deux lignes de vigilance voisines, bâties sur le même gabarit — ¶38 « Pas une aphasie », ¶41 « Pas un manque de politesse ni une agressivité ». **Ce n'est donc pas une coquille de frappe mais un mot juste employé de travers, dans la leçon consacrée au langage.**
+
+### 🟢 La portée de la relecture est MESURÉE, parce qu'aucun contrôle ne pouvait la donner
+
+⛔ **Aucun contrôle du dépôt ne lit l'orthographe d'un livrable** : les passes confrontent citations, chiffres et adresses à leurs pages, et `controle_orthographe.py` ne juge que `CLAUDE.md` et `JOBS.md`. La correction s'est donc donné sa propre borne : les mots du document de **huit lettres ou plus n'apparaissant qu'une seule fois** ont été relevés et relus un par un — **236 mots**, et les **deux corrigés sont les deux seuls** à n'être pas des mots français bien formés. Le reste est du vocabulaire du domaine (`non-mots`, `paraphasie phonémique`, `périphrases`, `agraphie`, `handiconnect`) ou des mots d'exercice entre apostrophes.
+
+⚠️ **Et cette borne ne voit ni un accord fautif, ni un mot juste employé de travers** — c'est-à-dire exactement ce qu'était le ②, qui n'a été trouvé que parce que la fiche l'avait relevé à la main. La mesure borne la **frappe**, pas le **sens**.
+
+⛔ **LE TROISIÈME DÉFAUT DE LANGUE N'EST PAS CORRIGÉ, ET C'EST UNE DÉCISION DE PORTÉE, PAS UN OUBLI.** La fiche du 15/12 en relevait **trois** : les exemples de paraphasie se contredisent — le lexique définit la paraphasie phonémique par *« 'toit' pour 'toile' »*, deux mots proches par le son, quand la Situation A donne *« 'toit' pour 'tasse' »* et *« 'soleil' pour 'dentifrice' »*, qui ne sont ni proches par le son ni du même champ sémantique. L'ordre nommait les deux coquilles entre parenthèses ; celui-ci demande de réécrire un exercice, pas un mot. **Non corrigé, non ordonné**, et dit dans les deux fiches.
+
+### Mesures
+
+Forme : **XML conforme · 5 liens · 107 paragraphes porteurs (marge 102) · 3 tableaux · 2 marqueurs**, chacun **dernier run de son paragraphe, hors hyperlien, sans chiffre suivi de « caractères », ne nommant pas la section du journal**. 🟢 **Garde par SOUSTRACTION : `True`** — retirer les deux marqueurs, le journal et rétablir les deux libellés rend le texte d'avant **à l'identique** ; **+1 971 caractères, 125 → 132 lignes**. Le fichier réel est **identique à l'octet** à la copie sur laquelle tout a été mesuré.
+
+| Contrôle | Verdict |
+|---|---|
+| Gate `--docs` | **exit 0, zéro ✗**, `VERDICT : 0 problème bloquant`, `0 bloquant(s) (nouveau)` |
+| ㊳ | pas de refus — le run du 15/12 a **réussi** (3,9473 $, 99 %, 4 tours) |
+| ㊳ bis | `5 testé(s) · 5 retenu(s) · 0 écarté(s)` |
+| Intégrité | `DIVERGENT` non bloquant, 17 184 o sur disque contre 16 547 à HEAD — la correction en cours |
+| Convention des fiches | **2 fiches · 3 ratures · 0 écart**, exit 0 |
+
+Les deux fiches sont amendées : celle de la n°06 (les ① et ② rayés et datés, le ③ marqué `NON CORRIGÉ`, le point ⑦ des Notes liées passé en `FAIT`) et celle de la n°07, dont l'affirmation *« toujours au dépôt le 22/12 »* passe au passé — **elle a tenu une demi-journée**.
+
+⚠️ **AVOCAT DU DIABLE.** Rien n'empêche la n°08 de réintroduire le même genre de faute : le prompt du job ne prescrit aucune relecture orthographique, et le seul garde possible — un contrôle qui relit les mots rares d'un livrable — produirait sur ce corpus un bruit que personne ne lira, puisque **236 mots à une occurrence pour un seul document** sont presque tous légitimes. Ce qui a trouvé ces deux-là est une **lecture humaine consignée dans une fiche**, et une fiche n'est pas un garde : c'est le même constat que pour la veille imac du 20/12, corrigée le même jour.
