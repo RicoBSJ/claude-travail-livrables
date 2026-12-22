@@ -11622,3 +11622,36 @@ Forme : **XML conforme · 5 liens · 107 paragraphes porteurs (marge 102) · 3 t
 Les deux fiches sont amendées : celle de la n°06 (les ① et ② rayés et datés, le ③ marqué `NON CORRIGÉ`, le point ⑦ des Notes liées passé en `FAIT`) et celle de la n°07, dont l'affirmation *« toujours au dépôt le 22/12 »* passe au passé — **elle a tenu une demi-journée**.
 
 ⚠️ **AVOCAT DU DIABLE.** Rien n'empêche la n°08 de réintroduire le même genre de faute : le prompt du job ne prescrit aucune relecture orthographique, et le seul garde possible — un contrôle qui relit les mots rares d'un livrable — produirait sur ce corpus un bruit que personne ne lira, puisque **236 mots à une occurrence pour un seul document** sont presque tous légitimes. Ce qui a trouvé ces deux-là est une **lecture humaine consignée dans une fiche**, et une fiche n'est pas un garde : c'est le même constat que pour la veille imac du 20/12, corrigée le même jour.
+
+---
+
+## 22/12/2026 — LES EXEMPLES DE PARAPHASIE DE LA LEÇON N°06 : LE LEXIQUE AVAIT RAISON, C'EST L'EXERCICE QUI SE CONTREDISAIT
+
+**Ordre reçu** : `corrige aussi les exemples de paraphasie` — le troisième défaut de langue relevé le 15/12 et laissé ouvert une heure plus tôt, faute d'être dans l'ordre précédent.
+
+🟢 **Mesure d'abord, et elle disculpe le lexique.** Le ¶80 du document écrit *« Substitution d'un mot par un autre qui lui ressemble (phonémique : 'toit' pour 'toile') ou qui est dans le même champ sémantique (sémantique : 'fourchette' pour 'couteau') »* — **les deux exemples sont justes et distinguent correctement les deux types**. Le défaut est dans la **Situation A** de l'exercice 1 : *« il dit 'toit' pour 'tasse', 'soleil' pour 'dentifrice' »*, deux substitutions qui ne relèvent **d'aucun** des deux types. « toit » et « tasse » ne partagent que leur consonne initiale, « soleil » et « dentifrice » ne partagent rien, et aucune des deux paires n'est du même champ sémantique.
+
+🟢 **La définition est prise à la SOURCE, pas à mon jugement.** La page `fr.wikipedia.org/wiki/Aphasie`, citée en ressource de la leçon, aspirée et sondée seule ce jour — **HTTP 200 · 337 921 octets bruts · 50 425 caractères utiles** — définit la paraphasie phonémique par *« des mots aux phonèmes incorrects à la place de sons corrects »* et la sémantique par *« une substitution de mots déterminés par une parenté de sens »* : **les deux ① LITTÉRAL**.
+
+🟢 **La correction : deux paires minimales.** *« il dit 'manteau' pour 'marteau', 'bouton' pour 'bouchon' »* — un seul phonème diffère dans chaque paire (n↔r, t↔ʃ), donc phonémiques au sens de la définition ; aucune n'est du même champ sémantique, donc aucune confusion avec l'autre type ; et aucune ne reprend l'exemple du lexique, **pour que l'exercice reste un exercice**. Cohérent enfin avec le bilan de l'exercice 2, qui mentionne des *« paraphasies phonémiques »*.
+
+### ⛔ Deux choses restent ouvertes, mesurées, non corrigées et non ordonnées
+
+1. **Le titre « Corrigé proposé » de l'exercice 1 n'est suivi d'AUCUN corrigé.** Mesuré, et non supposé : les **trois** tableaux du document sont la grille des troubles (7 lignes), les quatre situations (2 lignes de cellules) et le lexique (8 lignes) — aucun ne porte de réponse. L'exercice demande d'identifier quatre troubles et n'en corrige aucun. **Ce n'est pas une coquille, c'est une rubrique vide.**
+2. **La page Aphasie rattache les paraphasies phonémiques à Wernicke à prédominance phonémique et à l'aphasie de conduction, pas à Broca** — dont elle donne pour marque l'agrammatisme, *« chat courir »* pour *« le chat court »* (①). Or le profil de la Situation A est un profil **Broca** (compréhension préservée, phrases très courtes, frustration, conforme à la ligne « Aphasie de production » du tableau 1), et le bilan de l'exercice 2 lui prête explicitement des *« paraphasies phonémiques »* pour une *« aphasie de Broca modérée »*. C'est **cliniquement courant**, mais **aucune des cinq pages citées ne l'établit** — et la correction du jour ne change pas cela, elle rend seulement les exemples conformes à la définition du document.
+
+### 🔴 ET LE VERBE « DÉFINIT » EST ABSENT DE LA LISTE DE PORTAGE DE B-FR
+
+Le journal de la leçon cite désormais les deux définitions entre guillemets français, introduites par *« La page Aphasie …, citée en ressource, **définit** … »*. Mesuré sur la sortie du contrôle : `B-FR a lu le corps ET le journal : 0 citation(s) du journal retenue(s), **14 span(s) du journal écarté(s) faute d'affirmation de portage**`. La liste `PORTE_JRN` du 03/11 retient `porte · écrit · dit · annonce · indique · mentionne · affiche · donne · rend` — **`définit` n'y est pas**, alors que c'est le verbe le plus naturel pour attribuer une **définition** à une source. ⚠️ **Les deux citations sont justes — ① LITTÉRAL, vérifiées à la main ce jour — mais le dépôt ne le garde pas** : elles sont écartées, donc confrontées à rien. 📌 Remède à portée, non fait, non ordonné : ajouter `définit` (et sans doute `caractérise`) à `PORTE_JRN`, après avoir mesuré ce que cela ajoute sur les 344 documents — un élargissement de la collecte de B-FR a déjà coûté **1 006 citations dans 161 documents** le 03/11 quand il a été fait sans borne.
+
+### Mesures
+
+Forme : **XML conforme · 5 liens · 108 paragraphes porteurs (marge 103) · 3 tableaux · 3 marqueurs** (les deux du matin et celui-ci), chacun **dernier run de son paragraphe, hors hyperlien, sans chiffre suivi de « caractères », ne nommant pas la section du journal** — et **une seule** section `📝 Journal des corrections`, le paragraphe neuf s'insérant dans celle du matin puisque c'est le même jour. 🟢 **Garde par SOUSTRACTION : `True`** — retirer le marqueur, le paragraphe de journal et rétablir la phrase d'origine rend le texte d'avant **à l'identique** ; **+1 214 caractères, 132 → 134 lignes**. Fichier réel **identique à l'octet** à la copie mesurée.
+
+| Contrôle | Verdict |
+|---|---|
+| Gate `--docs` | **exit 0, zéro ✗**, `0 bloquant(s) (nouveau)` |
+| `controle_attributions.py` | **`VERDICT : 0 problème bloquant`** ; B-FR **inerte sur le corps** (les exemples sont entre apostrophes simples, pas des citations) |
+| Convention des fiches | **4 ratures · 0 écart**, exit 0 |
+
+⚠️ **AVOCAT DU DIABLE.** Rendre les exemples conformes à la définition **du document** ne les rend pas conformes à la clinique : une paire minimale comme « manteau / marteau » est un bon exemple **pédagogique** de substitution phonémique, mais une vraie paraphasie phonémique produit le plus souvent un **non-mot** (« tracteur » → « trakeur »), ce que la page appelle *« mots déformés »* et *« néologismes »*. Le choix de deux mots existants est un choix de lisibilité pour un public non clinicien — il est défendable et il n'est pas mesuré : aucune des cinq pages ne donne d'exemple concret de paire, et c'est pour cela que la correction s'appuie sur la **définition** et non sur un exemple attesté.
