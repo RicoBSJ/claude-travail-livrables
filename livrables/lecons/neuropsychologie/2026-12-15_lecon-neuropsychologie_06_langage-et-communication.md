@@ -5,8 +5,8 @@ date_creation: 2026-12-15
 date_lecon: 2026-12-15
 parcours: neuropsychologie
 numero: 6
-statut: lecon-non-publiee
-publication: "non — le run a RÉUSSI (exit 0) et la leçon passe tous les contrôles, mais le push a été refusé TROIS fois par le hook : ㊳ refuse trois AUTRES documents emportés par la liste blanche de l'auto-push. Le commit 549dce3 est local, 1 commit en avance sur origin/main."
+statut: lecon-publiee-le-16-12-2026
+publication: "non — le run a RÉUSSI (exit 0) et la leçon passe tous les contrôles, mais le push a été refusé TROIS fois par le hook : ㊳ refuse trois AUTRES documents emportés par la liste blanche de l'auto-push. Le commit 549dce3 est local, 1 commit en avance sur origin/main. **Mise à jour du 22/12/2026.** Le bouchon a été levé le 16/12/2026 par le commit 4f96de5, qui corrige les quatre documents refusés : 549dce3 est depuis ancêtre d'origin/main, donc cette leçon EST publiée. Le statut a été amendé le même jour."
 tags:
   - parcours/neuropsychologie
   - neuropsychologie/langage-et-communication
