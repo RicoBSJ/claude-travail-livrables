@@ -1500,7 +1500,7 @@ if [ -f "$ROOT/jobs_config.json" ]; then
       > "$TBL_OUT" 2>&1 <<'PYTBL'
 import json, os, re, subprocess, sys
 CFG, TD = sys.argv[1], sys.argv[2]
-ATTENDU = 11                     # nombre de témoins qui DOIVENT être joués
+ATTENDU = 14                     # nombre de témoins qui DOIVENT être joués
 CAS = {
     "imac-veille": ("if tbl < 2:", [
         ("conforme_2026-10-11_veille_imac_5_tableaux.docx", 0, "5 tableau(x)"),
@@ -1537,7 +1537,24 @@ CAS = {
 # ⚠️ CE QUE LE PLANCHER NE GARDE PAS : « liens » compte les RELATIONS déclarées, pas les liens
 #    SERVIS — deux relations qu'aucun <w:hyperlink> ne sert passeraient. Mesuré : 0 relation
 #    orpheline sur les 37, donc la fermer serait préventif.
+# 🆕 24/12/2026, second geste — PORTÉ À imac-veille, PLANCHER 4, MESURÉ SUR SA PROPRE SÉRIE.
+#    Ce prompt portait DÉJÀ un « if liens == 0 » qui a refusé l'édition du 22/11/2026 — run coupé
+#    à 105 % de son plafond, 5 056 caractères, ZÉRO hyperlien. ⚠️ ET LE PLANCHER DE 4 NE CHANGE
+#    RIEN DE MESURABLE : sur les 28 éditions, aucune ne porte 1, 2 ni 3 relations — la
+#    distribution saute de 0 à 4 —, donc il refuse EXACTEMENT le même ensemble que le test à
+#    zéro, et le balayage le prouve dans les deux sens (22 acceptées · 6 refusées avant ET après,
+#    seul le message du 22/11 change). Le 4 est le maximum à zéro faux refus : les 27 autres
+#    éditions portent de 4 à 25 relations, médiane 10, minimum atteint deux fois (14/06, 13/07).
+# ⛔ CE QUI CHANGE RÉELLEMENT EST LE GARDE, ET C'EST MESURÉ : jusqu'ici, retirer la ligne du
+#    prompt imac laissait CE BLOC VERT (rc=0) — aucune borne ne la gardait, alors que le plancher
+#    de serafin l'était depuis le matin même.
 LIENS = {
+    "imac-veille": ("if liens < 4:", [
+        ("mutant_imac_4_liens_doit_passer.docx", 0, "4 lien(s)"),
+        ("mutant_imac_3_liens_doit_etre_refuse.docx", 1, "LIENS MANQUANTS"),
+        # l'INCIDENT RÉEL de CETTE série, figé : 0 lien et 3 tableaux, donc il PASSE l'assertion
+        # de tableau (plancher 2) et le SEUL motif qui le refuse est le plancher de liens.
+        ("sans_lien_2026-11-22_veille_imac.docx", 1, "LIENS MANQUANTS")]),
     "serafin-ph-veille": ("if liens < 2:", [
         ("mutant_SERAFIN-PH_2_liens_doit_passer.docx", 0, "2 lien(s)"),
         ("mutant_SERAFIN-PH_1_lien_doit_etre_refuse.docx", 1, "LIENS MANQUANTS"),
@@ -1576,11 +1593,6 @@ for jid, (plancher, temoins) in sorted(CAS.items()):
             ko = 1
     pl = LIENS.get(jid)
     if pl:
-        for forme in ("LIENS MANQUANTS", 'count("relationships/hyperlink")', pl[0]):
-            if forme not in p:
-                print("  x le prompt %s ne porte plus « %s » :" % (jid, forme))
-                print("    le plancher de liens a sauté — un .docx sans adresse serait publié.")
-                ko = 1
         temoins = temoins + pl[1]
     blocs = [b for b in re.findall(r"python3 - <<'PY'\n(.*?)\nPY\n", p, re.S)
              if "<chemin complet du .docx produit>" in b]
@@ -1588,6 +1600,19 @@ for jid, (plancher, temoins) in sorted(CAS.items()):
         print("  x %d bloc(s) d'intégrité extractible(s) du prompt %s, 1 attendu" % (len(blocs), jid))
         ko = 1
         continue
+    # 🔴 LES FORMES DU PLANCHER DE LIENS SONT EXIGÉES DANS LA TRANCHE EXTRAITE, PAS DANS LE
+    #    PROMPT, et c'est un défaut mesuré le 24/12 : la justification du prompt imac CITE
+    #    « if liens < 4: » et « LIENS MANQUANTS » pour en parler, donc chacune y figure DEUX fois
+    #    et un test sur le prompt entier serait satisfait par sa propre documentation — la
+    #    coquille citée qui s'immunise elle-même (27/10). ⚠️ Les formes de TABLEAU restent testées
+    #    sur le prompt : mesuré, chacune y est unique dans les trois prompts, « TableRow » excepté,
+    #    qui est vérifié à part sur les lignes require('docx').
+    if pl:
+        for forme in ("LIENS MANQUANTS", 'count("relationships/hyperlink")', pl[0]):
+            if forme not in blocs[0]:
+                print("  x l'assertion du prompt %s ne porte plus « %s » :" % (jid, forme))
+                print("    le plancher de liens a sauté — un .docx sans adresse serait publié.")
+                ko = 1
     for nom, att, ligne in temoins:
         doc = os.path.join(TD, nom)
         if not os.path.exists(doc):
@@ -1615,7 +1640,7 @@ if vus != ATTENDU:
     ko = 1
 if not ko:
     print("  ✓ assertions de tableau (imac ≥ 2, serafin-ph ≥ 3, rbpp ≥ 1 hors Étape 7) et de liens")
-    print("    (serafin-ph ≥ 2) : portées avec leur plancher, et elles mordent — %d/%d témoins" % (vus, ATTENDU))
+    print("    (imac ≥ 4, serafin-ph ≥ 2) : portées avec leur plancher, et elles mordent — %d/%d témoins" % (vus, ATTENDU))
     print("    figés, chacun avec sa ligne et son code de sortie")
 sys.exit(ko)
 PYTBL

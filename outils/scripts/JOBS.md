@@ -11923,3 +11923,70 @@ Chacun prouve d'abord qu'il a **modifié le fichier** (sha256 avant → après) 
 🧪 **Non-régression** : `zsh -n` OK · gate `--docs` sur l'édition du 23/12 → `✓ assertions de tableau … et de liens (serafin-ph ≥ 2) : portées avec leur plancher, et elles mordent — 11/11 témoins figés`, **exit 0** · mode **défaut** → **exit 0, zéro ✗, 4 min 59 s** · garde des catégories → **10 catégories · 27 témoins dont 0 orphelin · 49 exécutés dont 0 non surveillé · 34 de premier niveau dont 0 sans catégorie · 830 livrables dont 0 sans catégorie** · `controle_convention_fiches.py` → **9 ratures · 0 écart, exit 0**.
 
 ⚠️ **AVOCAT DU DIABLE.** Ce plancher ferme la forme la plus grossière du défaut — **zéro lien** — et seulement elle. Une note qui en servirait **deux** là où sa rubrique en annonce neuf passerait sans un mot, et c'est le cas le plus probable d'une semaine bâclée ; le plancher est à 2 **parce que la série y descend**, donc il est calibré sur le pire légitime, pas sur le normal. ⛔ Surtout, **il garde la COHÉRENCE INTERNE du document et rien d'autre** : il ne dit pas que les adresses sont justes, ni qu'elles répondent, ni qu'elles sont celles qui ont été testées — c'est `controle_attributions.py` qui le ferait, et **le prompt de ce job ne l'appelle toujours pas** (0 occurrence, mesuré le 31/10, toujours vrai). 🟢 Ce qui a changé est qu'un `OK — 0 lien(s)` ne peut plus être imprimé : le créneau du 30/12 échouera bruyamment au lieu de publier un document muet.
+
+---
+
+## 🛡 24/12/2026, SECOND GESTE — LE PLANCHER DE LIENS PORTÉ À `imac-veille` : **4, ET CE N'EST PAS LE PLANCHER QUI CHANGE QUELQUE CHOSE**
+
+**Ordre reçu** : « porte le plancher à imac-veille, mesuré sur sa série ».
+
+### 🔴 LA MESURE A CHANGÉ LA TÂCHE : CE PROMPT PORTAIT DÉJÀ UN CONTRÔLE DE LIENS
+
+Avant d'écrire une ligne, le balayage des **28 éditions** avec l'assertion **extraite du prompt** a refusé l'édition du **22/11/2026** sur `AUCUN LIEN : les ressources ne sont pas cliquables`. Mesuré ensuite : le prompt portait `if liens == 0: sys.exit("AUCUN LIEN …")`, **un test à zéro, pas un plancher** — une ligne sans diagnostic, sans compte, et d'une forme différente de celle posée à serafin le matin même. ⚠️ **Ma sonde initiale `if\s+liens\s*<` répondait « False » et c'était exact** : la forme n'était pas un plancher. **Sans le balayage préalable j'aurais annoncé un portage là où il fallait annoncer un durcissement.**
+
+L'édition du 22/11 est celle que ce dépôt documente depuis le 22/11 : run **coupé à 105 %** de son plafond, **5 056 caractères, zéro hyperlien**, grille de prix hors de portée de la passe D.
+
+### 📊 LA SÉRIE, MESURÉE
+
+**28 éditions · 0 relation orpheline · médiane 10 · maximum 25.** Une seule à **zéro** : le **22/11/2026**. Les **27** autres portent **de 4 à 25** relations, et le minimum de **4** est atteint **deux fois**, le **14/06** et le **13/07/2026**. ⛔ **Il n'existe AUCUNE édition à 1, 2 ou 3 relations : la distribution saute de 0 à 4.**
+
+| Balayage des 28 éditions | avant | après |
+|---|---|---|
+| acceptées | **22** | **22** |
+| refusées | **6** | **6** |
+
+⚠️ **ET C'EST LE RÉSULTAT QU'IL FAUT LIRE : le plancher de 4 refuse EXACTEMENT le même ensemble que le test à zéro.** Seul le message du 22/11 change — `AUCUN LIEN` devient `LIENS MANQUANTS : 0 relation(s) hypertexte …`. Les cinq autres refus sont ceux de l'assertion de **tableau** (14/06, 21/06, 13/07, 18/10 à 0 tableau ; 29/11 à 1). **Le 4 est le maximum à zéro faux refus, et ce qu'il ferme — la bande 1-3 — a zéro occurrence : c'est un durcissement PRÉVENTIF, pas une correction.**
+
+### 🟢 CE QUI CHANGE RÉELLEMENT EST LE GARDE, ET C'EST MESURÉ
+
+🔴 **Jusqu'à ce geste, retirer la ligne de liens du prompt imac laissait le bloc du harnais VERT — `rc=0`.** Mesuré en la retirant pour de bon, puis en rejouant le bloc : il a imprimé `✓ … 11/11 témoins figés` sans un mot. Le garde du matin n'exigeait ses formes que de `serafin-ph-veille` ; **le contrôle d'imac, plus ancien, n'était gardé par rien.** C'est le même motif que le 11/11 — *une catégorie est un déclenchement, pas une couverture* — appliqué à une ligne d'assertion.
+
+`ATTENDU` **11 → 14**, et **trois témoins figés dont l'incident réel de CETTE série** :
+
+| témoin | liens | tableaux | attendu |
+|---|---|---|---|
+| `mutant_imac_4_liens_doit_passer.docx` | 4 | 5 | **exit 0**, ligne « 4 lien(s) » — il épingle le plancher |
+| `mutant_imac_3_liens_doit_etre_refuse.docx` | 3 | 5 | exit 1, `LIENS MANQUANTS` |
+| `sans_lien_2026-11-22_veille_imac.docx` | **0** | **3** | exit 1 — **l'édition publiée du 22/11** |
+
+⛔ **L'incident porte 3 tableaux, donc il PASSE l'assertion de tableau (plancher 2) : le SEUL motif qui le refuse est le plancher de liens** (règle du 12/11). Les deux mutants sont **dérivés** de l'édition du 11/10 par retrait de relations et désenveloppement de leurs `<w:hyperlink>` — le libellé reste, la relation disparaît : ce ne sont pas des livrables, ce sont des bornes. Les trois copies sont **figées**, donc une correction future de l'édition du 22/11 ne peut pas les périmer (leçon du 15/10).
+
+### 🔴 ET LE GESTE A TROUVÉ UN DÉFAUT DANS MON GARDE DU MATIN : LA COQUILLE CITÉE QUI S'IMMUNISE ELLE-MÊME
+
+Le garde exigeait ses trois formes **du prompt entier** (`if forme not in p`). Or la justification que je venais d'écrire dans le prompt imac **CITE** `if liens < 4:` et `LIENS MANQUANTS` pour en parler. 📊 **Mesuré : 2 occurrences dans le prompt, 1 dans l'assertion** — donc **retirer le plancher de l'assertion aurait laissé la forme VERTE**, et le garde aurait été satisfait par sa propre documentation. **C'est le piège du 27/10 (`run: new TextRun`), introduit par moi, le jour même où je posais le garde.**
+
+🟢 Les trois formes sont désormais exigées **dans la TRANCHE EXTRAITE**, et c'est le sabotage **I1** qui le prouve : il retire le bloc du plancher et le garde nomme ses **deux** formes manquantes. ⚠️ **Les formes de TABLEAU restent testées sur le prompt, sur mesure et non par négligence** : mesuré sur les trois prompts, `TABLEAUX MANQUANTS`, `x.count("<w:tbl>")` et chaque plancher y sont **uniques** ; seul `TableRow` y est multiple, et il est vérifié à part sur les lignes `require('docx')`.
+
+### 🧪 SEPT SABOTAGES, SEPT REFUS — QUATRE BORNES TOMBENT SEULES
+
+| sabotage | bornes qui mordent |
+|---|---|
+| **I1** le bloc du plancher retiré de l'assertion | les **deux formes** + 2 témoins |
+| **I2** plancher abaissé à 1 | littéral + le mutant à 3 liens |
+| **I3** littéral reformaté (`if liens<4:`) | **le littéral SEUL** |
+| **I4** **retour à l'état d'avant** (`if liens == 0:`) | littéral + mutant à 3 + **l'exigence de LIGNE** de l'incident |
+| **I5** le lot imac amputé dans le harnais | **le dénominateur SEUL** (`13 joués, 14 attendus`) |
+| **I6** l'incident figé remplacé par une édition **à liens** | **le témoin de l'incident SEUL** |
+| **I7** comptage faussé **sans toucher aux formes** | **les témoins SEULS** (les trois) |
+
+🟢 **I4 est le sabotage qui compte** : il prouve qu'un retour à l'état d'avant le geste est désormais **attrapé**, et il l'est de trois façons — dont l'exigence de **ligne**, l'incident sortant bien en 1 mais **sans dire `LIENS MANQUANTS`**. ⚠️ **Et mon I1 refusait d'abord PAR PLANTAGE** : retirer la seule ligne `if` laisse un `sys.exit` orphelin indenté, donc une `IndentationError` — *un sabotage qui fait planter la cible masque le garde qu'il teste* (12/11). Refait sur le **bloc entier**, il nomme ses deux formes. ⚠️ **Et trois de mes ancres étaient ambiguës pour la raison même que le garde corrige** : `if liens < 4:` étant dans le prompt **deux** fois, `rempl_prompt` refusait — les sabotages I2, I3, I4 et I7 sont donc bornés à la **tranche de l'assertion**, pas à celle du prompt. **L'assertion du pilote a mordu avant toute écriture dans les quatre cas.**
+
+### 📊 MESURES FINALES
+
+🟢 **Garde par SOUSTRACTION** : `jobs_config.json` **64 → 64 lignes, +1 891 octets** (donc **pas reformaté**), `non_regression.sh` **3 422 → 3 447 lignes, +2 191 octets** — retirer exactement le texte inséré rend chaque fichier d'avant au **sha256 identique**, et les deux sauvegardes sont vérifiées **égales à `HEAD`**. Prompt imac **49 977 → 51 868 octets**.
+
+🧪 **Non-régression** : `zsh -n` OK · gate `--docs` sur l'édition imac du 20/12 → `✓ … et de liens (imac ≥ 4, serafin-ph ≥ 2) … 14/14 témoins figés`, **exit 0** · **les huit sabotages serafin mordent toujours** après le changement de garde · balayage serafin **inchangé, 35 · 2** · mode **défaut exit 0, zéro ✗, 4 min 59 s** · catégories **10 · 0 orphelin partout**.
+
+⛔ **CINQ PROMPTS RESTENT SANS PLANCHER, et c'est dit** : `ai-act-veille` et `neuropsychologie-lecon` portent le même `if liens == 0:` **non gardé** ; `rbpp-pipeline`, `controle-livrables` et `muse-veille` n'ont **rien**. Chacun demande **sa** mesure sur **sa** série — celle d'ai-act est connue pour être contre-indiquée côté tableaux (ses 21 éditions n'en ont aucun), ce qui ne dit rien de ses liens. **Non fait, non ordonné.**
+
+⚠️ **AVOCAT DU DIABLE.** Ce second geste n'améliore **aucun** verdict sur le corpus : les mêmes 22 éditions passent, les mêmes 6 sont refusées, et la seule différence lisible est un message. Ce qu'il achète est un **garde** là où il n'y en avait pas, et un **plancher calibré sur le pire légitime** — 4, quand la médiane de la série est 10 : une note qui en servirait **cinq** là où sa rubrique en annonce vingt passerait sans un mot, et c'est le cas le plus probable d'un run coupé par son plafond, ce qui est **précisément ce qui est arrivé le 22/11**. ⛔ Et le plancher ne dit toujours rien de la **justesse** des adresses ni de leur **réponse** : `controle_attributions.py` le ferait, et le prompt imac **ne l'appelle pas** non plus.
