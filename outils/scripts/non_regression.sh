@@ -1500,7 +1500,7 @@ if [ -f "$ROOT/jobs_config.json" ]; then
       > "$TBL_OUT" 2>&1 <<'PYTBL'
 import json, os, re, subprocess, sys
 CFG, TD = sys.argv[1], sys.argv[2]
-ATTENDU = 17                     # nombre de témoins qui DOIVENT être joués
+ATTENDU = 20                     # nombre de témoins qui DOIVENT être joués
 CAS = {
     "imac-veille": ("if tbl < 2:", [
         ("conforme_2026-10-11_veille_imac_5_tableaux.docx", 0, "5 tableau(x)"),
@@ -1583,6 +1583,17 @@ LIENS = {
         # l'INCIDENT RÉEL de CETTE série, figé : 0 lien et 3 tableaux, donc il PASSE l'assertion
         # de tableau (plancher 2) et le SEUL motif qui le refuse est le plancher de liens.
         ("sans_lien_2026-11-22_veille_imac.docx", 1, "LIENS MANQUANTS")]),
+    # 🔴 24/12/2026 — ET CETTE SÉRIE N'A AUCUN INCIDENT : LE PLANCHER EST PUREMENT PRÉVENTIF.
+    #    Balayage des 7 leçons : 7 acceptées · 0 refusée AVANT comme APRÈS. Le 3 est le maximum à
+    #    zéro faux refus — ce parcours porte 3 à 7 relations (médiane 5), minimum atteint UNE fois
+    #    (leçon n°05) — et la bande qu'il ferme, 1 à 2, est vide sur les 192 leçons du dépôt,
+    #    dont le minimum de genre est 3 (atteint dans cinq parcours). Faute d'incident réel, le
+    #    troisième témoin est FABRIQUÉ et dit tel : 0 lien, l'état que l'ancien « if liens == 0 »
+    #    attrapait — c'est lui, et lui seul, qui attrape un « if 0 < liens < 3 ».
+    "neuropsychologie-lecon": ("if liens < 3:", [
+        ("mutant_neuro_3_liens_doit_passer.docx", 0, "3 lien(s)"),
+        ("mutant_neuro_2_liens_doit_etre_refuse.docx", 1, "LIENS MANQUANTS"),
+        ("mutant_neuro_0_lien_doit_etre_refuse.docx", 1, "LIENS MANQUANTS")]),
     "serafin-ph-veille": ("if liens < 2:", [
         ("mutant_SERAFIN-PH_2_liens_doit_passer.docx", 0, "2 lien(s)"),
         ("mutant_SERAFIN-PH_1_lien_doit_etre_refuse.docx", 1, "LIENS MANQUANTS"),
@@ -1687,7 +1698,8 @@ if vus != ATTENDU:
     ko = 1
 if not ko:
     print("  ✓ assertions de tableau (imac ≥ 2, serafin-ph ≥ 3, rbpp ≥ 1 hors Étape 7) et de liens")
-    print("    (imac ≥ 4, serafin-ph ≥ 2, ai-act ≥ 4) : portées avec leur plancher, et elles mordent — %d/%d témoins" % (vus, ATTENDU))
+    print("    (imac ≥ 4, serafin-ph ≥ 2, ai-act ≥ 4, neuropsychologie ≥ 3) : portées avec leur")
+    print("    plancher, et elles mordent — %d/%d témoins" % (vus, ATTENDU))
     print("    figés, chacun avec sa ligne et son code de sortie")
 sys.exit(ko)
 PYTBL

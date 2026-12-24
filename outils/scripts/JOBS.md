@@ -12097,3 +12097,116 @@ Chaque sabotage prouve d'abord qu'il a **modifié le fichier** (sha256 avant →
 ### ⚠️ AVOCAT DU DIABLE
 
 Ce troisième geste n'améliore **aucun** verdict du corpus : les mêmes 30 éditions passent, la même est refusée, et la seule différence lisible est un message. Ce qu'il achète est la **portée** du garde — réelle, et mesurée nulle avant — plus un plancher **calibré sur le pire légitime** : 4, quand la médiane de la série est **17**, soit un rapport de plus de quatre. Une note servant **cinq** liens là où ses éditions en servent dix-sept passerait sans un mot, et c'est le profil exact d'un run coupé par son plafond — ce qui est arrivé **le 13/11**, et trois fois de plus sur ce job (104 % le 02/10, 108 % le 16/10, 101 % le 13/11). ⛔ Et le plancher ne dit toujours rien de la **justesse** des adresses ni de leur **réponse**. ⚠️ Enfin, la **concordance** ne garde que la forme du marqueur : un prompt futur dont le bloc d'intégrité serait écrit **sans** compter les relations ne porterait aucune assertion à exposer, donc la borne resterait **muette** — elle garde l'extractibilité, pas l'existence.
+
+
+---
+
+## 24/12/2026 — Plancher de liens porté à `neuropsychologie-lecon` (plancher 3) — QUATRIÈME GESTE, ET LA SEULE SÉRIE SANS INCIDENT
+
+**Ordre** : « porte le plancher à neuropsychologie, mesuré sur sa série ».
+
+### 🔴 Ce qu'il faut dire en premier : cette série n'a AUCUN incident
+
+Les trois gestes du matin partaient chacun d'un `.docx` **publié** sans une seule relation hypertexte — serafin le 23/12, imac le 22/11, ai-act le 13/11. Ici, **rien**. Le prompt portait déjà `if liens == 0: sys.exit("AUCUN LIEN : les ressources ne sont pas cliquables")`, et **il n'a jamais eu à mordre**.
+
+| Balayage des 7 leçons, assertion EXTRAITE du prompt | acceptées | refusées |
+|---|---|---|
+| avant (`if liens == 0:`) | **7** | **0** |
+| après (`if liens < 3:`) | **7** | **0** |
+
+### 📊 Le 3 est le maximum à zéro faux refus, mesuré
+
+| | valeur |
+|---|---|
+| éditions | **7** (parcours actif, 7/12) |
+| relations | **3 · 4 · 5 · 5 · 7 · 7 · 7** |
+| médiane | **5** |
+| minimum | **3**, atteint **une fois** — leçon n°05 du 08/12, 3 liens mais **7 tableaux** et 16 697 caractères, donc dense et légitimement peu sourcée |
+| relations orphelines | **0 sur 7** |
+| bande fermée par le plancher | **1 à 2 — zéro occurrence** |
+
+### 🔴 Mon inclination était de poser 2, et c'est la mesure du genre qui l'a démentie
+
+Deux arguments me portaient vers un plancher de **2** plutôt que 3 :
+
+1. un plancher à 3 sur **7 éditions dont le minimum EST 3** n'a **aucune marge**, là où serafin, imac et ai-act ont été calibrés sur **28 à 37** éditions ;
+2. le prompt annonce **lui-même** que `has-sante.fr` est « **LA source** pour les leçons 9 à 12 » — donc une leçon bâtie sur deux pages HAS serait refusée, et le parcours a **cinq leçons à venir**.
+
+**Les deux sont tombés sur la mesure, et je les consigne parce qu'ils paraissaient solides.**
+
+| les 13 parcours de leçons — 192 leçons | n | min | médiane | max |
+|---|---|---|---|---|
+| appli-ia | 12 | 4 | 5,0 | 7 |
+| astrologie-karmique | 12 | 6 | 8,5 | 25 |
+| dzogchen | 20 | **3** | 5,5 | 10 |
+| enneagramme | 20 | **3** | 6,0 | 10 |
+| entretien-motivationnel | 11 | **3** (×7) | 3,0 | 6 |
+| hypnose | 20 | 4 | 6,0 | 10 |
+| **neuropsychologie** | **7** | **3** | **5,0** | **7** |
+| nocode-ia | 16 | 4 | 7,5 | 27 |
+| placement-financier | 20 | **3** | 6,0 | 10 |
+| **psychopathologie** (le seul autre parcours **clinique**) | 20 | **4** | **7,0** | 13 |
+| revenus-passifs | 11 | 6 | 8,0 | 11 |
+| stoicisme | 20 | 4 | 7,0 | 10 |
+| archives | 3 | 4 | 4,0 | 6 |
+
+- **Le minimum de genre est 3**, atteint dans **cinq** parcours, et **aucune des 192 leçons du dépôt ne porte 1 ni 2 relations**. L'estimation ne vient donc pas de 7 échantillons : elle est **corroborée par 192**.
+- Le risque « HAS seule » n'est **pas** confirmé par le comparateur le plus proche : `psychopathologie`, le seul autre parcours **clinique**, dont les leçons tardives s'appuient de même sur la HAS, a un minimum de **4** et une médiane de **7**.
+
+### ⛔ Ce qui change est le GARDE, pas le plancher
+
+Comme chez imac et ai-act, **la valeur du plancher ne change rien de mesurable aujourd'hui** : la bande 1-2 est vide. Ce qui change est que, **jusqu'à ce geste, retirer `if liens == 0:` du prompt neuro laissait le bloc du harnais VERT** — la borne de concordance du matin ne vérifiait que l'**extractibilité** de son assertion, et **aucune borne n'y était jouée**. C'est ce que `CLAUDE.md` écrivait déjà noir sur blanc depuis le troisième geste.
+
+`ATTENDU` **17 → 20**, trois témoins figés dans `non_regression/temoins_tableaux/`, dérivés de la leçon n°07 du 22/12 (7 liens) :
+
+| témoin | attendu | ligne exigée |
+|---|---|---|
+| `mutant_neuro_3_liens_doit_passer.docx` | **0** | `3 lien(s)` |
+| `mutant_neuro_2_liens_doit_etre_refuse.docx` | 1 | `LIENS MANQUANTS` |
+| `mutant_neuro_0_lien_doit_etre_refuse.docx` | 1 | `LIENS MANQUANTS` |
+
+🧪 **Le troisième est FABRIQUÉ et dit tel** : faute d'incident réel, il reproduit l'état que l'ancien `if liens == 0` attrapait. 🟢 **Et il n'est PAS un simple membre de paire** : le sabotage **N8** le fait tomber **seul** en gardant le littéral **intact** — `if liens == 0: liens = 3` posé juste avant le plancher, c'est-à-dire la forme exacte d'une « exemption » qu'un futur correctif pourrait écrire. La règle du 12/11 (mesurer la contribution de chaque borne séparément) **appliquée**, au lieu d'être invoquée.
+
+### 🧪 Neuf sabotages, neuf refus
+
+| | borne(s) qui mordent |
+|---|---|
+| N1 bloc du plancher retiré | `LIENS MANQUANTS` · littéral · mutants 2 et 0 |
+| N2 plancher abaissé à 1 | littéral · mutant 2 |
+| **N3 littéral reformaté (`if liens<3:`)** | **littéral SEUL** |
+| N4 **retour à `if liens == 0:`** | littéral · mutant 2 · **exigence de ligne** du témoin à 0, qui sort bien en 1 **mais sans dire `LIENS MANQUANTS`** |
+| **N5 lot amputé dans le harnais** | **dénominateur SEUL (19/20)** |
+| **N6 témoin à 0 remplacé par le mutant à 3 liens** | **témoin à 0 SEUL** |
+| N7 comptage faussé, formes intactes | les trois témoins |
+| **N8 exemption de 0 lien, littéral INTACT** | **témoin à 0 SEUL** |
+| N9 marqueur court remis sur neuro | concordance · `0 bloc extractible` · dénominateur (17/20) |
+
+Chacun prouve d'abord qu'il a modifié le fichier (sha256 avant → après) et restaure au **sha256 identique** ; état propre **rc=0** après chaque passage.
+
+⚠️ **Et la justification versée au prompt NE CITE PAS le littéral**, contrairement à celle d'imac et d'ai-act : `if liens < 3:` figure **une seule fois** dans le prompt, dans l'assertion. La coquille citée qui s'immunise elle-même (27/10) est évitée **à la source**, pas rattrapée par le bornage à la tranche.
+
+### 🟢 Non-régression prouvée, pas argumentée
+
+| mesure | résultat |
+|---|---|
+| **26 sabotages** des trois autres séries (8 serafin + 7 imac + 11 ai-act) | **tous mordent**, 0 « NON VU », 0 « SANS EFFET », état propre rc=0 |
+| balayage serafin | **35 · 2 — inchangé** |
+| balayage imac | **22 · 6 — inchangé** |
+| balayage ai-act | **30 · 1 — inchangé** |
+| bloc du harnais seul, config réelle | **20/20, rc=0** |
+| `zsh -n non_regression.sh` | OK |
+
+🟢 **Garde par SOUSTRACTION** (règle du 26/10) : retirer exactement le texte inséré rend chaque fichier d'avant **au sha256 identique** — `jobs_config.json` **63 → 63 lignes, +986 octets** (donc **pas reformaté**, prompt 62 031 → 63 004 o), `non_regression.sh` **3 493 → 3 505 lignes, +1 012 octets**, `CLAUDE.md` **456 → 456 lignes, +4 110 octets**.
+
+**Pour annuler : remettre `if liens == 0: sys.exit("AUCUN LIEN : les ressources ne sont pas cliquables")` dans l'assertion neuro, rien d'autre.**
+
+### ⚠️ Avocat du diable
+
+- Le plancher est **calibré au minimum exact du genre** : il n'a **aucune marge**. `entretien-motivationnel` porte **sept** leçons à exactement 3 — c'est une valeur légitime **récurrente**, pas une queue de distribution. Une leçon neuve à 2 sources serait refusée, et rien dans les 192 ne dit que 2 est impossible : il dit que cela n'est **pas arrivé**.
+- **Le parcours est ACTIF (7/12)** : le faux refus n'est pas rétrospectif mais **prospectif**, et en production il coûte un livrable non publié (règle du 14/10) — alors que les trois gestes du matin portaient sur des séries de veille dont le passé était entièrement mesuré.
+- Le plancher ne dit **rien** de la justesse des adresses ni du fait qu'elles répondent. Et **aucune** des six adresses de cette série n'est confrontée par `controle_attributions.py`, que ce prompt **n'appelle pas** non plus.
+- La borne de concordance garde l'**extractibilité**, pas l'**existence** : un bloc d'intégrité futur écrit sans compter les relations la laisserait **muette**.
+
+### ⛔ Restent trois prompts sans plancher
+
+`rbpp-pipeline`, `controle-livrables` et `muse-veille` n'ont **rien**, pas même un test à zéro. Chacun demande **sa** mesure sur **sa** série. **Non fait, non ordonné.**
