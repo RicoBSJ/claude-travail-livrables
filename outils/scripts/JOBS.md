@@ -11849,3 +11849,77 @@ Le défaut central était l'absence totale d'adresse : **0 `<w:hyperlink>`, 0 re
 ① **L'assertion d'intégrité du prompt n'a toujours aucun plancher de liens** — borne mesurée à **2** (refuse le 23/12 d'avant correction, accepte les 34 éditions depuis le 24/04, refuse les deux d'avril 2026). C'est la correction qui empêcherait le défaut de revenir, et elle n'est pas faite. ② **㊳ ter lit un journal VIDE comme une correction** (11 documents sur 340). ③ **`controle_noms_propres.py` accuse à dénominateur nul** au lieu de dire « non vérifiable ». ④ **Aucun contrôle ne voit un héritage DÉCLARÉ sans héritage** : l'axe ③ de `controle_edition_precedente.py` garde la copie sans la mention, jamais la mention sans la copie. ⑤ **Ne pas relever le plafond sans expliquer la signature `in 3 · cache-read 10 688`** : quatorze logs, sept jobs, 100 à 114 %, pas un seul sous son plafond.
 
 ⚠️ **AVOCAT DU DIABLE.** Cette correction rend publiable un document que son propre créneau n'a pas vérifié, et elle le fait en ajoutant **dix mille caractères de journal** à une note qui en comptait sept mille : **le journal pèse désormais plus que le tiers du document**, et un lecteur pressé lira une note dont la moitié parle d'elle-même. ⛔ Surtout, **ce qui a été réparé est le livrable, pas le mécanisme** : les neuf adresses ont été rétablies **à la main**, l'assertion qui aurait dû les exiger n'a pas bougé, et rien n'empêche le créneau du 30/12 de republier un document sans une seule adresse avec un `OK — 0 lien(s)` dans son log. 🟢 La seule chose qui a changé côté garde est que la borne est maintenant **mesurée** et écrite ici — ce qui, comme le 20/11 l'a montré avec les lettres de l'article 5, **n'est pas un garde**.
+
+---
+
+## 🛡 24/12/2026 — LE PLANCHER DE LIENS DE L'ASSERTION D'INTÉGRITÉ : **ELLE COMPTAIT LES LIENS DEPUIS LE 17/10 SANS JAMAIS LES EXIGER**
+
+**Ordre reçu** : « porte le plancher de liens à l'assertion du prompt », puis « run le témoin et le balayage des 37 éditions ». C'est le point ③ que la fiche du 23/12 laissait ouvert en écrivant *« c'est la correction qui empêcherait le défaut de revenir, et elle n'est pas faite »*.
+
+### 🔴 L'INCIDENT, ET POURQUOI IL A TRAVERSÉ TOUT LE DISPOSITIF
+
+Le créneau du 23/12 a produit une note avec **ZÉRO relation hypertexte et zéro adresse**, pour un récapitulatif annonçant « 9 testés · 9 retenus », et l'assertion d'intégrité a répondu **`OK — XML conforme, 0 lien(s), 143 paragraphe(s) de texte (marge 143), 4 tableau(x)`**. Elle **compte** les liens depuis le 17/10/2026 et les **imprime**, elle ne les a jamais **exigés**. ⛔ **Et aucun autre garde ne pouvait le dire** : ㊳ bis ne relève que les décomptes que le **log** annonce, `controle_attributions.py` ne lit que les adresses **présentes** (sa passe A. RESSOURCES LISTEES rendait `0`), et le contrôle d'étape 5 bis du job devient **INERTE** faute d'URL — la passe D n'avait rien à confronter. **Un compteur qui n'est pas un seuil est une décoration.**
+
+### 🟢 LE PLANCHER EST À DEUX, ET C'EST LE MAXIMUM À ZÉRO FAUX REFUS — MESURÉ, PAS CHOISI
+
+📊 Balayage des **37 éditions** du dossier, avec l'assertion **EXTRAITE du prompt** et non recopiée, chaque document joué dans son propre processus :
+
+| | avant | après |
+|---|---|---|
+| acceptées | **37 / 37** | **35 / 37** |
+| refusées | **0** | **2** — `13/04` et `16/04/2026`, `LIENS MANQUANTS : 0 relation(s) hypertexte` |
+
+Les **34** éditions consécutives depuis le **24/04/2026** portent **de 2 à 20** relations, **médiane 6**, et le minimum de **2** est atteint **deux fois** — le **08/07** et le **05/08** — donc **un plancher à 3 refuserait ces deux éditions-là**. ⛔ **Et les deux refusées ne sont PAS des faux refus** : elles écrivent leurs adresses en **TEXTE BRUT** (`5` et `3` occurrences de « http » dans le texte, **0 relation**), ce que le cadrage du job interdit explicitement — *« JAMAIS un texte bleu souligné sans relation hypertexte »*. C'est exactement le coût assumé de l'assertion de tableau le 18/10, où **3 notes RBPP sur 14** auraient été refusées et où les trois étaient de vrais défauts.
+
+⛔ **NON PORTÉ AUX SIX AUTRES PROMPTS, et il faut le dire** : les **sept** prompts du dépôt portent la **même** ligne de comptage (mesuré : 1 occurrence chacun), mais un plancher demande **SA** mesure sur **SA** série — l'y poser sans balayer serait un portage préventif vendu comme une correction. **Non fait, non ordonné.**
+
+⚠️ **ET CE QUE LE PLANCHER NE GARDE PAS** : `liens` compte les **RELATIONS DÉCLARÉES**, pas les liens **SERVIS** — un document qui déclarerait deux relations qu'aucun `<w:hyperlink>` ne sert passerait. 📊 Mesuré sur les 37 : **0 relation orpheline**, relations = liens servis partout, donc cette faiblesse n'a **aucune occurrence aujourd'hui** et la fermer serait préventif. La vérification de la rubrique Ressources reste la seule à regarder ce que le lecteur peut **cliquer**.
+
+### 🛡 LE GARDE : LA MÊME TRANCHE EXTRAITE, JAMAIS UN SECOND EXTRACTEUR
+
+Le bloc du harnais qui garde l'assertion de **tableau** extrait déjà cette tranche du prompt et la joue sur des témoins figés. Le plancher de liens y est **greffé** et non posé à côté : **un second extracteur de la même tranche aurait pu dériver** (règle du 15/10). `ATTENDU` passe de **8 à 11** témoins joués, et trois formes sont exigées du prompt — `LIENS MANQUANTS`, `count("relationships/hyperlink")` et **`if liens < 2:` au littéral**.
+
+🧪 **Trois témoins figés, dont L'INCIDENT RÉEL** :
+
+| témoin | liens | attendu |
+|---|---|---|
+| `mutant_SERAFIN-PH_2_liens_doit_passer.docx` | 2 | **exit 0**, ligne « 2 lien(s) » — il épingle le plancher |
+| `mutant_SERAFIN-PH_1_lien_doit_etre_refuse.docx` | 1 | exit 1, `LIENS MANQUANTS` |
+| `sans_lien_2026-12-23_veille_SERAFIN-PH.docx` | **0** | exit 1 — **le `.docx` tel que le créneau l'a produit** |
+
+⛔ **L'incident figé porte 4 tableaux**, donc il passe l'assertion de tableau : **le seul motif qui le refuse est le plancher de liens** (règle du 12/11 — mesurer la contribution de chaque borne séparément). Les deux mutants sont **DÉRIVÉS** d'une édition réelle par retrait de relations et désenveloppement de leurs `<w:hyperlink>`, ce qui reproduit la forme exacte du défaut : **le libellé reste, la relation disparaît** ; ce ne sont pas des livrables, ce sont des bornes. Et les copies sont **FIGÉES** : une correction future d'un fichier publié ne peut pas les périmer (leçon du 15/10).
+
+### 🧪 HUIT SABOTAGES, HUIT REFUS — ET TROIS BORNES TOMBENT SEULES
+
+Chacun prouve d'abord qu'il a **modifié le fichier** (sha256 avant → après) avant qu'on lise le verdict, et tous les fichiers sont restaurés au **sha256 identique**.
+
+| sabotage | bornes qui mordent |
+|---|---|
+| **S1** plancher retiré du prompt | littéral + les deux témoins refusants |
+| **S2** plancher abaissé à 1 | littéral + le mutant à 1 lien |
+| **S3** littéral reformaté (`if liens<2:`), sémantique inchangée | **le littéral SEUL** |
+| **S4** comptage remplacé par une constante | la forme `count("relationships/hyperlink")` + les témoins |
+| **S5** un témoin figé supprimé | « témoin manquant » + le dénominateur |
+| **S6** le lot LIENS amputé dans le harnais | **le dénominateur SEUL** (`10 joués, 11 attendus`) |
+| **S7** l'incident figé remplacé par le document **corrigé** | **le témoin de l'incident SEUL** |
+| **S8** comptage faussé **sans toucher aux formes exigées** | **les témoins SEULS** — les deux chaînes restent, le littéral reste, et le plancher ne mord plus |
+
+⚠️ **ET LA CONTRIBUTION DU MUTANT À 1 LIEN N'EST PAS SÉPARÉMENT PROUVÉE, il faut le dire** : tout sabotage qui le fait passer fait **aussi** tomber le littéral ou une forme. Il reste comme la **paire de bornes** autour du plancher — 2 accepté, 1 refusé —, pas comme une borne démontrée nécessaire. C'est la règle du 12/11 appliquée contre moi, comme le 21/11 l'avait été sur `lettres_article5.py`.
+
+### 🔌 UN TROU MESURÉ AU PASSAGE, FERMÉ DANS LE MÊME GESTE
+
+🔴 **`non_regression/temoins_tableaux/` n'était dans AUCUNE catégorie du hook**, alors que `non_regression/temoins_logs/.*` y est nommément — mesuré en jouant le motif `SURVEILLES` **lu dans le hook** sur les deux chemins. Un push qui ne touchait que les témoins figés ne déclenchait **rien**, et mes trois témoins neufs seraient tombés dedans. **Sixième occurrence de la classe** après `CLAUDE.md` (27/10), `rattrapage_jobs.sh` (06/11), le répertoire `non_regression/` entier (11/11), les 451 livrables (12/11) et `en_cours/package.json` (18/12). Le motif est ajouté ; les quatre chemins testés rendent désormais `OUI`.
+
+⚠️ **Et `temoins_attributions_conformes/` reste dehors, sur décision bornée et non par oubli** : le seul mode qui l'**exerce** est `--complet`, qui ne tient pas dans la fenêtre du transport (26/10) — le classer dans `SURVEILLES` ne lancerait que le mode défaut, **qui ne joue pas ce bloc**. ⚠️ **Et l'isolation n'est prouvée que sur le MOTIF, pas sur un push réel** : mon propre push touche `jobs_config.json`, donc il déclenche de toute façon.
+
+### 🔴 QUATRE DÉFAUTS À MOI, AUCUN TROUVÉ PAR LA RELECTURE
+
+① **Ma première sonde « le plancher existe-t-il déjà ? » était un FAUX POSITIF** : `liens\s*<\s*\d` apparie `avec - liens < 10`, qui est la **marge du corps** — j'ai failli consigner un plancher qui n'existait pas. La sonde juste est ancrée au **début de la condition** (`if\s+liens\s*<`). ② **Trois fautes de regex ou d'échappement d'affilée** : `rId\d+` là où `docx` écrit des ids **alphanumériques**, puis `[A-Za-z0-9]+` là où deux ids portent `_` et `-` — ce qui m'a fait annoncer **2 relations orphelines sur un fichier sain**, avant de mesurer 0 sur les 37 —, puis `\.\*` sur-échappé contre le `.*` du hook. **Les trois ont mordu avant toute écriture**, ce qui est le bon sens d'échec, mais c'est *trois fois la même classe dans une seule séance*. Et une quatrième, dans le vérificateur de soustraction : ma regex de retrait mangeait le **saut de ligne du `}` précédent**, ce qui faisait rendre `False` à une reconstruction juste. ③ **Mon sabotage S4 a visé à côté** : la ligne de comptage est identique dans les **SEPT** prompts et `replace(…, 1)` a touché le premier venu — d'où un **« SABOTAGE NON VU » sur un garde juste**, et j'allais conclure que la forme exigée était décorative (11/11, 26/10). Borné à la **tranche du prompt serafin**, il mord sur trois bornes. ④ **Et mon propre commentaire disait « les 35 éditions consécutives depuis le 24/04 » : elles sont 34** — les 35 étant les **acceptées**, 06/04 compris. Arithmétique de ma main, corrigée dans le prompt **et** dans le harnais. Dans la même veine, l'en-tête du point ➡️ de la fiche du 23/12 annonçait **« Cinq sont FAITS »** quand `grep` en compte **quatre** : *un décompte de ratures se mesure en une commande*.
+
+### 📊 MESURES FINALES
+
+🟢 **Garde par SOUSTRACTION aux quatre fichiers** (règle du 26/10) : retirer exactement le texte inséré rend chaque fichier d'avant au **sha256 identique** — `jobs_config.json` **64 → 64 lignes, +1 995 octets** (donc **pas reformaté**), `non_regression.sh` **3 388 → 3 422 lignes, +2 482 octets**, `hooks/pre-push` **+35 octets**, la fiche du 23/12 **113 → 113 lignes, +1 323 octets**. Prompt serafin **39 379 → 41 360 octets**. **Pour annuler : retirer `if liens < 2:` du prompt, rien d'autre.**
+
+🧪 **Non-régression** : `zsh -n` OK · gate `--docs` sur l'édition du 23/12 → `✓ assertions de tableau … et de liens (serafin-ph ≥ 2) : portées avec leur plancher, et elles mordent — 11/11 témoins figés`, **exit 0** · mode **défaut** → **exit 0, zéro ✗, 4 min 59 s** · garde des catégories → **10 catégories · 27 témoins dont 0 orphelin · 49 exécutés dont 0 non surveillé · 34 de premier niveau dont 0 sans catégorie · 830 livrables dont 0 sans catégorie** · `controle_convention_fiches.py` → **9 ratures · 0 écart, exit 0**.
+
+⚠️ **AVOCAT DU DIABLE.** Ce plancher ferme la forme la plus grossière du défaut — **zéro lien** — et seulement elle. Une note qui en servirait **deux** là où sa rubrique en annonce neuf passerait sans un mot, et c'est le cas le plus probable d'une semaine bâclée ; le plancher est à 2 **parce que la série y descend**, donc il est calibré sur le pire légitime, pas sur le normal. ⛔ Surtout, **il garde la COHÉRENCE INTERNE du document et rien d'autre** : il ne dit pas que les adresses sont justes, ni qu'elles répondent, ni qu'elles sont celles qui ont été testées — c'est `controle_attributions.py` qui le ferait, et **le prompt de ce job ne l'appelle toujours pas** (0 occurrence, mesuré le 31/10, toujours vrai). 🟢 Ce qui a changé est qu'un `OK — 0 lien(s)` ne peut plus être imprimé : le créneau du 30/12 échouera bruyamment au lieu de publier un document muet.

@@ -1500,7 +1500,7 @@ if [ -f "$ROOT/jobs_config.json" ]; then
       > "$TBL_OUT" 2>&1 <<'PYTBL'
 import json, os, re, subprocess, sys
 CFG, TD = sys.argv[1], sys.argv[2]
-ATTENDU = 8                      # nombre de témoins qui DOIVENT être joués
+ATTENDU = 11                     # nombre de témoins qui DOIVENT être joués
 CAS = {
     "imac-veille": ("if tbl < 2:", [
         ("conforme_2026-10-11_veille_imac_5_tableaux.docx", 0, "5 tableau(x)"),
@@ -1520,6 +1520,31 @@ CAS = {
         ("rbpp/sans_tableau_2026-06-06_veille_rbpp_autisme-recommandations.docx", 1, "TABLEAUX MANQUANTS"),
         ("has-actualite/exempt_2026-10-12_veille_has-actualite.docx", 0,
          "hors note RBPP, assertion de tableau non applicable")]),
+}
+# 🆕 24/12/2026 — LE PLANCHER DE LIENS, SUR LA MÊME ASSERTION ET LA MÊME TRANCHE EXTRAITE.
+#    L'incident est celui de la série serafin elle-même, le 23/12 : ZÉRO relation hypertexte et
+#    zéro adresse pour un récapitulatif annonçant « 9 testés · 9 retenus », et l'assertion a
+#    répondu « OK — XML conforme, 0 lien(s), … » : elle comptait les liens sans les exiger.
+#    Le plancher est à DEUX, et c'est le maximum à ZÉRO faux refus, mesuré sur les 37 éditions :
+#    les 34 consécutives depuis le 24/04/2026 portent de 2 à 20 relations (médiane 6), le minimum
+#    de 2 étant atteint le 08/07 et le 05/08 — un plancher à 3 refuserait ces deux-là. Les DEUX
+#    seules éditions à zéro sont les 13/04 et 16/04/2026, qui écrivent leurs adresses en TEXTE
+#    BRUT : ce sont de VRAIS défauts, comme les 3 notes RBPP qu'aurait refusées l'assertion de
+#    tableau. Balayage dans les deux sens : 37/37 acceptées avant, 35 + 2 après, et les 2
+#    refusées sont exactement celles-là.
+# ⛔ NON PORTÉ AUX AUTRES PROMPTS, et c'est dit : imac prescrit lui aussi des liens, mais son
+#    plancher demanderait sa propre mesure sur sa propre série. Non fait, non ordonné.
+# ⚠️ CE QUE LE PLANCHER NE GARDE PAS : « liens » compte les RELATIONS déclarées, pas les liens
+#    SERVIS — deux relations qu'aucun <w:hyperlink> ne sert passeraient. Mesuré : 0 relation
+#    orpheline sur les 37, donc la fermer serait préventif.
+LIENS = {
+    "serafin-ph-veille": ("if liens < 2:", [
+        ("mutant_SERAFIN-PH_2_liens_doit_passer.docx", 0, "2 lien(s)"),
+        ("mutant_SERAFIN-PH_1_lien_doit_etre_refuse.docx", 1, "LIENS MANQUANTS"),
+        # l'INCIDENT RÉEL, figé : le .docx tel que le créneau du 23/12 l'a produit, 0 lien et
+        # 4 tableaux — donc le SEUL motif qui le refuse est le plancher de liens (12/11 : mesurer
+        # la contribution de chaque borne séparément).
+        ("sans_lien_2026-12-23_veille_SERAFIN-PH.docx", 1, "LIENS MANQUANTS")]),
 }
 d = json.load(open(CFG, encoding="utf-8"))
 prompts = {j["id"]: j["prompt"] for j in d["jobs"]}
@@ -1549,6 +1574,14 @@ for jid, (plancher, temoins) in sorted(CAS.items()):
             print("    %s" % m.group(1).strip()[:100])
             print("    le générateur ne pourra pas construire les tableaux que la structure prescrit.")
             ko = 1
+    pl = LIENS.get(jid)
+    if pl:
+        for forme in ("LIENS MANQUANTS", 'count("relationships/hyperlink")', pl[0]):
+            if forme not in p:
+                print("  x le prompt %s ne porte plus « %s » :" % (jid, forme))
+                print("    le plancher de liens a sauté — un .docx sans adresse serait publié.")
+                ko = 1
+        temoins = temoins + pl[1]
     blocs = [b for b in re.findall(r"python3 - <<'PY'\n(.*?)\nPY\n", p, re.S)
              if "<chemin complet du .docx produit>" in b]
     if len(blocs) != 1:
@@ -1581,8 +1614,9 @@ if vus != ATTENDU:
     print("    ou mets ATTENDU à jour si une assertion est retirée d'un prompt.")
     ko = 1
 if not ko:
-    print("  ✓ assertions de tableau (imac ≥ 2, serafin-ph ≥ 3, rbpp ≥ 1 hors Étape 7) : portées avec")
-    print("    leur plancher, et elles mordent — %d/%d témoins figés, chacun avec sa ligne" % (vus, ATTENDU))
+    print("  ✓ assertions de tableau (imac ≥ 2, serafin-ph ≥ 3, rbpp ≥ 1 hors Étape 7) et de liens")
+    print("    (serafin-ph ≥ 2) : portées avec leur plancher, et elles mordent — %d/%d témoins" % (vus, ATTENDU))
+    print("    figés, chacun avec sa ligne et son code de sortie")
 sys.exit(ko)
 PYTBL
   rc=$?
