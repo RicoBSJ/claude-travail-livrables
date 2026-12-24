@@ -1500,7 +1500,7 @@ if [ -f "$ROOT/jobs_config.json" ]; then
       > "$TBL_OUT" 2>&1 <<'PYTBL'
 import json, os, re, subprocess, sys
 CFG, TD = sys.argv[1], sys.argv[2]
-ATTENDU = 14                     # nombre de témoins qui DOIVENT être joués
+ATTENDU = 17                     # nombre de témoins qui DOIVENT être joués
 CAS = {
     "imac-veille": ("if tbl < 2:", [
         ("conforme_2026-10-11_veille_imac_5_tableaux.docx", 0, "5 tableau(x)"),
@@ -1548,7 +1548,35 @@ CAS = {
 # ⛔ CE QUI CHANGE RÉELLEMENT EST LE GARDE, ET C'EST MESURÉ : jusqu'ici, retirer la ligne du
 #    prompt imac laissait CE BLOC VERT (rc=0) — aucune borne ne la gardait, alors que le plancher
 #    de serafin l'était depuis le matin même.
+# 🆕 24/12/2026, troisième geste — PORTÉ À ai-act-veille, PLANCHER 4, MESURÉ SUR SA PROPRE SÉRIE.
+#    Ce prompt portait DÉJÀ un « if liens == 0 » qui a refusé l'édition du 13/11/2026 — HUIT
+#    adresses écrites en TEXTE BRUT pour zéro relation, run à 5,0444 $ pour 5,00 $ (101 %),
+#    78 tours, mort en stop_reason=tool_use. ⚠️ ET LE PLANCHER DE 4 NE CHANGE RIEN DE MESURABLE :
+#    sur les 31 éditions, aucune ne porte 1, 2 ni 3 relations — la distribution saute de 0 à 4 —,
+#    donc il refuse EXACTEMENT le même ensemble que le test à zéro, et le balayage le prouve dans
+#    les deux sens (30 acceptées · 1 refusée avant ET après, seul le message du 13/11 change).
+#    Le 4 est le maximum à zéro faux refus : les 30 autres éditions portent de 4 à 26 relations,
+#    médiane 17, minimum atteint une fois (13/07/2026, note brève de 5 087 caractères).
+# ⛔ CE QUI CHANGE RÉELLEMENT EST LA PORTÉE DU GARDE, ET C'EST MESURÉ : ce prompt était HORS DE
+#    PORTÉE de ce bloc pour DEUX raisons indépendantes — ① il n'est pas dans CAS, qui ne nomme que
+#    les prompts à assertion de TABLEAU, et la boucle ne visitait que CAS ; ② son bloc d'intégrité
+#    portait le marqueur « <chemin complet du .docx> » là où le harnais extrait par
+#    « <chemin complet du .docx produit> », et il était le SEUL des sept dans ce cas — « un
+#    prédicat qui ne reconnaît qu'une forme de ce qu'il cherche est aveugle aux autres » (11/11).
+#    La boucle parcourt désormais CAS ∪ LIENS, et une borne de CONCORDANCE exige que tout prompt
+#    portant une assertion d'intégrité l'expose par ce marqueur — c'est elle qui aurait nommé
+#    ai-act avant aujourd'hui.
+# ⛔ ET ai-act NE REÇOIT AUCUNE ASSERTION DE TABLEAU, sur mesure : ses éditions n'en ont longtemps
+#    eu aucune. Les contrôles de tableau — dont « chaque require('docx') importe Table », que sa
+#    ligne ne respecte PAS — restent donc bornés aux prompts de CAS ; les en sortir refuserait un
+#    dépôt conforme, et un sabotage le prouve.
 LIENS = {
+    "ai-act-veille": ("if liens < 4:", [
+        ("mutant_ai-act_4_liens_doit_passer.docx", 0, "4 lien(s)"),
+        ("mutant_ai-act_3_liens_doit_etre_refuse.docx", 1, "LIENS MANQUANTS"),
+        # l'INCIDENT RÉEL de CETTE série, figé : 0 lien, et cette série n'ayant AUCUNE assertion
+        # de tableau, le plancher de liens est le SEUL motif qui puisse le refuser.
+        ("sans_lien_2026-11-13_veille_ai-act.docx", 1, "LIENS MANQUANTS")]),
     "imac-veille": ("if liens < 4:", [
         ("mutant_imac_4_liens_doit_passer.docx", 0, "4 lien(s)"),
         ("mutant_imac_3_liens_doit_etre_refuse.docx", 1, "LIENS MANQUANTS"),
@@ -1566,14 +1594,34 @@ LIENS = {
 d = json.load(open(CFG, encoding="utf-8"))
 prompts = {j["id"]: j["prompt"] for j in d["jobs"]}
 ko, vus = 0, 0
-for jid, (plancher, temoins) in sorted(CAS.items()):
+# 🔴 BORNE DE CONCORDANCE (24/12/2026) — TOUT PROMPT QUI PORTE UNE ASSERTION D'INTÉGRITÉ DOIT
+#    L'EXPOSER PAR LE MARQUEUR QUE CE BLOC EXTRAIT. Sans elle, un prompt écrit avec la graphie
+#    courte du marqueur est HORS DE PORTÉE du garde sans que rien ne le dise : c'est l'état
+#    d'ai-act-veille jusqu'au 24/12, mesuré — 6 prompts sur 7 extractibles, et le septième
+#    silencieusement non gardé. L'assertion est identifiée par CE QU'ELLE FAIT (elle compte les
+#    relations), le marqueur par ce que le harnais LIT — les deux prédicats sont distincts, donc
+#    la borne peut échouer.
+for jid, p in sorted(prompts.items()):
+    tous = re.findall(r"python3 - <<'PY'\n(.*?)\nPY\n", p, re.S)
+    integ = [b for b in tous if 'count("relationships/hyperlink")' in b]
+    extr = [b for b in integ if "<chemin complet du .docx produit>" in b]
+    if len(integ) == 1 and len(extr) != 1:
+        print("  x le prompt %s porte une assertion d'intégrité que le harnais NE PEUT PAS" % jid)
+        print("    extraire : son marqueur de chemin n'est pas « <chemin complet du .docx produit> »,")
+        print("    donc aucune de ses bornes n'est jouée — un plancher y serait décoratif.")
+        ko = 1
+for jid in sorted(set(CAS) | set(LIENS)):
+    cas, pl = CAS.get(jid), LIENS.get(jid)
     p = prompts.get(jid)
     if p is None:
-        print("  o %s absent de la config — son assertion de tableau n'est plus gardée," % jid)
-        print("    et ce n'est PAS une réussite : retire-la de CAS si le job est supprimé.")
+        print("  o %s absent de la config — son assertion d'intégrité n'est plus gardée," % jid)
+        print("    et ce n'est PAS une réussite : retire-la de CAS/LIENS si le job est supprimé.")
         ko = 1
         continue
-    for forme in ("TABLEAUX MANQUANTS", 'x.count("<w:tbl>")', "TableRow", plancher):
+    temoins = []
+    if cas:
+      plancher, temoins = cas[0], list(cas[1])
+      for forme in ("TABLEAUX MANQUANTS", 'x.count("<w:tbl>")', "TableRow", plancher):
         if forme not in p:
             print("  x le prompt %s ne porte plus « %s » :" % (jid, forme))
             print("    l'assertion de tableau a sauté, ou son plancher a été déplacé.")
@@ -1585,13 +1633,12 @@ for jid, (plancher, temoins) in sorted(CAS.items()):
     #    ⚠️ Borné aux prompts de CAS : ai-act-veille porte lui aussi une ligne incomplète, mais sa
     #    structure ne prescrit AUCUN tableau et ses 21 éditions n'en ont aucun — l'exiger de lui
     #    serait un faux refus.
-    for m in re.finditer(r"const \{([^}]*)\} = require\('docx'\)", p):
+      for m in re.finditer(r"const \{([^}]*)\} = require\('docx'\)", p):
         if "Table" not in m.group(1):
             print("  x le prompt %s porte une ligne require('docx') SANS Table :" % jid)
             print("    %s" % m.group(1).strip()[:100])
             print("    le générateur ne pourra pas construire les tableaux que la structure prescrit.")
             ko = 1
-    pl = LIENS.get(jid)
     if pl:
         temoins = temoins + pl[1]
     blocs = [b for b in re.findall(r"python3 - <<'PY'\n(.*?)\nPY\n", p, re.S)
@@ -1640,7 +1687,7 @@ if vus != ATTENDU:
     ko = 1
 if not ko:
     print("  ✓ assertions de tableau (imac ≥ 2, serafin-ph ≥ 3, rbpp ≥ 1 hors Étape 7) et de liens")
-    print("    (imac ≥ 4, serafin-ph ≥ 2) : portées avec leur plancher, et elles mordent — %d/%d témoins" % (vus, ATTENDU))
+    print("    (imac ≥ 4, serafin-ph ≥ 2, ai-act ≥ 4) : portées avec leur plancher, et elles mordent — %d/%d témoins" % (vus, ATTENDU))
     print("    figés, chacun avec sa ligne et son code de sortie")
 sys.exit(ko)
 PYTBL

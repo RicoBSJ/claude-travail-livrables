@@ -11990,3 +11990,110 @@ Le garde exigeait ses trois formes **du prompt entier** (`if forme not in p`). O
 ⛔ **CINQ PROMPTS RESTENT SANS PLANCHER, et c'est dit** : `ai-act-veille` et `neuropsychologie-lecon` portent le même `if liens == 0:` **non gardé** ; `rbpp-pipeline`, `controle-livrables` et `muse-veille` n'ont **rien**. Chacun demande **sa** mesure sur **sa** série — celle d'ai-act est connue pour être contre-indiquée côté tableaux (ses 21 éditions n'en ont aucun), ce qui ne dit rien de ses liens. **Non fait, non ordonné.**
 
 ⚠️ **AVOCAT DU DIABLE.** Ce second geste n'améliore **aucun** verdict sur le corpus : les mêmes 22 éditions passent, les mêmes 6 sont refusées, et la seule différence lisible est un message. Ce qu'il achète est un **garde** là où il n'y en avait pas, et un **plancher calibré sur le pire légitime** — 4, quand la médiane de la série est 10 : une note qui en servirait **cinq** là où sa rubrique en annonce vingt passerait sans un mot, et c'est le cas le plus probable d'un run coupé par son plafond, ce qui est **précisément ce qui est arrivé le 22/11**. ⛔ Et le plancher ne dit toujours rien de la **justesse** des adresses ni de leur **réponse** : `controle_attributions.py` le ferait, et le prompt imac **ne l'appelle pas** non plus.
+
+
+---
+
+## 24/12/2026 — TROISIÈME GESTE : LE PLANCHER DE LIENS PORTÉ À `ai-act-veille`, ET LE PROMPT ÉTAIT HORS DE PORTÉE DU GARDE POUR UNE RAISON QUE SEULE LA MESURE POUVAIT DIRE
+
+**Ordre reçu** : « porte le plancher à ai-act, mesuré sur sa série ». Troisième et dernier portage du jour, après `serafin-ph-veille` (plancher 2) le matin et `imac-veille` (plancher 4) à midi.
+
+### 🔴 LA MESURE PRÉALABLE A CHANGÉ LA TÂCHE, POUR LA SECONDE FOIS DE LA JOURNÉE
+
+Comme imac, **ce prompt portait déjà un contrôle de liens** : `if liens == 0: sys.exit("AUCUN LIEN : les sources ne sont pas cliquables")`. Le balayage des 31 éditions l'a montré en refusant **l'édition du 13/11/2026** — et ce n'est pas une édition quelconque : elle écrit ses **huit adresses en TEXTE BRUT** (8 occurrences de « http », **0 relation hypertexte, 0 balise `<w:hyperlink>`**), et son run a coûté **5,0444 $ pour 5,00 $, soit 101 % de son plafond**, 78 tours, mort en `stop_reason=tool_use`. **C'est le run dont `CLAUDE.md` décrit déjà le rendement à la rangée de `rendement_run.py`** : la plus petite note de la série, dont le propre contrôle d'étape 5 bis devenait **inerte** faute d'URL. Le défaut nommé il y a trois jours et le défaut mesuré aujourd'hui sont **le même**.
+
+### 📊 LA MESURE SUR LA SÉRIE — 31 ÉDITIONS, 0 ORPHELINE
+
+| | valeur |
+|---|---|
+| éditions du dossier | **31** |
+| relations hypertexte | **0 à 26**, médiane **17** |
+| éditions à **zéro** | **1** — le **13/11/2026**, adresses en texte brut : un **VRAI défaut** |
+| minimum des **30** autres | **4**, atteint **une fois** (13/07/2026 — note brève de 5 087 caractères, légitime) |
+| éditions à **1, 2 ou 3** relations | **AUCUNE** — la distribution saute de **0 à 4** |
+| relations **orphelines** | **0 sur 31** |
+
+**Plancher retenu : 4**, maximum à zéro faux refus. Un plancher à 5 refuserait le 13/07.
+
+### ⚠️ ET LE PLANCHER DE 4 NE CHANGE RIEN DE MESURABLE, EXACTEMENT COMME CHEZ imac
+
+La bande 1-3 étant **vide**, le plancher refuse **le même ensemble** que le test à zéro. Balayage avec l'assertion **extraite du prompt**, dans les deux sens :
+
+| | avant | après |
+|---|---|---|
+| acceptées | **30** | **30** |
+| refusées | **1** | **1** |
+
+Seul le message du 13/11 change : `AUCUN LIEN : les sources ne sont pas cliquables` → `LIENS MANQUANTS : 0 relation(s) hypertexte…`. **Ce qu'il ferme est préventif, et il faut le dire.**
+
+### ⛔ CE QUI CHANGE EST LA PORTÉE DU GARDE, ET ELLE ÉTAIT NULLE POUR DEUX RAISONS INDÉPENDANTES
+
+① **`ai-act-veille` n'est pas dans `CAS`**, le dictionnaire qui ne nomme que les prompts à assertion de **tableau**, et la boucle du bloc **ne parcourait que `CAS`** — ajouter une entrée `LIENS` pour ai-act n'aurait donc **rien joué du tout**.
+
+② **Son bloc d'intégrité portait le marqueur `<chemin complet du .docx>`** là où le harnais extrait l'assertion par `<chemin complet du .docx produit>`. Mesuré sur les sept prompts : **six portent la graphie longue dans leur bloc d'intégrité, ai-act était le SEUL à porter la courte**. C'est *« un prédicat qui ne reconnaît qu'une forme de ce qu'il cherche est aveugle aux autres »* (11/11), et le symptôme aurait été `0 bloc(s) d'intégrité extractible(s)` — c'est-à-dire un refus, mais seulement **une fois ai-act entré dans la boucle**, ce qu'il n'était pas.
+
+### ⛔ ET LE PRÉDICAT D'EXTRACTION N'A PAS ÉTÉ RELÂCHÉ, SUR MESURE ET NON PAR PRUDENCE
+
+Deux relâchements étaient possibles, **les deux mesurés mauvais** :
+
+- **forme préfixe** (`<chemin complet du .docx`) : elle rend **2 blocs** pour imac, rbpp, controle-livrables et neuropsychologie — donc `len(blocs) != 1` et le garde **refuserait un dépôt conforme** ;
+- **sélection par `count("relationships/hyperlink")`** : unique dans les sept, mais elle rendrait **tautologique** la forme exigée du même nom — *une borne qui ne peut pas échouer n'est pas une borne* (26/10).
+
+C'est donc **le marqueur d'ai-act qui s'aligne** sur la convention des six autres. Les **trois autres occurrences** de la graphie courte dans ce prompt — des arguments de ligne de commande pour d'autres scripts — sont **inchangées** : la convention du dépôt est bien « graphie longue dans le bloc d'intégrité, courte ailleurs », et imac, rbpp et neuro portent déjà les deux.
+
+### 🟢 LE GARDE : UNE UNION ET UNE BORNE DE CONCORDANCE
+
+- la boucle parcourt désormais **`CAS ∪ LIENS`** ;
+- une **borne de concordance** exige que *tout prompt portant une assertion d'intégrité l'expose par le marqueur que le harnais extrait*. L'assertion est identifiée par **ce qu'elle fait** (elle compte les relations), le marqueur par **ce que le harnais lit** : les deux prédicats sont distincts, donc la borne **peut** échouer. **7 prompts sur 7 aujourd'hui, 6 sur 7 hier.** C'est elle qui aurait nommé ai-act ;
+- `ATTENDU` **14 → 17**, trois témoins figés : mutant à **4 liens qui doit PASSER**, mutant à **3 qui doit être refusé**, et **l'incident réel du 13/11** — cette série n'ayant **aucune** assertion de tableau, le plancher de liens est le **seul** motif qui puisse le refuser.
+
+### ⛔ ET LES CONTRÔLES DE TABLEAU RESTENT BORNÉS À `CAS` — CE N'EST PAS UN DÉTAIL D'INDENTATION
+
+Faire entrer ai-act dans la boucle l'expose aux contrôles de tableau, et **sa ligne `require('docx')` n'importe pas `Table`** — ce que ce dépôt dit **voulu** depuis le 18/10, puisque ses éditions n'ont longtemps eu aucun tableau. Les sortir de la branche `if cas:` ferait donc **refuser un dépôt conforme**, et le sabotage **A9** le **prouve** au lieu de l'affirmer.
+
+### 🧪 ONZE SABOTAGES, ONZE REFUS — ET SIX TOMBENT SEULS
+
+| sabotage | bornes qui mordent |
+|---|---|
+| **A1** bloc du plancher retiré de l'assertion | littéral + `LIENS MANQUANTS` + mutant 3 + incident |
+| **A2** plancher abaissé à 1 | littéral + mutant 3 |
+| **A3** littéral reformaté (`if liens<4:`) | **littéral SEUL** |
+| **A4** retour à `if liens == 0:` | littéral + mutant 3 + **l'exigence de LIGNE** de l'incident (sort bien en 1, mais sans dire `LIENS MANQUANTS`) |
+| **A5** lot ai-act amputé dans le harnais | **dénominateur SEUL (16/17)** |
+| **A6** incident figé remplacé par une édition à liens | **incident SEUL** |
+| **A7** comptage faussé, formes intactes | **témoins SEULS** (le mutant à 4 perd sa ligne, les deux autres passent) |
+| **A8** boucle restreinte à `CAS` (union retirée) | **dénominateur SEUL (14/17)** |
+| **A9** contrôle `require('docx')` sorti de la branche `CAS` | **faux refus d'un dépôt conforme**, nommant ai-act |
+| **A10** graphie courte remise sur **`muse-veille`** (hors `CAS ∪ LIENS`) | **concordance SEULE**, et elle nomme le prompt |
+| **A11** graphie courte remise sur **ai-act** | concordance + `0 bloc extractible` + dénominateur |
+
+Chaque sabotage prouve d'abord qu'il a **modifié le fichier** (sha256 avant → après) et restaure au **sha256 identique** ; état propre **rc=0** après les onze.
+
+⚠️ **ET LA CONTRIBUTION DE L'UNION N'EST PAS SÉPARÉMENT GARDÉE : c'est le DÉNOMINATEUR qui la dit.** A8 ne fait tomber que lui, donc retirer l'union **et** abaisser `ATTENDU` passerait. C'est la faiblesse structurelle de tout garde de compte, et la règle du 12/11 appliquée contre moi.
+
+### 🟢 NON-RÉGRESSION PROUVÉE, PAS ARGUMENTÉE
+
+| vérification | résultat |
+|---|---|
+| les **8** sabotages serafin rejoués | **8 refus**, état propre rc=0 |
+| les **7** sabotages imac rejoués | **7 refus**, état propre rc=0 |
+| balayage serafin | **35 · 2 inchangé** |
+| balayage imac | **22 · 6 inchangé** |
+| `zsh -n` | OK |
+| bloc des assertions joué seul | **17/17 témoins, rc=0** |
+| `--docs` sur l'édition ai-act du 18/12 | **exit 0** |
+| mode **défaut** | **exit 0, zéro ✗**, 5 min 04 |
+| `--consignes` | **exit 0**, 380 noms au vocabulaire, 0 coquille |
+| catégories du hook | **10 · 27 témoins 0 orphelin · 49 exécutés 0 non surveillé · 34 premier niveau 0 sans catégorie · 830 livrables 0 sans catégorie** |
+
+🟢 **Gardes par SOUSTRACTION** (règle du 26/10) : retirer exactement le texte inséré rend chaque fichier d'avant au **sha256 identique** — `jobs_config.json` **64 → 64 lignes, +2 359 octets** (donc **pas reformaté**), `non_regression.sh` **3 447 → 3 494, +3 868**, `CLAUDE.md` **457 → 457, +4 961**. Les trois témoins figés sont des **bornes, pas des livrables**, et l'incident est **identique à l'octet** à l'édition publiée (sha256 `0240b9ee…`).
+
+**Pour annuler : remettre `if liens == 0: sys.exit("AUCUN LIEN …")` et la graphie courte du marqueur dans l'assertion ai-act, rien d'autre.**
+
+### ⛔ QUATRE PROMPTS RESTENT SANS PLANCHER
+
+`neuropsychologie-lecon` porte le même `if liens == 0:` — la concordance vérifie désormais que son assertion reste **extractible**, mais **aucune borne n'y est jouée** ; `rbpp-pipeline`, `controle-livrables` et `muse-veille` n'ont **rien**. Chacun demande **sa** mesure sur **sa** série. **Non fait, non ordonné.**
+
+### ⚠️ AVOCAT DU DIABLE
+
+Ce troisième geste n'améliore **aucun** verdict du corpus : les mêmes 30 éditions passent, la même est refusée, et la seule différence lisible est un message. Ce qu'il achète est la **portée** du garde — réelle, et mesurée nulle avant — plus un plancher **calibré sur le pire légitime** : 4, quand la médiane de la série est **17**, soit un rapport de plus de quatre. Une note servant **cinq** liens là où ses éditions en servent dix-sept passerait sans un mot, et c'est le profil exact d'un run coupé par son plafond — ce qui est arrivé **le 13/11**, et trois fois de plus sur ce job (104 % le 02/10, 108 % le 16/10, 101 % le 13/11). ⛔ Et le plancher ne dit toujours rien de la **justesse** des adresses ni de leur **réponse**. ⚠️ Enfin, la **concordance** ne garde que la forme du marqueur : un prompt futur dont le bloc d'intégrité serait écrit **sans** compter les relations ne porterait aucune assertion à exposer, donc la borne resterait **muette** — elle garde l'extractibilité, pas l'existence.
