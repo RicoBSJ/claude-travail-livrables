@@ -221,6 +221,7 @@ while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
   # localement au prix catalogue. Il sert de mesure relative, pour comparer avant/après.
   RAW="$(mktemp -t claudejob)"
   TOURS_F="$(mktemp -t claudejobtours)"
+  SESSION_F="$(mktemp -t claudejobsession)"   # 26/12/2026 — identifiant de session, pour la trace
   /usr/local/bin/claude -p "$PREAMBULE" \
     --permission-mode bypassPermissions \
     --add-dir "$PROJECT" \
@@ -230,9 +231,9 @@ while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
     > "$RAW" 2>&1
   EXIT=$?
 
-  "$PY" - "$RAW" "$LOG" "$MESURES" "$JOB_ID" "$ATTEMPT" "$EXIT" "$BUDGET" "${#JOB_PROMPT}" "$CFG_SIZE" "$TOURS_F" <<'PYEOF'
+  "$PY" - "$RAW" "$LOG" "$MESURES" "$JOB_ID" "$ATTEMPT" "$EXIT" "$BUDGET" "${#JOB_PROMPT}" "$CFG_SIZE" "$TOURS_F" "$SESSION_F" <<'PYEOF'
 import json, sys, datetime
-raw_p, log_p, csv_p, job, att, exit_code, budget, psize, csize, tours_p = sys.argv[1:11]
+raw_p, log_p, csv_p, job, att, exit_code, budget, psize, csize, tours_p, session_p = sys.argv[1:12]
 raw = open(raw_p, encoding='utf-8', errors='replace').read()
 log = open(log_p, 'a', encoding='utf-8')
 try:
@@ -243,6 +244,7 @@ except Exception:
     log.write(raw if raw.endswith('\n') else raw + '\n')
     log.close()
     open(tours_p, 'w').write('')   # sortie non-JSON : nombre de tours inconnu
+    open(session_p, 'w').write('')  # ... et identifiant de session inconnu
     sys.exit(0)
 
 # 1. le texte du modèle, comme avant le passage au JSON
@@ -279,6 +281,12 @@ log.close()
 with open(tours_p, 'w', encoding='utf-8') as f:
     f.write(str(turns) if isinstance(turns, int) else '')
 
+# 26/12/2026 — l'identifiant de session relie le JSON final au TRANSCRIPT, seul endroit
+# où l'on voie ce que la tentative a fait tour par tour. Absent, la trace le DIT.
+with open(session_p, 'w', encoding='utf-8') as f:
+    sid = d.get('session_id')
+    f.write(str(sid) if isinstance(sid, str) else '')
+
 with open(csv_p, 'a', encoding='utf-8') as f:
     f.write(','.join(str(x) for x in [
         datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), job, att, exit_code,
@@ -286,7 +294,24 @@ with open(csv_p, 'a', encoding='utf-8') as f:
         ti, to, cr, cw, str(d.get('stop_reason', '')).replace(',', ';'), psize, csize]) + '\n')
 PYEOF
   TOURS="$(cat "$TOURS_F" 2>/dev/null)"
-  rm -f "$RAW" "$TOURS_F"
+  SESSION="$(cat "$SESSION_F" 2>/dev/null)"
+
+  # ─── TRACE DES TOURS (26/12/2026) ───────────────────────────────────────────────
+  # Ce que le JSON final NE DIT PAS : combien de compactions, quels outils, quels
+  # volumes. Le transcript de la session le dit, et il existait depuis toujours.
+  # 🔴 Né du diagnostic des deux tentatives mortes du 25/12 : 4 appels d'outils et
+  #    10 122 o de résultats pour TROIS compactions — rien de grand n'était entré, et
+  #    l'allègement de l'acquisition commité le matin même visait à côté.
+  # ⛔ ELLE NE PEUT PAS FAIRE ÉCHOUER LE JOB : elle n'écrit que dans le log et ne
+  #    touche jamais à $EXIT (même règle que le recensement d'exécution, 12/11/2026).
+  # ⛔ Et elle ne recopie AUCUN contenu : des noms d'outils et des tailles, rien d'autre.
+  if [ -n "$SESSION" ] && [ -x "$PROJECT/outils/scripts/trace_tours.py" ]; then
+    "$PY" "$PROJECT/outils/scripts/trace_tours.py" "$SESSION" >> "$LOG" 2>&1 || true
+  else
+    echo "[trace] tours : non mesurés (identifiant de session ou script absent)." >> "$LOG"
+  fi
+
+  rm -f "$RAW" "$TOURS_F" "$SESSION_F"
 
   if [ "$EXIT" -eq 0 ]; then
     if [ "$ECHEC_ANTERIEUR" -eq 1 ]; then

@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Ce qu'une tentative de `claude -p` a RÉELLEMENT fait : compactions, outils, octets.
+
+🔴 NÉ D'UN DIAGNOSTIC QUI A DÉMENTI L'HYPOTHÈSE SUR LAQUELLE J'AVAIS DÉJÀ AGI
+   (26/12/2026). Les créneaux ai-act des 18 et 25/12 se sont arrêtés en tentative 1
+   sur `terminal_reason=rapid_refill_breaker`, et le harnais imprime alors « A file
+   being read or a tool output is likely too large for the context window ». J'en ai
+   conclu que l'acquisition des pages remplissait le contexte, et j'ai fait passer
+   l'Étape 2 du prompt au disque (commit 54531d1).
+   📊 LE TRANSCRIPT DE LA TENTATIVE 1 DIT LE CONTRAIRE : 4 appels d'outils en tout
+   (Bash×3, Read×1), 10 122 octets de résultats CUMULÉS, plus gros résultat 7 999
+   octets. Rien de grand n'est entré. Ce que le transcript montre est TROIS
+   COMPACTIONS pour QUATRE appels d'outils — le contexte revenait à la limite
+   immédiatement après chaque compaction.
+   ⛔ Aucun contrôle du dépôt ne pouvait le voir : `run_job.sh` ne garde que le JSON
+   final de `claude -p`, qui donne le coût, les tours et la raison d'arrêt, jamais ce
+   que la session a fait tour par tour. Le transcript, lui, existait depuis le début
+   dans ~/.claude/projects/.
+
+⛔ IL NE LIT QUE DES TAILLES ET DES NOMS, JAMAIS DU CONTENU : aucun texte de page,
+   aucune réponse d'outil n'est recopié dans le log. C'est un compteur, pas un dump.
+⛔ IL NE PEUT PAS FAIRE ÉCHOUER UN JOB : `run_job.sh` l'appelle après coup et ne
+   touche pas à $EXIT — un livrable produit et vérifié ne doit pas être retenu par un
+   défaut d'instrumentation (même règle que le recensement d'exécution, 12/11/2026).
+
+Usage :  trace_tours.py <session_id|chemin.jsonl>        → une ligne [trace]
+         trace_tours.py --autotest                        → bornes, aucun réseau
+"""
+import json, os, pathlib, re, sys
+
+RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
+# ⚠️ DEUX parent ici et non trois : ce script vit dans outils/scripts/, et le bug de
+#    RACINE a déjà été payé quatre fois dans ce dépôt (tolerance_page_morte 23/10,
+#    coherence_skill 27/10, controle_integrite_livrables 11/11, rendement_run 21/11).
+assert (RACINE / "jobs_config.json").exists(), "RACINE fausse : %s" % RACINE
+
+# Le dossier des transcripts est DÉRIVÉ du chemin du dépôt, jamais écrit en dur — un
+# chemin figé périme au premier déplacement de l'arbre.
+# ⚠️ ET LA RÈGLE EXACTE N'EST PAS DISCRIMINABLE SUR CETTE MACHINE, il faut le dire :
+#    « / et _ vers - » et « tout caractère non alphanumérique vers - » rendent le MÊME
+#    nom pour ce dépôt (mesuré le 26/12/2026), et il n'y a qu'UN dossier de projet ici.
+#    On prend la règle la plus large, qui couvre les deux ; si elle tombe à côté, la
+#    fonction le DIT au lieu de rendre un chemin faux en silence.
+def dossier_transcripts(racine=RACINE):
+    return (pathlib.Path.home() / ".claude" / "projects"
+            / re.sub(r"[^A-Za-z0-9]", "-", str(racine)))
+
+# ──8<── MESURE — extraite telle quelle par non_regression/trace_tours.py ──8<──
+MARQUE_COMPACTION = "This session is being continued from a previous conversation"
+RATIO_ALERTE = 0.5      # bande VIDE de 0,43 à 0,74 sur les 35 transcripts mesurés
+PLANCHER_OUTILS = 4     # au-dessous, le ratio est confondu par son dénominateur
+
+def mesure(lignes):
+    """(compactions, {outil: n}, octets_resultats, plus_gros, octets_consigne).
+
+    `lignes` est la liste des lignes brutes du transcript. On ne retient que des
+    NOMBRES et des NOMS D'OUTILS : rien du contenu n'est conservé."""
+    compactions = 0
+    outils = {}
+    total = 0
+    plus_gros = 0
+    consigne = 0
+    for ligne in lignes:
+        try:
+            e = json.loads(ligne)
+        except Exception:
+            continue
+        msg = e.get("message") or {}
+        cont = msg.get("content")
+        if isinstance(cont, str):
+            if MARQUE_COMPACTION in cont:
+                compactions += 1
+            elif msg.get("role") == "user" and consigne == 0:
+                consigne = len(cont)          # la consigne du job : la PREMIÈRE entrée
+        elif isinstance(cont, list):
+            for bloc in cont:
+                if not isinstance(bloc, dict):
+                    continue
+                if bloc.get("type") == "tool_use":
+                    n = bloc.get("name") or "?"
+                    outils[n] = outils.get(n, 0) + 1
+                elif bloc.get("type") == "tool_result":
+                    c = bloc.get("content")
+                    t = c if isinstance(c, str) else json.dumps(c, ensure_ascii=False)
+                    total += len(t)
+                    plus_gros = max(plus_gros, len(t))
+                elif bloc.get("type") == "text" and isinstance(bloc.get("text"), str):
+                    if MARQUE_COMPACTION in bloc["text"]:
+                        compactions += 1
+                    elif msg.get("role") == "user" and consigne == 0:
+                        consigne = len(bloc["text"])
+    return compactions, outils, total, plus_gros, consigne
+
+def ligne_trace(compactions, outils, total, plus_gros, consigne, poids_consignes):
+    """La ligne écrite dans le log. Un seul endroit la construit, pour que le témoin
+    et la production ne puissent pas diverger (règle du 15/10/2026)."""
+    liste = ", ".join("%s×%d" % (k, v) for k, v in sorted(outils.items(), key=lambda t: (-t[1], t[0])))
+    return ("[trace] tours : %d compaction(s) · %d appel(s) d'outil (%s) · %d o de "
+            "résultats, plus gros %d o · consigne %d o · instructions auto-chargées %d o"
+            % (compactions, sum(outils.values()), liste or "aucun", total, plus_gros,
+               consigne, poids_consignes))
+
+def alerte(compactions, outils, plus_gros):
+    """Ce que la mesure permet de DIRE, et rien de plus. Non bloquant.
+
+    ⛔ LE DISCRIMINANT EST UN RATIO *ET* UN PLANCHER, et les deux sont MESURÉS sur les
+       35 transcripts du dépôt, pas choisis. Le ratio seul est confondu par les petits
+       dénominateurs — « 1 compaction pour 1 appel » vaut 1,00 et ne veut rien dire,
+       c'est la leçon du « pire de 2 » de ㊳ ter (21/11/2026). Mesure : les sessions à
+       beaucoup d'outils ont toutes un ratio BAS (71 outils → 0,06 · 64 → 0,09 · 36 →
+       0,08 · 28 → 0,11 · 26 → 0,23 · 24 → 0,12 · 19 → 0,42), et le plus haut ratio
+       au-dessus de dix appels est 0,42. La bande 0,43–0,74 est VIDE : tout seuil
+       choisi dedans rend les mêmes verdicts.
+    ⛔ Et le seuil de « gros résultat » est à 50 000 o, soit SIX FOIS le plus gros
+       mesuré sur les deux tentatives mortes (7 999 o) : au-dessous, accuser un outil
+       serait accuser ce que la mesure disculpe."""
+    n = sum(outils.values())
+    if n >= PLANCHER_OUTILS and compactions >= RATIO_ALERTE * n:
+        return ("⚠️ %d compaction(s) pour %d appel(s) d'outil (ratio %.2f, seuil %.2f) : le "
+                "contexte revient à la limite SANS qu'un gros résultat soit entré (plus "
+                "gros : %d o). Regarder le POIDS DES INSTRUCTIONS, pas l'acquisition."
+                % (compactions, n, compactions / n, RATIO_ALERTE, plus_gros))
+    if plus_gros >= 50000:
+        return ("⚠️ un résultat d'outil de %d o est entré en contexte : là, c'est bien "
+                "l'acquisition qu'il faut borner." % plus_gros)
+    return None
+# ──8<── FIN MESURE ──8<──
+
+def poids_consignes(racine=RACINE):
+    """Octets d'instructions auto-chargées dans CHAQUE session."""
+    t = 0
+    for p in (pathlib.Path.home() / ".claude" / "CLAUDE.md", racine / "CLAUDE.md"):
+        try:
+            t += p.stat().st_size
+        except OSError:
+            pass
+    return t
+
+def chemin_transcript(ref, racine=RACINE):
+    """Un chemin tel quel, ou un identifiant de session dans le dossier du dépôt."""
+    p = pathlib.Path(ref)
+    if p.is_file():
+        return p
+    d = dossier_transcripts(racine)
+    if not d.is_dir():
+        return None          # dossier dérivé inexistant : `trace` le DIT, voir ci-dessous
+    q = d / ("%s.jsonl" % ref)
+    return q if q.is_file() else None
+
+def trace(ref, racine=RACINE):
+    p = chemin_transcript(ref, racine)
+    if p is None:
+        # ⛔ DÉTECTION POSITIVE : pas de transcript = on le DIT, on n'invente aucun chiffre.
+        d = dossier_transcripts(racine)
+        quoi = "dossier de transcripts absent (%s)" % d if not d.is_dir() else "session absente du dossier"
+        return ("[trace] tours : transcript introuvable pour « %s » — %s, rien n'est mesuré."
+                % (ref, quoi)), None
+    with open(p, encoding="utf-8", errors="replace") as fh:
+        lignes = fh.readlines()
+    c, o, tot, gros, cons = mesure(lignes)
+    return ligne_trace(c, o, tot, gros, cons, poids_consignes(racine)), alerte(c, o, gros)
+
+def main(argv):
+    if not argv:
+        print(__doc__.strip().splitlines()[-2].strip()); return 2
+    l, a = trace(argv[0])
+    print(l)
+    if a:
+        print("  %s" % a)
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

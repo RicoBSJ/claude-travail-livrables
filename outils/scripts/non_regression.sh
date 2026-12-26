@@ -264,6 +264,36 @@ bloc_desarmement () {
 #    🔴 LE PRÉDICAT EST STRUCTUREL : les catégories sont lues DANS le hook, les témoins énumérés
 #    DEPUIS git, et la borne ⑤ exige qu'un nom de témoin FABRIQUÉ soit déjà couvert — c'est elle
 #    qui interdit de revenir à une liste de fichiers en dur, le défaut payé trois fois ici.
+bloc_trace () {
+  # 🆕 26/12/2026 — CE QU'UNE TENTATIVE DE `claude -p` A RÉELLEMENT FAIT.
+  # 🔴 Né d'un diagnostic qui a démenti l'hypothèse sur laquelle j'avais DÉJÀ agi : les
+  #    créneaux ai-act des 18 et 25/12 sont morts sur `rapid_refill_breaker`, le harnais
+  #    imprimant « a tool output is likely too large », et j'ai fait passer l'acquisition
+  #    du prompt au disque le matin même (54531d1). Le TRANSCRIPT de la tentative 1 dit
+  #    le contraire : 4 appels d'outils, 10 122 o de résultats cumulés, plus gros 7 999 o
+  #    — et TROIS compactions. Rien de grand n'était entré.
+  # ⛔ Le transcript existait depuis toujours dans ~/.claude/projects/ ; rien ne le lisait.
+  local OUT="$CUR/trace_tours.txt" TR_KO=0 LU
+  local ATTENDU_TR=20   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Trace des tours d'un run (transcripts FABRIQUÉS, aucun réseau, 0,2 s)"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/trace_tours.py" > "$OUT" 2>&1; then
+    tail -1 "$OUT"
+    LU=$(sed -n 's/^[[:space:]]*[0-9]\{1,\}\/\([0-9]\{1,\}\) bornes trace des tours.*/\1/p' "$OUT")
+    if [ "${LU:-0}" != "$ATTENDU_TR" ]; then
+      echo "  ✗ ${LU:-0} borne(s) jouée(s), $ATTENDU_TR attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_TR à jour en disant pourquoi."
+      TR_KO=1
+    fi
+  else
+    grep -E '✗' "$OUT" | head -10
+    echo "  ✗ LA TRACE DES TOURS NE TIENT PLUS. Sans elle, un run qui s'emballe ne laisse"
+    echo "    aucune trace de CE QU'IL A FAIT : le JSON final ne donne que le coût, les tours"
+    echo "    et la raison d'arrêt, jamais les compactions ni les volumes d'outils."
+    TR_KO=1
+  fi
+  return $TR_KO
+}
+
 bloc_categories () {
   local OUT="$CUR/categories_hook.txt" CAT_KO=0 LU
   local ATTENDU_CAT=49   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
@@ -2319,6 +2349,7 @@ bloc_dependances || exit 1
 bloc_coffre || exit 1
 bloc_convention_fiches || exit 1
 bloc_isolation_import || exit 1
+bloc_trace || exit 1
 bloc_categories || exit 1
 
 # ── 0. mode documents : quelques .docx, comparés un à un à la référence
