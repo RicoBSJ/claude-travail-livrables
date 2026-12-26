@@ -330,7 +330,8 @@ fi
 #    aucun réseau, aucun tiers, aucune date, aucun fichier vivant dans son verdict.
 bloc_integrite () {
   local OUT="$CUR/integrite_livrables.txt" INT_KO=0 LU
-  local ATTENDU_INT=20         # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  local ATTENDU_INT=30         # 20 -> 30 le 26/12/2026 : comparaison par CELLULES des .xlsx.
+                              # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
   echo "▶ Les livrables publiés sont-ils intacts sur le disque ? (dépôt fabriqué, aucun réseau, 1 s)"
   if env -i $PY "$ROOT/outils/scripts/non_regression/integrite_livrables.py" > "$OUT" 2>&1; then
     tail -1 "$OUT"

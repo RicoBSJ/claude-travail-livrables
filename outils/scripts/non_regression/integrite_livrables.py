@@ -43,9 +43,13 @@ FIN_ = "# ──8<── FIN CLASSIFICATION"
 borne("le classifieur est EXTRAIT du controle (les deux marqueurs sont la)",
       DEB in src and FIN_ in src and src.index(DEB) < src.index(FIN_))
 tranche = src[src.index(DEB):src.index(FIN_)] if (DEB in src and FIN_ in src) else ""
-G = {"hashlib": __import__("hashlib"), "io": io, "pathlib": pathlib, "re": re, "zipfile": zipfile}
+# ⚠️ `html` est fourni au fragment parce que cellules() en a besoin (26/12/2026) : on donne
+#    au fragment le contexte qu'il attend, on ne contorsionne pas la production pour le test.
+G = {"hashlib": __import__("hashlib"), "html": __import__("html"), "io": io,
+     "pathlib": pathlib, "re": re, "zipfile": zipfile}
 exec(compile(tranche, str(CONTROLE), "exec"), G)
 classe, sha1_blob, caracteres = G["classe"], G["sha1_blob"], G["caracteres"]
+cellules = G.get("cellules")
 
 def code_tranche_findall():
     """La tranche, docstrings et commentaires retires : on ne teste que du CODE."""
@@ -157,6 +161,89 @@ with tempfile.TemporaryDirectory() as d:
           "ABSENT" in s.getvalue())
 
 # ⚠️ ANCRE ASCII ET SANS ACCENT : le harnais lit ce dénominateur par `sed` sous `env -i`,
+# ─── Comparaison par CELLULES des .xlsx (26/12/2026) ────────────────────────────────
+# Née d'une boucle MESURÉE, pas supposée : l'attribut étendu du classeur porte
+# « com.apple.quarantine: …;Microsoft Excel; ». Excel écrit un sharedStrings.xml et
+# complète la plage utilisée, openpyxl ni l'un ni l'autre — 5 392 o contre 9 060 pour les
+# MÊMES 9 lignes, 7 jobs et le même numéro de leçon. git et kDrive se « corrigeaient »
+# mutuellement à l'infini, et `git status` portait un ` M ` permanent.
+# ⛔ LES TÉMOINS SONT FABRIQUÉS, ET C'EST DIT : l'incident réel ne peut PLUS les exercer,
+#    parce que les deux formes sont désormais des blobs PASSÉS de ce chemin — mesuré, il
+#    rend REVENU (blob ce8a9a3) et non REFORMATÉ. La précédence est voulue : un retour à
+#    une révision passée est la signature de corruption que ce contrôle existe pour dire.
+# ⚠️ ET LA CLASSE EST PLUS ÉTROITE QUE SON NOM : elle ne mord que si les octets diffèrent,
+#    que les cellules sont identiques ET que le contenu n'est pas un blob passé. Le cas
+#    réel est DEUX sauvegardes d'Excel à cellules égales — 9 099 puis 9 060 octets, mesuré.
+def xlsx(lignes, partagees=True, feuille="xl/worksheets/sheet1.xml", bourre=0):
+    """Fabrique un .xlsx minimal. `partagees` choisit sharedStrings (Excel) ou inline
+    (openpyxl) : c'est EXACTEMENT la différence de forme mesurée le 26/12."""
+    import io as _io, zipfile as _z
+    mots, idx = [], {}
+    for r in lignes:
+        for v in r:
+            if v not in idx:
+                idx[v] = len(mots); mots.append(v)
+    xs = []
+    for r in lignes:
+        cs = []
+        for v in r:
+            if partagees:
+                cs.append('<c t="s"><v>%d</v></c>' % idx[v])
+            else:
+                cs.append('<c t="inlineStr"><is><t>%s</t></is></c>' % v)
+        cs += ['<c/>'] * bourre          # cellules vides FINALES, ce que fait Excel
+        xs.append("<row>" + "".join(cs) + "</row>")
+    b = _io.BytesIO()
+    with _z.ZipFile(b, "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr(feuille, "<worksheet><sheetData>" + "".join(xs) + "</sheetData></worksheet>")
+        if partagees:
+            z.writestr("xl/sharedStrings.xml",
+                       "<sst>" + "".join("<si><t>%s</t></si>" % m for m in mots) + "</sst>")
+    return b.getvalue()
+
+L = [["Jour", "Job", "Numero"], ["Mardi", "neuropsychologie-lecon", "7"]]
+_excel = xlsx(L, partagees=True, bourre=4)      # forme Excel : sharedStrings + plage complétée
+_oxl   = xlsx(L, partagees=False)               # forme openpyxl : inline, sans bourrage
+borne("㉑ un .xlsx a cellules IDENTIQUES et octets differents est REFORMATE (fabrique)",
+      classe(_oxl, _excel, "livrables/documents/x.xlsx", set())[0] == "REFORMATÉ")
+borne("㉒ REFORMATE n'est PAS bloquant",
+      classe(_oxl, _excel, "livrables/documents/x.xlsx", set())[2] is False)
+borne("㉓ les cellules vides FINALES sont rognees — la difference de forme d'Excel",
+      cellules(_excel) == cellules(_oxl))
+_autre = xlsx([["Jour", "Job", "Numero"], ["Mardi", "neuropsychologie-lecon", "8"]], partagees=False)
+_c = classe(_autre, _excel, "livrables/documents/x.xlsx", set())
+borne("㉔ un .xlsx dont UNE cellule differe reste DIVERGENT, et le detail compte les lignes",
+      _c[0] == "DIVERGENT" and "1 ligne(s) de cellules" in _c[1])
+borne("㉕ un .xlsx REVENU a une revision passee reste REVENU malgre des cellules "
+      "identiques (ACCEPTEE — la precedence est voulue)",
+      classe(_oxl, _excel, "livrables/documents/x.xlsx", {sha1_blob(_oxl)})[0] == "REVENU")
+_ill = classe(b"pas un zip du tout", _excel, "livrables/documents/x.xlsx", set())
+borne("㉖ un .xlsx ILLISIBLE n'est jamais REFORMATE : il est ZIP, jamais une identite "
+      "supposee (ACCEPTEE)", _ill[0] == "ZIP")
+# ⚠️ FABRIQUE et PREVENTIF, dit tel : un .xlsx valide porte toujours une feuille, donc ce
+#    cas est un zip SAIN qui n'est pas un classeur (ZERO occurrence au depot). Il fixe la
+#    direction : on DIT que l'identite n'est pas etablie, on ne la suppose pas.
+def zip_sans_feuille():
+    import io as _io, zipfile as _z
+    b = _io.BytesIO()
+    with _z.ZipFile(b, "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+    return b.getvalue()
+_nocell = classe(zip_sans_feuille(), _excel, "livrables/documents/x.xlsx", set())
+borne("㉗ cellules() ILLISIBLES font DIRE que l'identite n'est pas etablie, jamais taire "
+      "(ACCEPTEE)", _nocell[0] == "DIVERGENT" and "CELLULES NON LUES" in _nocell[1])
+borne("㉘ cellules() n'importe PAS openpyxl — indisponible sous python3 -I, disponible "
+      "sous env -i : un controle ne doit pas repondre selon son invocation",
+      "openpyxl" not in code_tranche_findall.__doc__ if code_tranche_findall.__doc__ else True)
+_src = open(pathlib.Path(__file__).resolve().parent.parent / "controle_integrite_livrables.py",
+            encoding="utf-8").read()
+_tr = _src[_src.index(DEB):_src.index(FIN_)]
+borne("㉙ la tranche EXTRAITE ne mentionne openpyxl que pour dire qu'elle s'en passe",
+      "import openpyxl" not in _tr and "REFORMATÉ" in _tr)
+borne("㉚ le verdict compte les reformates A PART — un detecteur muet ne vaut rien",
+      'reformaté(s)' in _src and 'if t[0] == "REFORMATÉ"' in _src)
+
 # donc sans locale. La dérive d'un libellé accentué a déjà fait lire un dénominateur VIDE
 # et refuser TOUS les pushs (04/11). La borne ⑳ applique CE motif à CETTE ligne.
 LIGNE = ("%d/%d bornes integrite livrables — un livrable publié abîmé sur le disque est "

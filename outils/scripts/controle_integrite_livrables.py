@@ -60,7 +60,7 @@ bande de 14 points, et le fait qu'AUCUN ordre de la doctrine ne retire du texte 
 Usage :  controle_integrite_livrables.py            → verdict sur le dépôt, exit 0/1
          controle_integrite_livrables.py --autotest → bornes, aucun réseau
 """
-import hashlib, io, os, pathlib, re, subprocess, sys, zipfile
+import hashlib, html, io, os, pathlib, re, subprocess, sys, zipfile
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
 # ⚠️ TROIS parent : ce script vit dans outils/scripts/. Deux donnaient outils/, où
@@ -90,6 +90,56 @@ def caracteres(brut):
     except Exception:
         return None
     return len("".join(re.findall(r"<w:t(?:\s[^>]*)?>(.*?)</w:t>", d, re.S)))
+
+def cellules(brut):
+    """Contenu des cellules d'un .xlsx, feuille par feuille, ou None si illisible.
+
+    ⛔ SANS openpyxl, ET C'EST MESURÉ : sous `python3 -I` il n'est PAS importable
+    (`ModuleNotFoundError`), alors qu'il l'est sous `env -i python3`, qui est
+    l'invocation du harnais. Un contrôle qui répondrait différemment selon son
+    invocation serait un garde satisfait par un état cassé.
+    ⛔ Les cellules vides FINALES de chaque ligne sont rognées : Excel complète la
+    plage utilisée (quatre cellules vides sur la ligne de titre, mesuré le 26/12/2026)
+    et openpyxl ne le fait pas — c'est une différence de forme, pas de contenu."""
+    try:
+        z = zipfile.ZipFile(io.BytesIO(brut))
+        noms = sorted(n for n in z.namelist()
+                      if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n))
+        if not noms:
+            return None
+        part = []
+        if "xl/sharedStrings.xml" in z.namelist():
+            sx = z.read("xl/sharedStrings.xml").decode("utf-8", "replace")
+            part = [html.unescape("".join(re.findall(r"<t(?:\s[^>]*)?>(.*?)</t>", si, re.S)))
+                    for si in re.findall(r"<si>.*?</si>", sx, re.S)]
+        feuilles = []
+        for n in noms:
+            x = z.read(n).decode("utf-8", "replace")
+            lignes = []
+            for row in re.findall(r"<row(?:\s[^>]*)?>.*?</row>", x, re.S):
+                vals = []
+                for c in re.findall(r"<c(?:\s[^>]*?)?(?:/>|>.*?</c>)", row, re.S):
+                    t = re.search(r'\st="([^"]+)"', c)
+                    v = re.search(r"<v>(.*?)</v>", c, re.S)
+                    enligne = "".join(re.findall(r"<t(?:\s[^>]*)?>(.*?)</t>", c, re.S))
+                    if t and t.group(1) == "s" and v:
+                        i = int(v.group(1))
+                        vals.append(part[i] if 0 <= i < len(part) else "")
+                    elif enligne:
+                        vals.append(html.unescape(enligne))
+                    elif v:
+                        vals.append(html.unescape(v.group(1)))
+                    else:
+                        vals.append("")
+                while vals and not vals[-1].strip():
+                    vals.pop()
+                lignes.append([w.strip() for w in vals])
+            while lignes and not any(lignes[-1]):
+                lignes.pop()
+            feuilles.append(lignes)
+        return feuilles
+    except Exception:
+        return None
 
 def zip_casse(brut):
     """Raison pour laquelle ce conteneur n'est pas lisible, ou None."""
@@ -139,6 +189,32 @@ def classe(brut_disque, brut_head, chemin, blobs_passes):
             if perte >= SEUIL_AMPUTE:
                 return ("AMPUTÉ", "%d caractères sur disque contre %d à HEAD : −%.1f %%"
                         % (cd, ch, perte), True)
+    # ⑤ bis un .xlsx dont les CELLULES sont identiques n'a changé que de forme (26/12/2026).
+    #     Né d'une boucle mesurée : Microsoft Excel écrit un sharedStrings.xml et complète la
+    #     plage utilisée, openpyxl ni l'un ni l'autre — 5 392 o contre 9 060 pour les MÊMES
+    #     9 lignes, 7 jobs et le même numéro de leçon. git et kDrive se « corrigeaient »
+    #     mutuellement à l'infini. ⛔ Placée APRÈS ① ② ③ : un .xlsx revenu à une révision
+    #     passée reste REVENU, et un .xlsx qui ne s'ouvre plus reste ZIP.
+    #     ⛔ Et une lecture IMPOSSIBLE ne vaut jamais identité : on retombe sur DIVERGENT en
+    #     le DISANT, parce qu'un repli muet rend un état cassé indiscernable du cas légitime.
+    if suffixe == ".xlsx":
+        cd, ch = cellules(brut_disque), cellules(brut_head)
+        if cd is None or ch is None:
+            return ("DIVERGENT", "%d o sur disque contre %d à HEAD — CELLULES NON LUES "
+                    "(%s), donc l'identité de contenu n'est PAS établie"
+                    % (len(brut_disque), len(brut_head),
+                       "disque" if cd is None else "HEAD"), False)
+        if cd == ch:
+            return ("REFORMATÉ", "%d o sur disque contre %d à HEAD, mais les %d cellule(s) de "
+                    "%d feuille(s) sont IDENTIQUES — forme seule, contenu intact"
+                    % (len(brut_disque), len(brut_head),
+                       sum(len(r) for sh in cd for r in sh), len(cd)), False)
+        ecarts = sum(1 for i, sh in enumerate(cd)
+                     for j, r in enumerate(sh)
+                     if r != (ch[i][j] if i < len(ch) and j < len(ch[i]) else None))
+        return ("DIVERGENT", "%d o sur disque contre %d à HEAD — %d ligne(s) de cellules "
+                "DIFFÈRENT : correction en cours ou corruption, ce contrôle ne tranche pas"
+                % (len(brut_disque), len(brut_head), ecarts), False)
     # ⑤ divergent sans signature : correction en cours OU corruption. On ne tranche pas.
     return ("DIVERGENT", "%d o sur disque contre %d à HEAD — correction en cours ou corruption, "
             "ce contrôle ne tranche pas" % (len(brut_disque), len(brut_head)), False)
@@ -193,9 +269,10 @@ def verdict(racine=RACINE):
         if c:
             trouves.append((c, chemin, detail, bloq))
             bloquants += bloq
+    reformates = sum(1 for t in trouves if t[0] == "REFORMATÉ")
     print("INTÉGRITÉ DES LIVRABLES PUBLIÉS : %d suivi(s) dans la liste blanche · "
-          "%d divergence(s) · %d bloquante(s) · %d non suivi(s)"
-          % (len(suivis), len(trouves), bloquants, len(non_suivis)))
+          "%d divergence(s) · %d bloquante(s) · %d reformaté(s) · %d non suivi(s)"
+          % (len(suivis), len(trouves) - reformates, bloquants, reformates, len(non_suivis)))
     for c, chemin, detail, bloq in sorted(trouves, key=lambda t: (not t[3], t[0])):
         print("  %s %-9s %s — %s" % ("⛔" if bloq else "⚠️ ", c, chemin, detail))
     if non_suivis:
