@@ -12751,3 +12751,63 @@ Trois créneaux changent de verdict : **imac 20/12 de 34 % à 100 %**, **rbpp 21
 📌 **Aucun plafond n'est relevé dans ce geste.** La règle du 16/10 le demanderait (« un durcissement de prompt se paie, et le plafond doit suivre dans le même geste ») ; celle du 27/12 répond que *le coût suit le plafond*, mesuré quatre fois sur ce dépôt. Sept relèvements ne se décident pas sur un bloc qui vaut un dixième de tour, et la mesure du ⑥ dit que le problème de ces jobs n'est pas ce bloc : **il leur est antérieur d'un mois au moins**.
 
 📌 **Et le coût de la consignation dépasse celui de la chose consignée, il faut le dire** : `CLAUDE.md` gagne **+2 531 octets**, payés par les **SEPT** jobs à chaque session (règle du 26/12 : les instructions auto-chargées sont réécrites en entier à chaque compaction), soit **+17 717 octets de poids auto-chargé** contre **+8 730** de prompt. C'est pourquoi le récit est ici et non là-bas.
+
+---
+
+## 27/12/2026 — le plafond de `controle-livrables`, 4,00 → 6,00 $
+
+> Ordre : **« relève le plafond de controle-livrables »**. Troisième geste du 27/12. Ce qui suit est la mesure qui le dimensionne, les deux modes d'échec qu'elle sépare, et ce qu'elle ne sait pas.
+
+### ① Cinq échecs de suite, et quatre mesures sur cinq sont inutilisables
+
+| créneau | coût | % | `[mesure]` du log | fin |
+|---|---|---|---|---|
+| 29/11 | 4,0069 $ | 100 | `1 tours · 500 ms · compteurs à 0` | `error_max_budget_usd`, exit 1 |
+| 06/12 | 4,0233 $ | 101 | `28 tours · 774 971 ms · cache-read 3,26 M` | `error_max_budget_usd`, exit 1 |
+| 13/12 | 4,0017 $ | 100 | `1 tours · 381 386 ms · cache-read 10 688` | `error_max_budget_usd`, exit 1 |
+| 20/12 | 4,5494 $ | 114 | `1 tours · 437 555 ms · cache-read 10 688` | `error_max_budget_usd`, exit 1 |
+| 27/12 | 4,0069 $ | 100 | `1 tours · 189 ms · compteurs à 0` | `error_max_budget_usd`, exit 1 |
+
+🔴 **Quatre des cinq annoncent « 1 tours » avec les compteurs à zéro ou presque — et ce n'est PAS l'anomalie que ce dépôt a déjà qualifiée deux fois** (imac 08/11, rbpp 23/11 : 1 tour, 4 ms, quatre compteurs à zéro). L'erreur de budget **tronque le JSON final** de `claude -p`, donc `run_job.sh` écrit une ligne de repli : le run du 27/12 a fait **51 appels d'outil en 36 minutes** et son log annonce 189 ms. **Un `[mesure]` de run tué par le budget ne mesure pas le run.**
+
+🟢 **La mesure vient donc des transcripts**, dédupliqués par `requestId` (règle du 27/12 : la clé n'inclut jamais `output_tokens`, qui est précisément ce qui diffère entre doublons) :
+
+| créneau | appels d'API | outils | compactions | cache-read | ré-amorçages (>50 k) | outils |
+|---|---|---|---|---|---|---|
+| 29/11 | 23 | 28 | 6 | 3,10 M | 4 | `Bash×27`, `Write×1` |
+| 06/12 | 24 | 24 | 7 | 3,26 M | 4 | `Bash×24` |
+| 13/12 | **1** | **1** | 0 | 10 688 | 1 | **`Agent×1`** |
+| 20/12 | **1** | **1** | 0 | 10 688 | 1 | **`Agent×1`** |
+| 27/12 | **51** | **51** | **3** | 7,19 M | **2** | `Bash×46`, `TaskOutput×2`, `Edit×1`, `ToolSearch×1`, `Write×1` |
+
+### ② Deux modes d'échec, et l'un ne justifie aucun relèvement
+
+🟢 **Les 13 et 20/12 ont brûlé 4,00 et 4,55 $ en UN SEUL appel d'API, un `Agent`.** C'est la **délégation** — interdite depuis le 26/12 (`a2d6680`), mesurée à **zéro** au créneau du 27/12. Ces deux créneaux ne mesurent pas un besoin : ils mesurent un sous-agent parti à froid, dont le ratio écriture/lecture de cache est de 0,32 contre 6,5 pour un run qui travaille lui-même. **Les compter dans la justification d'un plafond serait payer deux fois le même défaut.**
+
+🔴 **Ce qui justifie le relèvement est le 27/12, et il est mort AVANT ses contrôles.** Il a écrit son `.docx` à **11:37:28**, mais le recensement d'exécution dit **« 2 script(s) RÉELLEMENT lancé(s) »** — donc l'**Étape 4bis** (contrôles communs du dépôt) et l'**Étape 5 bis** n'ont pas tourné. Coupé **en pleine vérification, après un livrable complet qu'aucun contrôle n'a vu** : le motif exact des dépassements d'imac (15 et 22/11) et d'ai-act (16/10, 13/11).
+
+🟢 **Et le 27/12 est le premier créneau sous l'interdiction de déléguer ET les consignes allégées : il fait DEUX FOIS le travail pour MOITIÉ MOINS de compactions** (51 appels / 3 compactions contre 24 / 7 le 06/12), et son coût par appel tombe de **0,1676 à 0,0786 $**. La trajectoire est favorable ; elle n'a simplement pas suffi.
+
+### ③ Le dimensionnement est arithmétique, pas un pas de +1
+
+- Coût par appel **mesuré** sur le run le plus propre : `4,0069 / 51` = **0,0786 $**.
+- Reste à faire après la coupe, **compté dans le prompt** et non estimé : 4 contrôles prescrits (`controle_attributions`, `controle_decompte`, `controle_noms_propres`, `controle_livrable_du_job`), le contrôle d'intégrité du `.docx`, **6 curl** de vérification, le récapitulatif → **12 à 20 appels**, soit **1,0 à 1,6 $**.
+- `4,01 + 1,6 = 5,6 $`. **6,00 $ achète 76 appels, soit 25 au-delà de la coupe** : cinq de marge sur la borne haute.
+
+⛔ **Pourquoi pas +1 $** : 5,00 $ n'achète que **63 appels**, soit **12 au-delà de la coupe**, c'est-à-dire la **borne basse** de l'estimation — une marge *sous* la variance du job. Et le pas de +1 a **déjà échoué deux fois sur imac** : plafond neuf crevé quatre heures après le relèvement du 15/11, puis de nouveau à 105 % une semaine plus tard.
+
+### ④ Ce que la mesure ne sait pas, et le contre-argument
+
+🔴 **Le besoin réel reste INCONNU, et il faut l'écrire** : **aucun** des cinq créneaux tracés n'est allé au bout, donc `4,00 · 4,02 · 4,00 · 4,55 · 4,01` mesurent **le plafond, pas le besoin**. Le dernier chiffre de run complet connu est « 69 % de 4,00 $ », cité le 04/12 pour calibrer `muse-veille`, et son log est **purgé** (30 jours).
+
+⚠️ **Et le contre-argument est mesuré quatre fois sur ce dépôt : LE COÛT SUIT LE PLAFOND.** Ce que 6 $ achète n'est pas une garantie d'aboutir, c'est une tentative qui va plus loin. Ce qui le rend malgré tout défendable est que le plafond s'applique **par tentative** et que le fail-fast coupe les tentatives : relever ne multiplie pas la dépense, cela évite de perdre le créneau.
+
+⚠️ **Et j'ai aggravé la cause probable le jour même** : les instructions auto-chargées valaient **299 789 o** au créneau du 27/12, et mes trois consignations du jour en ajoutent encore. `CLAUDE.md` ↔ coût par tour rend **r = +0,87** (mesure du 26/12), et ce poids est payé par les **SEPT** jobs. **Alléger rendrait plus que relever** — c'est la mesure, pas une figure de style.
+
+⚠️ **Une marque d'échec est posée** depuis 11:38 le 27/12, valable **72 h** : `TOURS_MINI=7` s'applique, donc un `exit 0` obtenu en moins de 7 tours ne sera **pas publié** (exit 7). Les runs réels font 23 à 51 appels, donc la borne ne devrait pas mordre.
+
+### ⑤ Mesure finale
+
+**Cumul 38,00 → 40,00 $/semaine pour 7 jobs, MESURÉ en exécutant le vrai bloc `case`** et non par arithmétique : imac 8 · ai-act 7 · rbpp 6 · **controle-livrables 6** · serafin 5 · neuro 4 · muse 4 ; un id fabriqué (`inconnu-xyz`) retombe sur le défaut de **2,00 $**. `bash -n` propre, **563 → 563 lignes**, garde par soustraction : remettre `4.00` rend `ec3200a614708b90` à l'octet.
+
+📌 **Non fait, non ordonné** : `bash outils/scripts/rattrapage_jobs.sh controle-livrables`, que le log du 27/12 suggère lui-même pour rejouer le créneau perdu sous le plafond neuf. C'est un geste qui dépense.
