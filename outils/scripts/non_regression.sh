@@ -280,7 +280,7 @@ bloc_delegation () {
   # ⚠️ Portée dite : les SIX autres prompts délèguent aussi (22 appels Agent sur 35
   #    transcripts), et ce garde ne porte que sur muse — la portée de l'ordre reçu.
   local OUT="$CUR/delegation_interdite.txt" DEL_KO=0 LU_DEL
-  local ATTENDU_DEL=21   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  local ATTENDU_DEL=20   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
   echo "▶ Délégation interdite au prompt (prompts FABRIQUÉS, aucun réseau, 0,1 s)"
   if env -i $PY "$ROOT/outils/scripts/non_regression/delegation_interdite.py" --autotest > "$OUT" 2>&1; then
     tail -1 "$OUT"

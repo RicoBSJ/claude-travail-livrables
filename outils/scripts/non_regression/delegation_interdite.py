@@ -26,15 +26,25 @@ l'absence du mot « Agent » : le prompt, ce témoin et les consignations l'écr
 trois pour en parler, donc un garde négatif se mordrait lui-même — le défaut du 17/10 sur
 `run: new TextRun`.
 
-⛔ LE PRÉDICAT EST STRUCTUREL, JAMAIS UN ID. « les prompts qui suivent Muse Charm » :
-1 sur 7 aujourd'hui, et la chaîne PRÉEXISTE au bloc inséré (première phrase du prompt),
-donc le prédicat n'est pas satisfait par lui. Un id figé périmerait à la première
-suppression de job, ce qui a bloqué TOUS les pushs les 15, 22 et 23/10.
+⛔ LE PRÉDICAT EST « TOUT PROMPT », ET C'EST UNE MESURE QUI L'A IMPOSÉ. Le premier jet ne
+retenait que muse (« les prompts qui suivent Muse Charm », 1 sur 7) ; le recensement des 35
+transcripts dit que les SEPT jobs déléguaient — 22 appels `Agent`, `neuropsychologie-lecon`
+4 fois sur 4, `imac-veille` 5 sur 7, `ai-act-veille` 3 sur 7, `serafin-ph-veille` 3 sur 4,
+`muse-veille` 3 sur 4, `rbpp-pipeline` 2 sur 5, `controle-livrables` 2 sur 4, Y COMPRIS sur
+des créneaux qui ont PUBLIÉ. Un prédicat borné à muse laissait donc six jobs dans l'état
+même qu'il fermait : le défaut du 12/11, où un remède proposé avant la mesure se
+dimensionnait sur l'incident vu et non sur la classe.
 
-⚠️ CE QU'IL NE GARDE PAS, ET IL FAUT LE DIRE : les SIX autres prompts délèguent aussi —
-mesuré sur 35 transcripts, 22 appels `Agent`, `neuropsychologie-lecon` 4 fois sur 4 — et ce
-garde ne porte que sur muse, qui est la portée de l'ordre reçu. Le porter aux six demande
-sa propre mesure et son propre ordre.
+⛔ ET C'EST UN PRÉDICAT STRUCTUREL, JAMAIS UNE LISTE D'IDS. Un id figé périmerait à la
+première suppression de job, ce qui a bloqué TOUS les pushs les 15, 22 et 23/10 ; et un job
+NEUF doit porter le bloc — c'est le 7e geste de la création d'un job. La borne ② l'exige sur
+un id FABRIQUÉ qui n'existe pas au dépôt : c'est elle, et elle seule, qui interdit de
+revenir à une liste.
+
+⚠️ CE QU'IL NE GARDE PAS, ET IL FAUT LE DIRE : il exige le littéral dans la consigne, pas
+que le run obéisse. Un job peut parfaitement lire l'interdiction et déléguer quand même —
+seule la ligne [trace] de `trace_tours.py`, qui relève les appels d'outils par nom, pourra
+le dire après coup.
 
 Usage :
     delegation_interdite.py              # verdict sur jobs_config.json → exit 0/1
@@ -49,7 +59,15 @@ assert (RACINE / "jobs_config.json").exists(), (
     "(27/10) et controle_integrite_livrables.py (11/11)." % RACINE)
 
 # ──8<── TRANCHE EXÉCUTÉE PAR LE TÉMOIN — ne rien recopier de ceci ailleurs ──8<──
-PREDICAT = "Muse Charm"          # préexiste au bloc : première phrase du prompt
+# ⛔ 26/12/2026, SECOND GESTE — LE PRÉDICAT EST « TOUT PROMPT », ET C'EST UNE MESURE QUI
+#    L'A IMPOSÉ : le recensement des 35 transcripts dit que les SEPT jobs déléguaient
+#    (22 appels `Agent`), donc un prédicat qui ne retenait que muse laissait six jobs
+#    dans l'état même qu'on fermait — le défaut du 12/11, où j'avais proposé une
+#    catégorie « FICHES » pour un trou qui portait sur 14 extensions.
+# ⛔ C'est un prédicat STRUCTUREL, jamais une liste d'ids : un id figé périme à la
+#    première suppression de job (15, 22, 23/10), et un job NEUF doit porter le bloc
+#    — c'est le 7e geste de la création d'un job, et la borne ② l'exige sur un id
+#    FABRIQUÉ qui n'existe pas au dépôt.
 MARQUEUR = "AUCUNE DÉLÉGATION À UN SOUS-AGENT"
 OUTIL    = "`Agent`"             # l'outil doit être NOMMÉ, pas seulement sous-entendu
 PERMIS   = "Ce qui reste permis"  # sans quoi l'interdit se lit « n'emploie aucun outil »
@@ -95,8 +113,6 @@ def verdict(config):
     vus, lignes, ko = 0, [], 0
     for j in jobs:
         p = j.get("prompt", "")
-        if PREDICAT not in p:
-            continue
         vus += 1
         m = ecarts(p)
         if m:
@@ -107,10 +123,10 @@ def verdict(config):
             lignes.append("  ✓ %s : délégation interdite, en tête, outil nommé, "
                           "permis dits, fait non procédural" % j["id"])
     if vus == 0:
-        lignes.append("  ○ AUCUN prompt ne suit « %s » — rien n'est vérifié, et c'est DIT "
-                      "(un vert muet serait un garde satisfait par l'absence)" % PREDICAT)
-    lignes.append("DÉLÉGATION INTERDITE : %d prompt(s) du prédicat sur %d · %d écart(s)"
-                  % (vus, len(jobs), ko))
+        lignes.append("  ○ AUCUN job dans cette config — rien n'est vérifié, et c'est DIT "
+                      "(un vert muet serait un garde satisfait par l'absence)")
+    lignes.append("DÉLÉGATION INTERDITE : %d prompt(s) vérifié(s) · %d écart(s)"
+                  % (vus, ko))
     return (1 if ko else 0), lignes
 # ──8<── FIN DE LA TRANCHE ──8<──
 
@@ -154,22 +170,28 @@ def autotest():
         tmp = pathlib.Path(d)
 
         # ── le prédicat ───────────────────────────────────────────────────────
-        borne("① le prédicat retient un prompt qui suit Muse Charm", PREDICAT in BON)
-        borne("② le prédicat PRÉEXISTE au bloc : il est dans la 1re phrase",
-              PREDICAT in BON.split("\n")[0])
         hors = "Tu es expert du SERAFIN-PH. Aucune délégation n'est mentionnée.\n## Étape 1\n"
         c, l = rc([("serafin-ph-veille", hors)], tmp)
-        borne("③ ACCEPTÉE : un prompt HORS prédicat n'est pas accusé", c == 0,
-              "exit %d — %s" % (c, l[-1]))
-        borne("③ bis : et le verdict DIT qu'il n'a rien vérifié",
-              any("AUCUN prompt ne suit" in x for x in l))
+        borne("① TOUT prompt est vérifié : un prompt sans l'interdiction REFUSE, quel que "
+              "soit son sujet", c == 1, "exit %d — %s" % (c, l[-1]))
+        # ⛔ LA BORNE DÉCISIVE : un id FABRIQUÉ, qui n'existe pas au dépôt, doit être déjà
+        #    couvert. C'est elle, et elle seule, qui interdit de revenir à une liste d'ids
+        #    — défaut payé quatre fois ici (setup_launchd, rattrapage_jobs, la table
+        #    dossier → job de ㊳, le répertoire non_regression/ entier).
+        c, l = rc([("job-qui-n-existe-pas-encore", hors)], tmp)
+        borne("② DÉCISIVE : un job NEUF, id FABRIQUÉ, est déjà couvert — le prédicat n'est "
+              "pas une liste d'ids", c == 1 and
+              any("job-qui-n-existe-pas-encore" in x for x in l), "exit %d" % c)
+        c, l = rc([], tmp)
+        borne("③ ACCEPTÉE : une config SANS job ne rend pas un vert muet — elle le DIT",
+              c == 0 and any("AUCUN job" in x for x in l), "exit %d — %s" % (c, l))
 
         # ── le cas nominal ────────────────────────────────────────────────────
         c, l = rc([("muse-veille", BON)], tmp)
         borne("④ un prompt conforme passe", c == 0, "exit %d" % c)
         borne("⑤ et le verdict le NOMME", any("✓ muse-veille" in x for x in l))
-        borne("⑥ le dénominateur compte TOUS les jobs, pas seulement le prédicat",
-              "1 prompt(s) du prédicat sur 1" in l[-1], l[-1])
+        borne("⑥ le dénominateur compte les prompts VÉRIFIÉS",
+              "1 prompt(s) vérifié(s)" in l[-1], l[-1])
 
         # ── chaque exigence, séparément ───────────────────────────────────────
         c, l = rc([("muse-veille", BON.replace(MARQUEUR, "pas de sous-traitance"))], tmp)
@@ -212,9 +234,9 @@ def autotest():
               "fin=%r" % section(BON)[-40:])
 
         # ── plusieurs prompts ─────────────────────────────────────────────────
-        c, l = rc([("serafin-ph-veille", hors), ("muse-veille", BON)], tmp)
-        borne("⑭ un prompt conforme à côté d'un prompt hors prédicat : exit 0 sur 2 jobs",
-              c == 0 and "1 prompt(s) du prédicat sur 2" in l[-1], l[-1])
+        c, l = rc([("serafin-ph-veille", BON), ("muse-veille", BON)], tmp)
+        borne("⑭ deux prompts conformes : exit 0, et les DEUX sont vérifiés",
+              c == 0 and "2 prompt(s) vérifié(s)" in l[-1], l[-1])
         c, l = rc([("a", BON), ("b", BON.replace(OUTIL, "x"))], tmp)
         borne("⑮ deux prompts du prédicat : le fautif seul est accusé",
               c == 1 and sum(1 for x in l if x.startswith("  ⛔")) == 1, "%s" % l)
@@ -225,8 +247,9 @@ def autotest():
         c2, l2 = verdict(reel)
         borne("⑯ le VRAI jobs_config.json passe le VRAI verdict", c2 == 0,
               "exit %d — %s" % (c2, l2[-1] if l2 else "(rien)"))
-        borne("⑰ et il y trouve EXACTEMENT un prompt du prédicat",
-              "1 prompt(s) du prédicat sur" in l2[-1], l2[-1])
+        borne("⑰ et il y vérifie les SEPT prompts — les six autres délégaient aussi "
+              "(22 appels Agent sur 35 transcripts)",
+              "7 prompt(s) vérifié(s)" in l2[-1], l2[-1])
 
         # ── le sed du harnais, LU dans le harnais ─────────────────────────────
         h = (RACINE / "outils" / "scripts" / "non_regression.sh").read_text(
