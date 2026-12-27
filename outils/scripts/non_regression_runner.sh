@@ -172,6 +172,13 @@ OK12='{"is_error":false,"subtype":"success","stop_reason":"end_turn","result":"v
 OK5='{"is_error":false,"subtype":"success","stop_reason":"end_turn","result":"arret precoce","total_cost_usd":0.22,"num_turns":5,"duration_ms":40000,"usage":{"input_tokens":6,"output_tokens":900}}'
 # 9 tours : CAS RÉEL — serafin-ph-veille du 09/09/2026, 0,4298 $, veille de 18 781 octets
 # écrite et poussée. Chiffres repris de mesures_couts.csv. Borne le seuil par le bas du haut (S10).
+# 27/12/2026 — LE CAS RÉEL QUI A COÛTÉ UN CRÉNEAU : le JSON final rend num_turns=1 et
+# duration_ms=2206 pour un run de 33 min, 72 appels d'API, 66 appels d'outil et un .docx
+# de 17 248 o. Seul total_cost_usd est juste. Le garde d'avant le déclarait FAUX SUCCÈS.
+OK_COUTEUX='{"is_error":false,"subtype":"success","stop_reason":"end_turn","result":"note de controle ecrite","total_cost_usd":5.4372,"num_turns":1,"duration_ms":2206,"usage":{"input_tokens":3,"output_tokens":22}}'
+# ... et la sortie précoce la PLUS CHÈRE du corpus (imac 22/11 14:08 : 0,6887 $, 5 tours,
+# 22 s). Elle borne le seuil par le bas : elle doit rester REFUSÉE.
+OK_PRECOCE_CHER='{"is_error":false,"subtype":"success","stop_reason":"end_turn","result":"arret precoce","total_cost_usd":0.6887,"num_turns":5,"duration_ms":22164,"usage":{"input_tokens":6,"output_tokens":1306}}'
 OK9='{"is_error":false,"subtype":"success","stop_reason":"end_turn","result":"veille SERAFIN-PH ecrite","total_cost_usd":0.4298,"num_turns":9,"duration_ms":220891,"usage":{"input_tokens":12,"output_tokens":9858}}'
 BUDGTXT='Error: Exceeded USD budget (3)'
 NONJSON='recapitulatif en texte brut, sans json'
@@ -375,9 +382,25 @@ lancer_les_dix () {
         "Succès à la tentative 2 (régénération complète : 40 tours)" "FAUX SUCCÈS|PAS DE PUBLICATION" \
         "1|$RESEAU" "0|$OK40"
 
-  essai "S5 sortie non-JSON après un échec (tours inconnus)" 7 2 \
-        "NOMBRE DE TOURS INCONNU|PAS DE PUBLICATION" "✅ Succès" \
+  # 27/12/2026 — le libellé dit désormais les DEUX preuves : une sortie non-JSON ne rend
+  # ni les tours NI le coût, et c'est cette double absence qui refuse.
+  essai "S5 sortie non-JSON après un échec (ni tours ni coût)" 7 2 \
+        "NI TOURS NI COÛT MESURÉS|PAS DE PUBLICATION" "✅ Succès" \
         "1|$RESEAU" "0|$NONJSON"
+
+  # S16 — LE COÛT PROUVE LE TRAVAIL QUAND LES TOURS MENTENT (27/12/2026).
+  # Cas réel : controle-livrables du 27/12 20:20. Sans la branche du coût, cette tentative
+  # sort en 7 et le livrable n'est pas publié, alors qu'elle a tout refait.
+  essai "S16 tours FAUX (1) mais coût réel 5,4372 \$ = VRAI succès" 0 2 \
+        "Succès à la tentative 2|coût réel|per-segment" "FAUX SUCCÈS|PAS DE PUBLICATION|RIEN N'EST PUBLIÉ" \
+        "1|$RESEAU" "0|$OK_COUTEUX"
+
+  # S17 — ET LA SORTIE PRÉCOCE LA PLUS CHÈRE DU CORPUS RESTE REFUSÉE (27/12/2026).
+  # 0,6887 $ pour 5 tours en 22 s : c'est la borne BASSE de COUT_MINI. Sans elle, rien
+  # n'empêche d'abaisser le seuil demain jusqu'à publier une sortie sur garde-fou.
+  essai "S17 sortie précoce la plus chère (0,6887 \$, 5 tours) = FAUX SUCCÈS" 7 2 \
+        "FAUX SUCCÈS|les DEUX preuves manquent|RIEN N'EST PUBLIÉ" "✅ Succès" \
+        "1|$RESEAU" "0|$OK_PRECOCE_CHER"
 
   essai "S6 arrêt sur doublon sans échec avant (rien à publier)" 0 1 \
         "Fin du job" "FAUX SUCCÈS|Tentative 1 échouée" \
@@ -496,14 +519,19 @@ lancer_les_dix
 if [ "$MUTATIONS" = 1 ]; then
   echo "▶ Mutations du runner — les témoins doivent tomber, et exactement ceux-là"
   MUTS=(
-    "TOURS_MINI=5 (sous le plancher mesuré)¤s/^TOURS_MINI=.*/TOURS_MINI=5/¤S9"
+    "TOURS_MINI=5 (sous le plancher mesuré)¤s/^TOURS_MINI=.*/TOURS_MINI=5/¤S9 S17"
     "TOURS_MINI=6 (borne basse admissible)¤s/^TOURS_MINI=.*/TOURS_MINI=6/¤"
+    # 27/12/2026 — les trois mutations de la branche du COÛT. Sans elles, S16 serait vert
+    # sur rien : un garde qui ne se voit pas mordre est décoratif (règle du 26/10).
+    "COUT_MINI=0.10 (sous la sortie precoce la moins chere)¤s/^COUT_MINI=.*/COUT_MINI=\"0.10\"/¤S3 S9 S15 S17"
+    "COUT_MINI=10.00 (au-dessus de tout run reel)¤s/^COUT_MINI=.*/COUT_MINI=\"10.00\"/¤S16"
+    "disjonction rendue CONJONCTION (coût ET tours)¤s/^      elif \[ \"\$COUT_OK\" -eq 1 \]; then$/      elif [ \"$COUT_OK\" -eq 1 ] \&\& [ \"$TOURS_OK\" -eq 1 ]; then/¤S16"
     "TOURS_MINI=9 (borne haute admissible)¤s/^TOURS_MINI=.*/TOURS_MINI=9/¤"
     "TOURS_MINI=10 (la valeur fautive du matin)¤s/^TOURS_MINI=.*/TOURS_MINI=10/¤S10"
     "TOURS_MINI=13¤s/^TOURS_MINI=.*/TOURS_MINI=13/¤S8 S10"
     "TOURS_MINI=50¤s/^TOURS_MINI=.*/TOURS_MINI=50/¤S4 S8 S10"
     "fail-fast du plafond sans la forme JSON¤s/|error_max_budget_usd|max_budget_usd//¤S1"
-    "detection du travail partiel desarmee¤s/^  ECHEC_ANTERIEUR=1$/  ECHEC_ANTERIEUR=0/¤S3 S4 S5 S8 S9 S10"
+    "detection du travail partiel desarmee¤s/^  ECHEC_ANTERIEUR=1$/  ECHEC_ANTERIEUR=0/¤S3 S4 S5 S8 S9 S10 S16 S17"
     "fail-fast d'authentification neutralise¤s#grep -qiE 'Failed to authenticate[^']*'#grep -qiE 'ZZ_AUCUNE_CORRESPONDANCE_ZZ'#¤S11"
     "fail-fast de limite d'usage neutralise¤s#^  LIMIT_RE=.*#  LIMIT_RE=\"ZZ_AUCUNE_CORRESPONDANCE_ZZ\"#¤S12"
     "liste blanche elargie a tout le depot¤s#^          ':(exclude)livrables/lecons/[*].md'.*#          '.' 2>/dev/null#¤S14"

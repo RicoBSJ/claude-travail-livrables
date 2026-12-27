@@ -12942,3 +12942,64 @@ Le bloc porté aux sept prompts cet après-midi nomme le destinataire : *« le D
 ### ⑧ Ce que cette mesure NE dit pas
 
 ⛔ **Elle ne départage pas les deux leviers actionnés le 26 et le 27/12** : l'interdiction de déléguer et l'allègement des consignes ont été posés à un jour d'intervalle, et ce run est le premier créneau complet sous les deux. Un succès ne prouve pas lequel a porté. ⚠️ **Et un seul créneau ne fait pas une trajectoire** : les 91 % de ce soir sont une mesure, pas une marge acquise — le dépôt a mesuré **quatre fois** que *le coût suit le plafond*. ⛔ **Ne pas conclure que 6,00 $ est le bon plafond avant le créneau du dimanche 03/01/2027**, qui sera le premier à tourner sans marque d'échec et sans mon intervention.
+
+---
+
+## 27/12/2026 — le garde de publication décide sur le coût, et le coût seul ne suffisait pas non plus
+
+Suite immédiate de la relance de `controle-livrables` : le garde avait refusé un run complet. **Correctif mesuré, et il a demandé une borne de plus que l'ordre reçu.**
+
+### ① Ce que le JSON final rend juste, et ce qu'il rend faux
+
+| champ du JSON final | sur le run de 20:20 | réalité (transcript dédupliqué) |
+|---|---|---|
+| `num_turns` | **1** | 72 appels d'API |
+| `duration_ms` | **2 206** | 1 996 000 (33 min) |
+| `usage.output_tokens` | **22** | 18 580 |
+| `usage.cache_read_input_tokens` | 143 416 | 9 691 054 |
+| **`total_cost_usd`** | **5,4372** | 🟢 **juste** |
+
+⛔ **Tous les champs sauf le coût sont PER-SEGMENT.** `total_cost_usd` est le seul cumulatif, et c'est cette asymétrie — mesurée, pas supposée — qui fonde le correctif.
+
+### ② L'ordre reçu était « décide sur le coût » ; la mesure dit que le coût SEUL ne sépare pas
+
+Balayage des **162 lignes** de `mesures_couts.csv`, soit **114 tentatives `exit 0`**, dont **17 sous le plancher de 7 tours** :
+
+| | coût | tours | durée |
+|---|---|---|---|
+| **5 vraies sorties précoces** | 0,1229 · 0,1539 · 0,1541 · 0,2141 · **0,6887** | 2 · 3 · 3 · 3 · 5 | 9,9 s à **22 s** |
+| **12 vrais runs au JSON tronqué** | **1,5643** · 2,3926 · 2,7793 · 3,2958 · 3,9473 · 4,0631 · 4,3183 · 4,5363 · 4,6189 · 4,8154 · **5,4372** · 6,1721 | 1 à 6 | 1,7 s à **17 min** |
+| **le vrai run le moins cher** (hors plancher) | **0,4298** | 9 | 220 s |
+
+🔴 **Les bandes se CHEVAUCHENT** : la sortie précoce la plus chère (**0,6887 $**) coûte **plus** que le vrai run le moins cher (**0,4298 $**). **Aucun seuil de coût n'est propre**, et remplacer les tours par le coût aurait déplacé l'erreur au lieu de la supprimer.
+🟢 **Ce qui sépare est la DISJONCTION « assez de tours OU assez cher »**, et elle est **exacte sur tout le corpus** : le run à 0,4298 $ passe par la branche des tours (9 ≥ 7), les 12 runs tronqués par celle du coût, les 5 sorties précoces par aucune. **La bande (0,6887 ; 1,5643) est VIDE** — tout seuil choisi dedans rend les mêmes verdicts, d'où **1,00 $**, au milieu.
+
+### ③ Ce que le seuil coûtera, et pourquoi il n'est pas permanent
+
+⚠️ **Le coût d'une sortie précoce suit le poids des instructions auto-chargées** : **0,1229 $ le 29/09** contre **0,6887 $ le 22/11**, soit **×5,6**, parce qu'un démarrage à froid paie l'écriture de cache du prompt entier. Les instructions valaient **274 504 o** ce soir. **Une sortie précoce d'aujourd'hui approche déjà 1,00 $** — le seuil est donc à remesurer dès qu'une en dépasse le plancher, et son franchissement ne doit pas être lu comme une preuve de travail. ⛔ **C'est la même dérive que celle mesurée le 26/12 (`CLAUDE.md` ↔ $/tour, r = +0,87) prise par un troisième bout : elle ne déplace pas seulement le coût des runs, elle déplace le PLANCHER des non-runs.**
+
+### ④ Ce qui a été écrit
+
+- **`run_job.sh`** — 7 points de plomberie (`COUT_F`, argument 13, dépaquetage, branche non-JSON, écriture du coût, lecture par le shell, nettoyage), la constante **`COUT_MINI="1.00"`** avec sa mesure, et le garde réécrit en **quatre branches** : tours suffisants · coût suffisant · ni l'un ni l'autre mesuré · les deux sous le plancher.
+- ⛔ **Les DEUX lignes d'annonce ont été corrigées aussi** — elles disaient *« un exit 0 en moins de N tours ne sera PAS publié »*, ce qui est devenu faux. **Laisser un message qui ment est le défaut même qu'on corrige.**
+- **`non_regression_runner.sh`** — S5 recâblé sur le nouveau libellé, **deux scénarios neufs** et **trois mutations neuves**.
+- **`hooks/pre-push`** — l'annonce passe de « 14 scénarios, 18 mutations, ≈ 75 s » à « **17 scénarios, 24 mutations, ≈ 150 s MESURÉES** ».
+
+### ⑤ Validation dans les deux sens
+
+**18 cas du corpus rejoués sur le garde EXTRAIT du fichier** (jamais recopié) : les 5 sorties précoces **refusent**, les 12 runs tronqués **publient**, le run à 9 tours publie **par les tours**, l'absence totale de mesure **refuse**, 0,99 $ refuse et 1,00 $ publie.
+Puis au harnais du runner : **17 scénarios · 24 mutations · exit 0, zéro `✗`**.
+- **S16** — tours faux (1), coût 5,4372 $ → **PUBLIE**. C'est le cas réel du soir.
+- **S17** — la sortie précoce la plus chère (0,6887 $, 5 tours) → **REFUSE**. Elle borne le seuil **par le bas** : sans elle, rien n'empêche de l'abaisser demain jusqu'à publier une sortie sur garde-fou.
+- **Trois mutations prouvent que la branche du coût mord** : `COUT_MINI=0.10` fait tomber **S3 S9 S15 S17**, `COUT_MINI=10.00` fait tomber **S16**, et la **disjonction rendue conjonction** fait tomber **S16** — chacune seule pour les deux dernières.
+- 🟢 **Et deux mutations PRÉEXISTANTES attrapent les scénarios neufs** : `TOURS_MINI=5` fait tomber S17, et le désarmement de la détection fait tomber S16 et S17. Leurs attentes ont été élargies — **un ensemble plus grand que prévu est un échec au même titre qu'un ensemble plus petit**, le harnais exigeant l'égalité.
+
+### ⑥ Mes deux défauts, dits par les outils et non par la relecture
+
+🔴 **① Mon banc d'essai n'a rien prouvé au premier jet : `set -- $c` en zsh ne découpe PAS sur l'IFS.** Les 18 cas ont tourné avec `COUT=""`, donc **tous** ont refusé — j'allais lire « les 5 refus sont bons » et ne pas voir que les 12 publications l'étaient aussi. **C'est la règle du 26/10 (« zsh ne découpe pas un `$VAR` non quoté, contrairement à bash »), repayée dans la validation même d'un correctif.** Refait avec un `while read -r t c`, les 18 cas sont justes.
+🔴 **② Ma prévision de l'ensemble tombant était incomplète** : j'avais annoncé `S3 S9 S17` pour `COUT_MINI=0.10` en oubliant que **S15 emploie la même fixture à 0,15 $**. Le harnais exige l'**égalité** et il l'a dit. **Prédire l'ensemble d'une mutation sans relire les fixtures de chaque scénario, c'est deviner.**
+
+### ⑦ Ce que le correctif NE fait PAS
+
+⛔ **Il ne répare ni le défaut ② ni le défaut ③ du soir** : le run **publie toujours lui-même** (`git commit` + `git push` dans son prompt), donc ce garde ne gouverne que la porte de `run_job.sh` ; et **㊳ reste aveugle à `livrables/controles/`**. Un run non prouvé peut encore se publier par son propre chemin, sans contradiction. ⚠️ **Ce correctif rend le garde juste, il ne le rend pas suffisant.**
+📌 **Et la piste supérieure reste ouverte** : `trace_tours.py` imprime **deux lignes plus haut** le nombre réel d'appels d'outil (**66** ce soir). Il mesure le **travail** et non la **dépense**, et il ne dérive pas avec le poids des consignes. Le brancher demanderait de lui faire rendre ce nombre sur une sortie lisible par le shell.

@@ -256,7 +256,7 @@ fi
 # Non couvert par non_regression.sh en mode --docs, donc ce déclencheur est le seul qui le voie
 # au moment d'un push qui ne touche que run_job.sh.
 if [ "$runner" = "1" ]; then
-  echo "pre-push : le runner est dans ce push → non_regression_runner.sh --mutations (18 auto-tests du juge, 14 scénarios, 18 mutations du runner et du juge, ≈ 75 s)…"
+  echo "pre-push : le runner est dans ce push → non_regression_runner.sh --mutations (auto-tests du juge, 17 scénarios, 24 mutations du runner et du juge, ≈ 150 s MESURÉES)…"
   if "$ROOT/outils/scripts/non_regression_runner.sh" --mutations; then
     echo "pre-push : ✓ témoins du runner inchangés — push autorisé"
   else

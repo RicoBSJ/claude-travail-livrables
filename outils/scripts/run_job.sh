@@ -106,6 +106,41 @@ RETRY_DELAYS=(90 180)   # attente (s) avant les tentatives 2 et 3
 # refusés (S9) et 9 tours acceptés (S10), donc TOURS_MINI ∈ [6, 9]. Il vaut 7.
 TOURS_MINI=7
 
+# 🔴 27/12/2026 — ET LE NOMBRE DE TOURS NE SUFFIT PAS : LE JSON FINAL LE REND PER-SEGMENT.
+# Mesuré sur le créneau controle-livrables de 20:20 : num_turns=1, duration_ms=2206,
+# out=22 — pour un run de 33 min, 72 appels d'API, 66 appels d'outil et un livrable de
+# 17 248 o. Seul total_cost_usd était juste (5,4372 $). Le garde a donc refusé de publier
+# un run COMPLET en annonçant « arrêtée sur un garde-fou (doublon) sans rien regénérer »,
+# ce qui est faux : c'est la règle du 23/11 (un garde peut avoir raison de retenir et tort
+# sur la cause ; le coût sépare d'un facteur 35, les tours d'un cran).
+#
+# ⛔ ET LE COÛT SEUL NE SÉPARE PAS NON PLUS — mesuré sur les 162 lignes de mesures_couts.csv,
+#    pas supposé : la sortie précoce la plus chère (imac 22/11 14:08 : 0,6887 $, 5 tours,
+#    22 s) coûte PLUS que le vrai run le moins cher (serafin 09/09 : 0,4298 $, 9 tours,
+#    220 s). Les deux bandes se CHEVAUCHENT, donc aucun seuil de coût n'est propre.
+#
+# 🟢 CE QUI SÉPARE EST LA DISJONCTION « assez de tours OU assez cher », et elle est
+#    mesurée EXACTE sur tout le corpus : 17 des 114 tentatives exit=0 sont sous le
+#    plancher de 7 tours ; les 5 vraies sorties précoces y coûtent 0,1229 · 0,1539 ·
+#    0,1541 · 0,2141 · 0,6887 $, et les 12 autres — de vrais runs au JSON tronqué —
+#    coûtent 1,5643 à 6,1721 $. LA BANDE (0,6887 ; 1,5643) EST VIDE : tout seuil choisi
+#    dedans rend les mêmes verdicts, d'où 1,00 $, au milieu. Le vrai run à 0,4298 $ passe
+#    par la branche des TOURS (9 ≥ 7), jamais par celle du coût.
+#
+# ⚠️ ET CE SEUIL N'EST PAS PERMANENT, IL FAUT LE DIRE : le coût d'une sortie précoce SUIT
+#    le poids des instructions auto-chargées — 0,1229 $ le 29/09 contre 0,6887 $ le 22/11,
+#    ×5,6 — parce qu'un démarrage à froid paie l'écriture de cache du prompt entier. À
+#    274 504 o d'instructions, une sortie précoce approche déjà le seuil. LE REMESURER
+#    dès qu'une sortie précoce dépasse 1,00 $, et ne pas lire son franchissement comme
+#    une preuve de travail.
+#
+# 📌 PISTE BORNÉE, NON FAITE : trace_tours.py imprime DEUX LIGNES PLUS HAUT le nombre RÉEL
+#    d'appels d'outil lu dans le transcript (66 ce soir, contre « 1 tour » annoncé). C'est
+#    un signal strictement meilleur que le coût — il mesure le travail et non la dépense,
+#    et il ne dérive pas avec le poids des consignes. Le brancher demanderait de faire
+#    rendre ce nombre au script sur une sortie lisible par le shell.
+COUT_MINI="1.00"
+
 # Plafond de coût par exécution (modifiable). Défaut 2 $, mais certains jobs
 # très lourds en sources (WebFetch + boucles WebSearch de repli) dépassent
 # régulièrement ce plafond → claude -p sort en erreur, les 3 tentatives
@@ -200,7 +235,8 @@ if [ -f "$MARQUE_ECHEC" ]; then
   if [ "$MTIME" -gt 0 ] && [ "$AGE" -lt "$ECHEC_FRAICHEUR" ]; then
     ECHEC_ANTERIEUR=1
     echo "[retry] ⚠️ ÉCHEC ANTÉRIEUR SUR DISQUE (il y a $((AGE / 60)) min) — $(head -1 "$MARQUE_ECHEC" 2>/dev/null)" >> "$LOG"
-    echo "[retry]    Le disque peut porter un livrable incomplet. Un exit 0 en moins de $TOURS_MINI tours ne sera PAS publié." >> "$LOG"
+    echo "[retry]    Le disque peut porter un livrable incomplet. Un exit 0 ne sera publié que s'il prouve" >> "$LOG"
+    echo "[retry]    son travail : au moins $TOURS_MINI tours, OU un coût d'au moins $COUT_MINI \$." >> "$LOG"
   else
     rm -f "$MARQUE_ECHEC"       # périmée : le créneau suivant repart propre
   fi
@@ -222,6 +258,7 @@ while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
   RAW="$(mktemp -t claudejob)"
   TOURS_F="$(mktemp -t claudejobtours)"
   SESSION_F="$(mktemp -t claudejobsession)"   # 26/12/2026 — identifiant de session, pour la trace
+  COUT_F="$(mktemp -t claudejobcout)"       # 27/12/2026 — le coût, seul champ du JSON final qui soit CUMULATIF
   /usr/local/bin/claude -p "$PREAMBULE" \
     --permission-mode bypassPermissions \
     --add-dir "$PROJECT" \
@@ -231,9 +268,9 @@ while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
     > "$RAW" 2>&1
   EXIT=$?
 
-  "$PY" - "$RAW" "$LOG" "$MESURES" "$JOB_ID" "$ATTEMPT" "$EXIT" "$BUDGET" "${#JOB_PROMPT}" "$CFG_SIZE" "$TOURS_F" "$SESSION_F" <<'PYEOF'
+  "$PY" - "$RAW" "$LOG" "$MESURES" "$JOB_ID" "$ATTEMPT" "$EXIT" "$BUDGET" "${#JOB_PROMPT}" "$CFG_SIZE" "$TOURS_F" "$SESSION_F" "$COUT_F" <<'PYEOF'
 import json, sys, datetime
-raw_p, log_p, csv_p, job, att, exit_code, budget, psize, csize, tours_p, session_p = sys.argv[1:12]
+raw_p, log_p, csv_p, job, att, exit_code, budget, psize, csize, tours_p, session_p, cout_p = sys.argv[1:13]
 raw = open(raw_p, encoding='utf-8', errors='replace').read()
 log = open(log_p, 'a', encoding='utf-8')
 try:
@@ -245,6 +282,7 @@ except Exception:
     log.close()
     open(tours_p, 'w').write('')   # sortie non-JSON : nombre de tours inconnu
     open(session_p, 'w').write('')  # ... et identifiant de session inconnu
+    open(cout_p, 'w').write('')     # ... et coût inconnu : jamais lu comme « bon marché »
     sys.exit(0)
 
 # 1. le texte du modèle, comme avant le passage au JSON
@@ -281,6 +319,14 @@ log.close()
 with open(tours_p, 'w', encoding='utf-8') as f:
     f.write(str(turns) if isinstance(turns, int) else '')
 
+# 27/12/2026 — LE COÛT EST LE SEUL CHAMP CUMULATIF DU JSON FINAL. Mesuré le 27/12 sur le
+# créneau controle-livrables de 20:20 : num_turns=1, duration_ms=2206, out=22 — tous
+# per-segment et faux pour un run de 33 min — tandis que total_cost_usd=5,4372 $ était
+# juste. C'est lui que lit le garde de publication, voir TOURS_MINI/COUT_MINI plus haut.
+# Absent du JSON, il reste VIDE : une absence de mesure n'est jamais « bon marché ».
+with open(cout_p, 'w', encoding='utf-8') as f:
+    f.write("%.4f" % cost if isinstance(cost, (int, float)) else '')
+
 # 26/12/2026 — l'identifiant de session relie le JSON final au TRANSCRIPT, seul endroit
 # où l'on voie ce que la tentative a fait tour par tour. Absent, la trace le DIT.
 with open(session_p, 'w', encoding='utf-8') as f:
@@ -295,6 +341,7 @@ with open(csv_p, 'a', encoding='utf-8') as f:
 PYEOF
   TOURS="$(cat "$TOURS_F" 2>/dev/null)"
   SESSION="$(cat "$SESSION_F" 2>/dev/null)"
+  COUT="$(cat "$COUT_F" 2>/dev/null)"
 
   # ─── TRACE DES TOURS (26/12/2026) ───────────────────────────────────────────────
   # Ce que le JSON final NE DIT PAS : combien de compactions, quels outils, quels
@@ -311,7 +358,7 @@ PYEOF
     echo "[trace] tours : non mesurés (identifiant de session ou script absent)." >> "$LOG"
   fi
 
-  rm -f "$RAW" "$TOURS_F" "$SESSION_F"
+  rm -f "$RAW" "$TOURS_F" "$SESSION_F" "$COUT_F"
 
   if [ "$EXIT" -eq 0 ]; then
     if [ "$ECHEC_ANTERIEUR" -eq 1 ]; then
@@ -322,20 +369,36 @@ PYEOF
       # comme un succès (une comparaison arithmétique sur une chaîne non numérique sort
       # en erreur et aurait fait tomber le cas dans la branche « succès »).
       case "$TOURS" in (''|*[!0-9]*) TOURS="" ;; esac
-      if [ -n "$TOURS" ] && [ "$TOURS" -lt "$TOURS_MINI" ]; then
+      case "$COUT" in (''|*[!0-9.]*) COUT="" ;; esac
+      # Deux preuves INDÉPENDANTES qu'une tentative a refait le travail. Il en suffit
+      # d'UNE : les tours sont per-segment donc sous-estimés, le coût est cumulatif.
+      TOURS_OK=0
+      [ -n "$TOURS" ] && [ "$TOURS" -ge "$TOURS_MINI" ] && TOURS_OK=1
+      COUT_OK=0
+      if [ -n "$COUT" ] && awk -v c="$COUT" -v m="$COUT_MINI" 'BEGIN{exit !(c+0 >= m+0)}'; then COUT_OK=1; fi
+
+      if [ "$TOURS_OK" -eq 1 ]; then
+        echo "[retry] ✅ Succès à la tentative $ATTEMPT (régénération complète : $TOURS tours)." >> "$LOG"
+      elif [ "$COUT_OK" -eq 1 ]; then
+        # 27/12/2026 — le cas qui a coûté un créneau : tours faux, coût juste.
+        echo "[retry] ✅ Succès à la tentative $ATTEMPT — ${TOURS:-?} tour(s) annoncé(s), sous le plancher de $TOURS_MINI," >> "$LOG"
+        echo "[retry]    MAIS le coût réel ($COUT \$) atteint le plancher de $COUT_MINI \$ : cette tentative a dépensé" >> "$LOG"
+        echo "[retry]    bien plus qu'une sortie sur garde-fou (0,12 à 0,69 \$ mesurés), donc elle a refait le travail." >> "$LOG"
+        echo "[retry]    ⚠️ Le nombre de tours du JSON final est per-segment : ne pas le lire comme une mesure du run." >> "$LOG"
+      elif [ -z "$TOURS" ] && [ -z "$COUT" ]; then
         SUSPECT_PARTIEL=1
-        echo "[retry] ⛔ FAUX SUCCÈS À LA TENTATIVE $ATTEMPT — $TOURS tour(s), sous le plancher de $TOURS_MINI." >> "$LOG"
-        echo "[retry]    Une tentative précédente a échoué en laissant peut-être un livrable incomplet ;" >> "$LOG"
-        echo "[retry]    celle-ci s'est arrêtée sur un garde-fou (doublon) sans rien regénérer." >> "$LOG"
-        echo "[retry] 👉 RIEN N'EST PUBLIÉ. Relire le livrable du jour, le compléter ou le supprimer," >> "$LOG"
-        echo "[retry]    puis rejouer : bash outils/scripts/rattrapage_jobs.sh $JOB_ID" >> "$LOG"
-      elif [ -z "$TOURS" ]; then
-        SUSPECT_PARTIEL=1
-        echo "[retry] ⛔ TENTATIVE $ATTEMPT À exit 0 MAIS NOMBRE DE TOURS INCONNU, après un échec —" >> "$LOG"
-        echo "[retry]    impossible de vérifier qu'elle a refait le travail. RIEN N'EST PUBLIÉ." >> "$LOG"
+        echo "[retry] ⛔ TENTATIVE $ATTEMPT À exit 0, NI TOURS NI COÛT MESURÉS, après un échec —" >> "$LOG"
+        echo "[retry]    aucune des deux preuves n'est disponible : impossible de vérifier qu'elle a refait" >> "$LOG"
+        echo "[retry]    le travail. RIEN N'EST PUBLIÉ (une absence de mesure n'est pas un succès)." >> "$LOG"
         echo "[retry] 👉 Relire le livrable du jour, puis : bash outils/scripts/rattrapage_jobs.sh $JOB_ID" >> "$LOG"
       else
-        echo "[retry] ✅ Succès à la tentative $ATTEMPT (régénération complète : $TOURS tours)." >> "$LOG"
+        SUSPECT_PARTIEL=1
+        echo "[retry] ⛔ FAUX SUCCÈS À LA TENTATIVE $ATTEMPT — ${TOURS:-?} tour(s) sous le plancher de $TOURS_MINI" >> "$LOG"
+        echo "[retry]    ET coût ${COUT:-inconnu} \$ sous le plancher de $COUT_MINI \$ : les DEUX preuves manquent." >> "$LOG"
+        echo "[retry]    Une tentative précédente a échoué en laissant peut-être un livrable incomplet ;" >> "$LOG"
+        echo "[retry]    celle-ci n'a dépensé qu'autant qu'une sortie sur garde-fou (doublon)." >> "$LOG"
+        echo "[retry] 👉 RIEN N'EST PUBLIÉ. Relire le livrable du jour, le compléter ou le supprimer," >> "$LOG"
+        echo "[retry]    puis rejouer : bash outils/scripts/rattrapage_jobs.sh $JOB_ID" >> "$LOG"
       fi
     fi
     break
@@ -415,7 +478,7 @@ if [ "$EXIT" -eq 0 ]; then
 else
   { echo "$(date '+%Y-%m-%d %H:%M:%S') — $JOB_ID exit=$EXIT"; echo "$LOG"; } > "$MARQUE_ECHEC" 2>/dev/null || true
   echo "[retry] 🔖 Marque d'échec posée : $MARQUE_ECHEC (valable 72 h)." >> "$LOG"
-  echo "[retry]    La prochaine exécution de ce job refusera de publier un exit 0 obtenu en moins de $TOURS_MINI tours." >> "$LOG"
+  echo "[retry]    La prochaine exécution ne publiera un exit 0 que s'il fait au moins $TOURS_MINI tours OU coûte au moins $COUT_MINI \$." >> "$LOG"
 fi
 echo "<<< $(date '+%Y-%m-%d %H:%M:%S') — Fin du job $JOB_ID (code de sortie : $EXIT, tentatives : $((ATTEMPT > MAX_ATTEMPTS ? MAX_ATTEMPTS : ATTEMPT)))" >> "$LOG"
 
