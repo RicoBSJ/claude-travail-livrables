@@ -12517,3 +12517,64 @@ Le créneau `imac-veille` du **27/12 à 08:03** est le **premier** à tourner so
 - Faire remonter par `[mesure]` la consommation des **sous-agents** : aujourd'hui un run qui délègue annonce `cache-write 170299` pour 2 485 382 réellement écrits.
 - Donner à `trace_tours.py` un second signal, **absolu** : le cumul des ré-amorçages (`cache_creation > 50 000`) et non seulement leur fréquence — c'est le chiffre qui a diagnostiqué ce run, et il n'est pas imprimé.
 - Recalibrer les sept plafonds sur le **coût au tour** mesuré sous les consignes allégées, après trois ou quatre créneaux — pas avant, puisque la série de mesures d'aujourd'hui tient en un seul run.
+
+---
+
+## 27/12/2026 — fiche de la veille iMac n° 34 : le premier run abouti en quatre semaines, et un §2 vieux de cinq semaines
+
+**Ordre reçu** : *« écris la fiche imac du 27/12 »* → audit **STANDARD** (sources aspirées, appariement exact, degré ① exigé, tests du job rejoués verbatim, continuité N-1, aucune page en contexte).
+
+### ① Le run, et c'est le fait de la semaine
+
+Le créneau de **08:03** est le **premier à aboutir depuis le 29/11** : `subtype=success`, `terminal_reason=completed`, **4,0631 $ / 8,00 $ = 51 %**, **50 appels d'outil** (`Bash×35, WebSearch×10, ToolSearch×2, Read×1, WebFetch×1, Write×1`), **UNE compaction**, **zéro appel `Agent`**, `.docx` écrit à 08:12:29 et **committé par le run lui-même** à 08:20:05 (`f17d32f`) — d'où le `[git] Rien de nouveau à committer` du script à 08:22. Les quatre créneaux précédents : **101 · 102 · 103 · 100 %**, trois d'entre eux en **un seul tour** parce qu'ils déléguaient. ⚠️ **Et il ne départage pas les deux leviers**, posés le même jour : `CLAUDE.md` allégé à 289 972 o et interdiction de déléguer (`a2d6680`, 6 h 33 avant). La fiche le dit.
+
+### ② Ce que le document établit, mesuré
+
+- **Grille Apple France, cinq lignes, toutes justes** au comparateur consomac, dont la page horodate ses relevés au **27/12/2026 09:08 et 09:12 CET** : `1 799,00 €` (10c/10c, 16/256), `1 999,00 €` (**12c/12c**, 16/256, 4 ports), `2 219,00 €` et `2 439,00 €` (12 cœurs, 24/512). Le `④` de `chercher.py` ne porte que sur la forme `,00 €` — les fenêtres portent la spécification exacte.
+- **Les DEUX références à 2 219 € sont confirmées séparément** : 256 Go **nano-texturé** et **512 Go verre standard**, la seconde par la fenêtre `« SSD 512 Go, 4 ports USB, Argent 2 219,00 € »`. La note versée au prompt le 22/11 est reconduite, et **le document écrit lui-même la mise en garde** (*« Ne pas écrire "512 Go + nano-texturé" à ce prix »*). `controle_faits_imac.py` : **0 contradiction**.
+- **Le fait acquis du Neural Engine est enfin juste et bien attribué** — point ④ de la fiche de N-1 **tenu intégralement** : `Dual 16-core Neural Engine`, `5x faster on-device AI performance` et `16-core Neural Engine` (pour le M4) sont **① LITTÉRAL sur 9to5Mac du 27/10**, le `×5` est porté au crédit de 9to5Mac, et le M4 n'est plus donné pour 8 cœurs.
+- **Les quatre prix Boulanger sont exacts à la cellule près** : la dépêche du 23/11 écrit littéralement *« 1 699 € au lieu de 1 799 €, … 1 899 € au lieu de 1 999 €, … 2 099 € au lieu de 2 219 €, et … 2 299 € au lieu de 2 439 € »* — prix, prix barrés et remises **tous justes**, `1 899`/`2 099`/`2 299` **①**.
+- **La ligne CDiscount est honnêtement datée** : *« 19/12/2026 — statut à confirmer »*, et elle est juste (`1 749 €`, rose, code `50D499`, **①**).
+- `controle_decompte.py` rend **COHÉRENT** pour la **première fois en quatre éditions** (exit 2 les 22/11, 29/11, 06/12, 20/12).
+
+### ③ Sept défauts mesurés
+
+🔴 **① La « nouveauté de cette semaine » date du 23 novembre, et sa propre source la déclare expirée.** Le document ouvre sur *« les promotions s'élargissent à toutes les configurations iMac M6 chez Boulanger »* et son §2 sur *« Nouveauté de cette semaine : Boulanger étend les remises immédiates à toutes les configurations standard »*. La source, `bonplan-25181`, datée **23 novembre 2026 à 18:04**, écrit au degré ① : *« Attention, ce bon plan a été marqué comme expiré. C'est la **toute première** remise immédiate valable sur les **quatre configurations standard** du récent iMac M6 »*. Et elle **n'est pas sur l'index vivant** : `bonsplans.html` au 27/12 ne porte **qu'une** entrée iMac, celle du **19 décembre 2026 à 13:57**. **Quatre des six lignes du §2 sont datées 27/12/2026.** ⚠️ **C'est le point ③ de la fiche de N-1 regressé sous une AUTRE formulation** — « étend » au lieu de « premières » —, donc les trois axes de `controle_edition_precedente.py`, qui partent du journal de corrections, ne pouvaient pas le voir.
+
+🔴 **② Et la dépêche la plus récente dément les deux lignes 512 Go** : le 19/12 écrit *« Le modèle avec 512 Go de stockage n'est malheureusement pas en promo »*.
+
+🔴 **③ `1 449 $` est ④ ABSENT des deux pages auxquelles il est attribué** (MacRumors et 9to5Mac du 27/10). Il est **① sur l'article du 06/11**, que cette édition **ne cite pas** — **point ② de N-1 regressé** : le 13/12 l'avait demandé, le 20/12 s'y était conformé. La phrase réelle est *« The iMac with M6 starts at $1,499 … while the version with a 12-core CPU and 12-core GPU starts at $1,699. Education pricing starts at $1,449. »* Deux écarts : la page **n'attache aucune configuration** au tarif éducation (`education` est ④ sur les deux pages citées), donc `(10c/10c)` est une inférence du document ; et **`$1,499`, le prix de lancement, manque entièrement à la section**, alors qu'il est **①** sur 9to5Mac du 27/10, page que l'édition cite.
+
+🔴 **④ `14c/14c iMac M6 à 1 999 €`** : `14-core` et `14c` sont **④ sur les quatre pages**, la source écrit *« up to 12-core CPU, 12-core GPU »*, et **la grille du même document** donne 1 999 € pour le **12c/12c**.
+
+🔴 **⑤ Contradiction arithmétique interne** : *« L'iMac M6 10c à 1 699 € (promo) se retrouve désormais **sous** le Lenovo 32 Go »* — la fourchette Lenovo annoncée deux lignes plus haut plafonne à **1 650 €**, et **1 699 > 1 650**.
+
+🔴 **⑥ Les deux pages Fnac rendent HTTP 403 et sont cochées ✅.** Re-sondées **seules, à 15 s d'intervalle, avec le faisceau** : `403 · 65 479 o` et `403 · 70 851 o`. `controle_attributions.py` les lit à **0 octet utile**. Elles sont ✅ dans la liste même qui déclare `⛔ Fnac.com — iMac M6 (HTTP 403 Forbidden)`.
+
+🔴 **⑦ Un produit du §4 n'est plus vendu, et sa page le dit.** 123comparer écrit du HP 27-cs1011nf : *« Ce produit n'est plus en vente ! »*, derniers prix **2 187,06 € (plus disponible depuis le 30/08/2026)**, **2 168,77 € (31/08)**, **1 259,99 € (08/09)** — là où le document annonce `1 710–1 800 €` comme *« relevés directement cette semaine »*. `1 710` est ④ ; `1 800` est ① mais sur l'**autre** page, celle du cs1003nf. `IdeaCentre` et `Inspiron` sont **④ sur les deux comparateurs**, et la ligne **Dell à « partir de 830 € » n'a aucune source** (`830` ④, aucun lien). **Point ⑥ de N-1 regressé.**
+
+### ④ Deux contrôles étaient structurellement aveugles, et l'un l'a dit lui-même
+
+🔴 **`controle_faits_imac.py`, écrit le 23/11 pour exactement cette série, a lu 1 ligne de grille sur 5 et 0 prix en dollars sur 2.** Il cherche le stockage dans le **libellé seul** ; cette édition met chaque cellule dans son propre run, et seul le libellé *« 12c / 12c (512 Go) »* en porte un. 🟢 **Et c'est son propre dénominateur qui me l'a dit** — *« 1 ligne(s) de grille M6 lue(s) · 0 prix en dollars lu(s) »* : la règle de ㉜, *un décompte de défauts sans le décompte de ce qui a été lu ne veut rien dire*, a fonctionné comme prévu. **C'est l'ambiguïté d'aplatissement d'`extract_docx.py`, quatrième contrôle du dépôt qu'elle touche.**
+
+⚠️ **㊳ bis est inerte, et pour une raison qu'il faut nommer** : `🔗` et `👤` sont à **0 occurrence dans le log** et **1 chacun dans le `.docx`**. Les compteurs prescrits par le prompt appartiennent au **récapitulatif du run**, c'est-à-dire au log ; les écrire dans le document les rend visibles au **lecteur** et invisibles au **contrôle**. Les points ⑤ et ⑥ de N-1 sont donc tenus à moitié, et la moitié manquante est celle qu'une machine peut lire.
+
+⚠️ Le motif *« ✅ posé sur un mur »* de `murs_lus.py` est **inerte** lui aussi : il ne mord que sur une cellule qui **annonce** moins de 3 000 caractères, et ce document n'annonce **aucune** taille — d'où deux ✅ sur deux pages en 403 qui passent sans bruit.
+
+📌 Et `bonplan-25367`, **seule source vivante du §2**, mesure **2 978 caractères utiles, 22 sous le plancher de 3 000** : « non lue » par la règle du dépôt — `controle_noms_propres.py` la liste comme telle — mais lisible en entier par `lire_page.py`. Une borne à 22 caractères près, pas un mur, et dit des deux côtés.
+
+### ⑤ Contrôles rejoués verbatim sous `env -i`
+
+`controle_attributions.py` **exit 0 · 0 bloquant** (4 passes INERTES : B, B-NOM, C, C2 · 3 pages à 0 octet · 1 valeur en D, le `403` de l'instrumentation, non exempté par ㊲ parce qu'il figure aussi dans `403×1`) · `controle_decompte.py` **COHÉRENT** (✅ 12 · ⛔ 2 · total 14) · `controle_edition_precedente.py` **exit 0** sur ses trois axes, 2 `A RELIRE` sur ① et **4 phrases d'absence recopiées** sur ③ · `controle_faits_imac.py` **0 contradiction sur 1 ligne lue sur 5** · `controle_noms_propres.py` **3 noms non retrouvés** et **5/13 pages non lues**, contre `0 non retrouvé · 2 non lues` annoncés par le document · ㊳ **accepté** · ㊳ bis `○ pas de décompte de liens` (**inerte**) · ㊳ ter **0,594 $ / 1 000 car.**, rang **4/5**, médiane des autres 0,547 · `audit_vault.py` **9/9** (1 603 liens) · `controle_convention_fiches.py` **353 fiches · 59 ratures · 0 écart** · harnais `--integrite` **exit 0, zéro ✗**.
+
+### ⑥ Avocat du diable
+
+⚠️ **Les six offres du §2 sont confirmées par consomac et par personne d'autre** : ni Boulanger, ni Amazon, ni CDiscount ne figurent parmi les 13 adresses, et je ne les ai pas ouverts. J'ai établi que la dépêche qui porte les quatre prix Boulanger est datée du **23/11** et **marquée expirée** — **pas** que ces prix ne sont plus pratiqués aujourd'hui. Les deux affirmations sont différentes, et seule la première est mesurée.
+
+⚠️ **Et les huit pages ont été servies en `♻ déjà aspirée`** : `aspirer.py` **ne dit pas depuis quand**. Elles avaient été aspirées par `controle_attributions.py` quelques minutes plus tôt dans la même séance, donc l'instantané est frais — mais c'est une **déduction de séance, pas une mesure de l'outil**, et ce dépôt a déjà payé deux faux diagnostics sur ce point.
+
+### ⑦ Pistes bornées, non faites, non ordonnées
+
+- Faire lire à `controle_faits_imac.py` le stockage **dans les runs suivant le libellé**, et non dans le libellé seul — c'est la correction qui le rendrait actif sur un tableau cellule-par-cellule, et la mesure du coût (faux positifs par recollage de lignes) reste à faire sur les 342 documents.
+- Porter au prompt l'exigence que `🔗` et `👤` soient dans le **récapitulatif du run** et non seulement dans le livrable — sans quoi ㊳ bis restera inerte, troisième semaine de suite. ⚠️ *Une consigne écrite dans une fiche n'est pas un garde* (21/11), et ce point est dans la fiche depuis le 13/12.
+- Donner à `murs_lus.py` un second motif : **✅ sur une adresse que le document lui-même déclare en 403 ailleurs dans la même liste** — ici deux pages Fnac cochées dans la liste qui déclare un 403 Fnac.
