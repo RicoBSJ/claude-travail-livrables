@@ -339,18 +339,29 @@ bloc_compteurs () {
     CPT_KO=1
   fi
   # ⛔ Le VERDICT RÉEL est appelé — « une alerte que personne ne lit n'existe pas »
-  #    (27/10) — mais il est NON BLOQUANT, et c'est une portée, pas une prudence vague :
-  #    seul imac-veille porte le bloc (ordre du 27/12), donc il rend 6 écarts. Refuser
-  #    tous les pushs pour six prompts que personne n'a ordonné de corriger punirait le
-  #    document qui passe (14/10). Le jour où les six autres le portent, retirer le
-  #    « || true » et mettre CPT_KO=1 dans la branche else suffit à le rendre bloquant.
-  env -i $PY "$ROOT/outils/scripts/non_regression/compteurs_au_log.py" > "$OUT.reel" 2>&1 || true
-  tail -1 "$OUT.reel"
-  # ⚠️ on NOMME les prompts, on ne compte pas les LIGNES : chaque prompt manquant en
-  #    produit CINQ (une par exigence), donc un « grep -c » annonçait 30 pour 6 prompts
-  #    — un décompte qui dit autre chose que ce qu'il annonce.
-  sed -n 's/^  ⛔ \([a-z0-9-]*\) :.*/\1/p' "$OUT.reel" | sort -u | tr '\n' ' ' \
-    | sed 's/^/  ⚠️ prompts encore à porter : /;s/ $/\n/'
+  #    (27/10) — et il est BLOQUANT depuis le 27/12/2026, second geste du même jour :
+  #    les SEPT prompts portent le bloc, écarts réels 6 → 0. C'est la règle du 11/11
+  #    appliquée telle quelle — « à 0 orphelin, les laisser non bloquantes garantissait
+  #    qu'elles repourrissent » —, et cela ne déroge PAS à la règle du 14/10 : ce motif
+  #    ne juge aucun CONTENU, il juge si la consigne nomme son destinataire sans
+  #    ambiguïté, c'est-à-dire la même famille que le bloc 0 nonies (26/10).
+  # ⚠️ Conséquence à connaître, et c'est le prix : un job NEUF dont le prompt prescrit
+  #    la ligne « Liens » sans porter le bloc REFUSE le push. C'est voulu — le prédicat
+  #    est structurel, jamais une liste d'ids —, et c'est le 8e geste de la création.
+  if env -i $PY "$ROOT/outils/scripts/non_regression/compteurs_au_log.py" > "$OUT.reel" 2>&1; then
+    tail -1 "$OUT.reel"
+  else
+    tail -1 "$OUT.reel"
+    # ⚠️ on NOMME les prompts, on ne compte pas les LIGNES : chaque prompt manquant en
+    #    produit CINQ (une par exigence), donc un « grep -c » annonçait 30 pour 6 prompts
+    #    — un décompte qui dit autre chose que ce qu'il annonce. Et la ligne n'est
+    #    imprimée QUE dans cette branche : à 0 écart elle était vide, c'est-à-dire une
+    #    alerte sans objet, ce que ce dépôt paie en boucle.
+    sed -n 's/^  ⛔ \([a-z0-9-]*\) :.*/\1/p' "$OUT.reel" | sort -u | tr '\n' ' ' \
+      | sed 's/^/  ✗ prompt(s) qui ne nomment plus le destinataire : /;s/ $/\n/'
+    echo "    porte-leur le bloc du decompte, ou dis ici pourquoi le prompt en est exempt."
+    CPT_KO=1
+  fi
   return $CPT_KO
 }
 

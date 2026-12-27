@@ -12655,3 +12655,99 @@ Harnais **mode défaut** — celui que le hook lance pour ce push — : **exit 0
 🟢 **L'interdiction de déléguer tient en production, mesurée sur les transcripts et non sur les logs** : les deux créneaux du 27/12 — `imac-veille` 08h22 et `controle-livrables` 11h38 — rendent **`Agent`/`Task` = 0** pour **50 et 51 appels d'outil réels**, contre **1 appel `Agent` chacun** les 25 et 26/12. Premier effet observable de `a2d6680`.
 
 🔴 **Et `controle-livrables` est mort sur son plafond pour la CINQUIÈME fois de suite : 100 · 101 · 100 · 114 · 100 %.** Le créneau du 27/12 à 11h03 a fait **51 appels d'outil, 1 compaction, zéro `Agent`**, écrit son `.docx` à 11:37:28, et `run_job.sh` a refusé de committer (`exit 1`, marque d'échec de 72 h). ⚠️ **J'allais imputer cet échec à mes 5 904 octets de consignations du matin** — les instructions auto-chargées passent de 293 885 o à 08h03 à **299 789 o** à 11h03 — **et la trajectoire le dément : ce job n'a jamais tenu dans 4,00 $ depuis au moins le 29/11.** *Une coïncidence d'heure n'est pas une imputation* (18/12), et c'est la deuxième fois en deux jours que je dois me l'appliquer. 📌 **Piste bornée, non faite, non ordonnée** : son plafond est à recalibrer sur le coût au tour **et** le nombre de tours (règle du 27/12), pas relevé à l'estime — *le coût suit le plafond*. ⚠️ **Et son `[mesure]` est inutilisable** (`1 tours · in 0 · out 0 · cache-read 0`) : le JSON final est tronqué par l'erreur de budget, donc **seul `trace_tours.py`, qui lit le transcript, a vu les 51 appels** — c'est exactement le trou pour lequel il a été écrit, et il l'a comblé.
+
+---
+
+## 27/12/2026 — le bloc des compteurs est porté aux SEPT prompts, et le verdict devient bloquant
+
+> Ordre : **« porte le bloc aux six autres prompts »**. Second geste du 27/12 sur le même sujet : le matin, le bloc n'était posé que dans `imac-veille` et le verdict réel était non bloquant par portée. Ce qui suit est la mesure, le portage, le passage en bloquant, les trois sabotages, et **un défaut de mesure à moi qui a renversé toute ma première table de marges**.
+
+### ① Ce qui a été posé, et comment
+
+Le bloc canonique est **extrait du prompt `imac-veille`** et non réécrit : **1 455 octets décodés**, **14 lignes**, du `⛔ **OÙ LES DEUX LIGNES DOIVENT ALLER` jusqu'au `il ne te demande AUCUN appel d'outil.**`. Il est donc **identique à l'octet** dans les sept prompts, ce qu'aucune réécriture ne garantit.
+
+⛔ **L'insertion est faite PAR SEGMENTS, jamais par positions** — règle du 02/12, payée ce jour-là sur ce même fichier : l'ancre `## 🔗 DÉCOMPTE DES LIENS DANS LE RÉCAPITULATIF (obligatoire, 20/10/2026)\n` existe **7 fois** dans `jobs_config.json`, une par prompt, et une substitution qui allonge fait glisser les occurrences suivantes. Le fichier brut est donc découpé sur l'ancre — **8 segments** — et rejoint en insérant le bloc derrière chaque ancre dont le segment suivant ne commence pas déjà par lui ; `imac-veille` est ainsi reconnu **par son contenu**, pas par son rang.
+
+⚠️ **Et la première tentative n'a rien apparié** : `json.dumps` échappe par défaut en ASCII (`\ud83d\udd17`), là où `jobs_config.json` est écrit en **UTF-8 direct** — `raw.count(ancre)` rendait **0**. Il faut `ensure_ascii=False`. Le chiffre impossible l'a dit tout de suite ; une substitution silencieuse à 0 coup aurait été écrite sans rien changer, ce qui est le défaut du 26/10.
+
+### ② Mesure avant et après
+
+| | avant | après |
+|---|---|---|
+| prompts portant le bloc | **1** (imac) | **7** |
+| verdict réel | `exit 1` · **6 écarts** | `exit 0` · **0 écart** |
+| `jobs_config.json` | 356 726 o | 365 540 o (**+8 814**) |
+| lignes du fichier | 64 | **64** — non reformaté |
+
+Le `+8 814` se décompose exactement : **6 × 1 455 = 8 730** octets décodés, **plus 6 × 14 = 84** octets pour les sauts de ligne échappés en `\n` dans l'espace du JSON. Aucun autre champ, aucun ordre de job, aucune clé de tête n'a bougé, et `imac-veille` est **inchangé à l'octet**.
+
+🟢 **Garde par soustraction dans l'espace du JSON** (règle du 02/12, parce qu'un attendu décodé et un fichier échappé ne se comparent pas) : retirer le bloc des **six** points posés rend l'état d'avant **au sha256 identique**, `9001c66fb399a04b`.
+
+### ③ Le verdict réel devient bloquant, et ce n'est pas une prudence qu'on retire
+
+Le `|| true` du bloc `bloc_compteurs` est remplacé par un `if / else` qui pose `CPT_KO=1` et **nomme** les prompts fautifs. Deux raisons, aucune rhétorique :
+
+- **La règle du 11/11, appliquée telle quelle** : *« à 0 orphelin, les laisser non bloquantes garantissait qu'elles repourrissent »*. Un garde non bloquant sur un périmètre à 0 écart ne garde rien — il décrit.
+- **Cela ne déroge pas à la règle du 14/10** (« avertir sur des éditions neuves avant de bloquer ») : le motif ne juge **aucun contenu**, il juge si la consigne **nomme son destinataire**. Même famille que le bloc `0 nonies` (26/10) et `corps_tronque.py` (04/11), tous deux bloquants dès leur premier jour pour cette raison.
+
+⚠️ **Et la ligne d'avertissement ne s'imprime plus que dans la branche d'échec** : à 0 écart elle rendait `⚠️ prompts encore à porter :` **suivi de rien** — une alerte sans objet, c'est-à-dire exactement ce que ce dépôt paie en boucle depuis le 27/10.
+
+⚠️ **Le prix est dit** : un job **neuf** dont le prompt prescrit la ligne `🔗 Liens :` sans porter le bloc **refuse le push**. C'est voulu — le prédicat est structurel et non une liste d'ids — et c'est le **8e geste** de la création d'un job, consigné dans `CLAUDE.md`.
+
+### ④ Trois sabotages, trois refus
+
+Chacun prouve d'abord qu'il a modifié le fichier (sha256 avant → après), et les deux fichiers sont restaurés au **sha256 identique**.
+
+| | sabotage | ce qu'il rend |
+|---|---|---|
+| S1 | bloc retiré du prompt **réel** de `muse-veille` | `1 écart`, **`✗ muse-veille`** nommé, `rc=1` |
+| S2 | bloc retiré des **six** | `6 écarts`, les six **nommés**, `rc=1` |
+| S3 | le `\|\| true` **de ce matin** remis, prompts toujours amputés | **`rc=0` pour 6 écarts** |
+
+**S3 est le sabotage décisif** : il montre que le passage en bloquant *fait le travail* et n'est pas décoratif — même état des prompts, même sortie du contrôle, et le harnais autorise. Sans lui, « j'ai retiré le `|| true` » serait une affirmation, pas une mesure (règle du 26/10 : une borne qui ne peut pas échouer n'est pas une borne).
+
+⚠️ Et S2 a rendu, incidemment, une seconde preuve de la soustraction : le fichier amputé des six retombe sur `9001c66fb399a04b`, **le sha256 exact de la version de `HEAD`**.
+
+### ⑤ Ce que le bloc coûte, et il ne prescrit aucun tour
+
++1 455 octets ≈ **364 jetons**, recopiés à chaque tour via le cache. Rapporté au `cache-read / tours` de la dernière tentative exploitable de chaque job :
+
+| job | run lu | tours | jetons/tour | coût du bloc |
+|---|---|---|---|---|
+| `imac-veille` | 20/12 | 8 | 26 975 | **+1,35 %** |
+| `serafin-ph-veille` | 09/12 | 22 | 33 088 | +1,10 % |
+| `rbpp-pipeline` | 14/12 | 24 | 58 559 | +0,62 % |
+| `ai-act-veille` | 18/12 | 23 | 60 986 | +0,60 % |
+| `controle-livrables` | 06/12 | 28 | 116 457 | +0,31 % |
+| `muse-veille` | 05/12 | 39 | 133 902 | **+0,27 %** |
+| `neuropsychologie-lecon` | — | — | — | aucun run exploitable encore tracé (purge à 30 j) |
+
+**Un tour de plus coûte ~3,3 %** (mesure du 31/10) : le bloc vaut donc **moins d'un dixième de tour** partout, et il est déclaré un **FAIT sans appel d'outil**, ce que la borne ⑯ de son témoin exige. ⛔ **Cela n'excuse rien, et il faut l'écrire : six des sept jobs n'ont aucune marge où le prendre.**
+
+### ⑥ Un défaut de mesure à moi, qui a renversé toute ma première table
+
+🔴 **Un log porte une ligne `[mesure]` PAR TENTATIVE, et ma boucle lisait la PREMIÈRE.** J'ai donc publié dans cette séance une table de taux d'usage qui décrivait **la tentative 1 de chaque créneau**, pas celle qui a décidé du sort du run.
+
+⚠️ **Et ce n'est pas ma relecture qui l'a dit, c'est un chiffre impossible** : trois jobs différents rendaient `8 tours · cache-read 42 752` **à l'octet**. Deux jobs peuvent partager un plafond ; ils ne partagent pas un volume de cache à l'unité près.
+
+Relu sur la **dernière** ligne de chaque log :
+
+| job | 5 derniers créneaux, dernière tentative |
+|---|---|
+| `imac-veille` | 77 · 102 · 103 · **100 ×3 tentatives** · 51 % |
+| `serafin-ph-veille` | 96 · 104 · 106 · 105 % |
+| `rbpp-pipeline` | 106 · 103 · 103 · **102 ×2** % |
+| `controle-livrables` | 100 · 101 · 100 · 114 · 100 % |
+| `ai-act-veille` | 100 · 100 · 101 · **104 ×2** · **105 ×2** % |
+| `neuropsychologie-lecon` | 111 · 101 · 99 · 101 % |
+| `muse-veille` | 112 · 101 · 109 · 106 % |
+
+Trois créneaux changent de verdict : **imac 20/12 de 34 % à 100 %**, **rbpp 21/12 de 46 à 102 %**, **ai-act 25/12 de 41 à 105 %**. Sur les **32 créneaux encore tracés, 26 sont à ≥ 99 %** — ce qui confirme, sur une fenêtre plus large, le régime consigné le matin même (« 23 des 31 runs à ≥ 100 % »).
+
+⛔ **Et c'est le défaut déjà consigné de ㊳ — « ㊳ devrait lire TOUTES les lignes `[mesure]` » — repayé dans ma propre mesure, le jour où je le citais dans la liste des pistes.**
+
+### ⑦ Non fait, et c'est une décision du propriétaire
+
+📌 **Aucun plafond n'est relevé dans ce geste.** La règle du 16/10 le demanderait (« un durcissement de prompt se paie, et le plafond doit suivre dans le même geste ») ; celle du 27/12 répond que *le coût suit le plafond*, mesuré quatre fois sur ce dépôt. Sept relèvements ne se décident pas sur un bloc qui vaut un dixième de tour, et la mesure du ⑥ dit que le problème de ces jobs n'est pas ce bloc : **il leur est antérieur d'un mois au moins**.
+
+📌 **Et le coût de la consignation dépasse celui de la chose consignée, il faut le dire** : `CLAUDE.md` gagne **+2 531 octets**, payés par les **SEPT** jobs à chaque session (règle du 26/12 : les instructions auto-chargées sont réécrites en entier à chaque compaction), soit **+17 717 octets de poids auto-chargé** contre **+8 730** de prompt. C'est pourquoi le récit est ici et non là-bas.
