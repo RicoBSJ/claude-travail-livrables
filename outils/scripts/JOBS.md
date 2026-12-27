@@ -13003,3 +13003,65 @@ Puis au harnais du runner : **17 scénarios · 24 mutations · exit 0, zéro `�
 
 ⛔ **Il ne répare ni le défaut ② ni le défaut ③ du soir** : le run **publie toujours lui-même** (`git commit` + `git push` dans son prompt), donc ce garde ne gouverne que la porte de `run_job.sh` ; et **㊳ reste aveugle à `livrables/controles/`**. Un run non prouvé peut encore se publier par son propre chemin, sans contradiction. ⚠️ **Ce correctif rend le garde juste, il ne le rend pas suffisant.**
 📌 **Et la piste supérieure reste ouverte** : `trace_tours.py` imprime **deux lignes plus haut** le nombre réel d'appels d'outil (**66** ce soir). Il mesure le **travail** et non la **dépense**, et il ne dérive pas avec le poids des consignes. Le brancher demanderait de lui faire rendre ce nombre sur une sortie lisible par le shell.
+
+---
+
+## 27/12/2026 — troisième geste : le garde lit les appels d'outil, et c'est la seule preuve qui ne dérive pas
+
+Suite immédiate du garde sur le coût. **Ordre reçu : brancher `trace_tours.py`. La mesure a fait mieux que confirmer l'intuition — elle a changé le rôle de la branche.**
+
+### ① Ce qui a été branché
+
+`trace_tours.py` gagne **`--appels <fichier>`** : il écrit au shell le nombre d'appels d'outil lu dans le transcript, et une **chaîne vide** quand il n'est pas mesurable. `run_job.sh` le lit dans `APPELS` et le garde a désormais **trois** preuves, dans cet ordre :
+
+| preuve | quand | verdict |
+|---|---|---|
+| **appels d'outil** `≥ APPELS_MINI` (12) | dès qu'elle est connue, **elle décide** | publie |
+| **appels d'outil** `< 12` | idem | **REFUSE** |
+| `TOURS_MINI` (7) **OU** `COUT_MINI` (1,00 $) | seulement si les appels sont **inconnus** | repli inchangé |
+
+### ② Le seuil est mesuré, et ce qu'un compte faible signifie aussi
+
+**37 transcripts appariés au CSV** (appariement par fenêtre d'horodatage, une seule tentative par transcript) :
+
+```
+comptes observés : 1 · 2 · 3 · 4 · 6 · 8   puis   16 · 17 · 19 · 24 · 26 · 28 · 36 · 50 · 51 · 64 · 66
+                                  ↑ BANDE VIDE (8 ; 16), facteur 2 ↑
+```
+
+Tout seuil choisi dedans rend les mêmes verdicts → **12**, au milieu.
+
+🔴 **Et la seconde mesure est celle qui compte : 21 des 25 sessions à ≤ 8 appels portent un appel `Agent`, et LES DIX-HUIT à 1-3 appels en portent TOUTES un.** Un compte faible ne veut donc pas dire « peu de travail », il veut dire **délégué** — interdit depuis le 26/12 — ou **mort tôt**. Les trois exceptions non déléguées (4 appels, `Bash` seul) sont des tentatives mortes en pleine acquisition.
+
+🟢 **D'où la capacité neuve, et c'est elle qui justifie la branche** : `imac-veille` du 29/11 22:01 a rendu **exit 0, 6,1721 $, 3 tours, UN appel d'outil (`Agent`)**. La branche du coût seule l'aurait **publié**. Avec les appels, il est **REFUSÉ**. Un run qui délègue n'a pas suivi sa consigne, et son livrable vient d'un sous-agent ayant reçu une réécriture lacunaire du prompt — ce que ce dépôt a mesuré le 26/12 (22 445 o de prompt, 6 512 à 7 449 transmis).
+
+### ③ Ce que cela coûte, et qui est dit au lieu d'être tu
+
+⚠️ **LA TRACE DEVIENT PORTANTE.** Jusqu'ici sa consignation disait *« elle n'écrit que dans le log et ne touche jamais à `$EXIT` »* (borne ⑱ de son témoin, 26/12). Son compte peut désormais faire **sortir en 7**. ⛔ **La LETTRE de ⑱ tient** — le bloc de trace ne contient toujours pas `EXIT=`, c'est le garde qui décide et la borne ㉑ du nouveau témoin le vérifie — **mais son ESPRIT change**, et c'est assumé plutôt que caché.
+🟢 **Son seul mode de panne est couvert par sa propre détection positive** : transcript introuvable, dossier absent, session inconnue → `appels()` rend **None**, `--appels` écrit une chaîne **vide**, le log **dit** « transcript introuvable … rien n'est mesuré », donc `APPELS` est **inconnu** et **aucun refus n'en découle**. ⛔ **Un zéro n'est jamais déduit d'une absence** — c'est la borne ⑱ du témoin, et elle doit être **ACCEPTÉE**.
+
+### ④ Pourquoi un témoin neuf à côté du runner, et c'est MESURÉ
+
+⛔ **`non_regression_runner.sh` ne peut PAS couvrir cette branche** : ses 17 scénarios tournent sur des dépôts jetables **sans transcript**, donc `APPELS` y est toujours inconnu et le garde retombe sur tours OU coût. **Mesuré : les 17 scénarios et les 24 mutations restent verts à l'identique après l'ajout de la branche.** Sans témoin dédié, elle serait **verte sur rien** — la règle du 26/10.
+
+**`non_regression/publication_appels.py` — 23 bornes, aucun réseau, aucun tiers, 1 s.** Le garde et les **trois constantes** sont **extraits** de `run_job.sh` puis exécutés ; le transcript est **FABRIQUÉ en `tempfile`** (un témoin ancré sur une session réelle périmerait à la purge des transcripts et bloquerait tous les pushs — six occurrences déjà payées). **Sept bornes doivent être ACCEPTÉES**, dont ⑥ (**16 appels mais 0,50 $** → publie quand même : la branche des appels ne doit pas être étranglée par le coût), ⑫ ⑬ (le repli intact), ⑯ (compte non numérique = inconnu), ⑱ (`None`, jamais 0). La **décisive est ⑨**, le délégué cher refusé, et elle ne tombe que sous le sabotage de la branche de refus.
+
+### ⑤ Sabotages
+
+| | sabotage | bornes qui tombent |
+|---|---|---|
+| S1 | `APPELS_MINI=2` (hors bande mesurée) | ② ⑧ ⑩ **⑪** |
+| S2 | la branche de **REFUS** désarmée | ⑧ **⑨** ⑩ |
+| S3 | `--appels` retiré de l'appel à la trace | **⑳** seule |
+| S4 | lot amputé | auto-test **exit 0** en lisant « 22/22 », **harnais exit 1** sur `ATTENDU_AP` |
+
+Chacun prouve d'abord qu'il a **modifié le fichier** (sha256 avant → après) avant qu'on lise le verdict, et les fichiers sont restaurés au **sha256 identique**. **⑨ et ⑳ tombent SEULES**, donc aucune n'est redondante (règle du 12/11). **⑪ ne tombe que sous S1** et **⑨ que sous S2** : les deux sabotages sont séparables.
+
+### ⑥ Mon défaut, dit par l'assertion et non par ma relecture
+
+🔴 **`RACINE` avait TROIS `parent` au lieu de quatre.** Le témoin vit dans `outils/scripts/non_regression/`, donc il lui en faut quatre pour atteindre la racine. L'assertion `assert (RACINE / "jobs_config.json").is_file()` a mordu **au premier lancement, avant toute mesure**. **C'est le bug déjà payé quatre fois dans ce dépôt** — `tolerance_page_morte.py` (23/10), `coherence_skill.py` (27/10), `controle_integrite_livrables.py` (11/11, puis reproduit dans son propre témoin une heure plus tard). **Sans l'assertion, le témoin aurait rendu un vert sur un périmètre vide**, ce qui est exactement ce qui s'est produit le 11/11.
+
+### ⑦ Ce que ce geste NE fait TOUJOURS PAS
+
+⛔ **Le run publie toujours lui-même** (`git commit` + `git push` dans son prompt), donc les trois preuves ne gouvernent que la porte de `run_job.sh`. ⛔ **Et ㊳ reste aveugle à `livrables/controles/`.** Les défauts ② et ③ du soir sont intacts : **le garde est maintenant juste et bien mesuré, il n'est toujours pas suffisant.**
+⚠️ **Et `COUT_MINI` reste dans le code avec sa dérive connue** : il ne sert plus que quand le transcript est introuvable, ce qui réduit son exposition sans la supprimer.

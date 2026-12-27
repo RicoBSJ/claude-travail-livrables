@@ -308,6 +308,45 @@ bloc_delegation () {
   return $DEL_KO
 }
 
+bloc_publication_appels () {
+  # 🆕 27/12/2026 — LE GARDE DE PUBLICATION DÉCIDE-T-IL SUR LES APPELS D'OUTIL RÉELS ?
+  # 🔴 Né du créneau controle-livrables du 27/12 20:20 : le JSON final rend num_turns=1
+  #    et duration_ms=2206 pour un run de 33 min, 72 appels d'API et 66 appels d'outil.
+  #    Le garde a refusé de publier un run COMPLET en inventant la cause.
+  # ⛔ POURQUOI CE BLOC EXISTE À CÔTÉ DU RUNNER, et c'est MESURÉ : les 17 scénarios de
+  #    non_regression_runner.sh tournent sur des dépôts jetables SANS transcript, donc
+  #    APPELS y est toujours inconnu et la branche retombe sur tours OU coût. Ils restent
+  #    verts à l'identique après l'ajout de la branche — elle serait verte sur rien
+  #    (règle du 26/10) si ce témoin n'existait pas.
+  # 📊 Seuil MESURÉ sur 37 transcripts appariés au CSV : comptes 1·2·3·4·6·8 puis
+  #    16·17·19·24·26·28·36·50·51·64·66 — la bande (8 ; 16) est VIDE, d'où 12 au milieu.
+  # 🔴 Et ce qu'un compte faible SIGNIFIE est mesuré : 21 des 25 sessions à ≤ 8 appels
+  #    portent un « Agent », et les 18 à 1-3 appels en portent TOUTES un. Un compte bas
+  #    veut dire « délégué » (interdit depuis le 26/12) ou « mort tôt », jamais « a
+  #    refait le travail ».
+  # ⚠️ ET CELA REND LA TRACE PORTANTE : jusqu'ici elle ne touchait jamais à $EXIT. Son
+  #    compte peut désormais faire sortir en 7. Son seul mode de panne est couvert par
+  #    sa détection positive — transcript introuvable → chaîne VIDE, donc INCONNU, donc
+  #    aucun refus ; un zéro n'est jamais déduit d'une absence.
+  local OUT="$CUR/publication_appels.txt" AP_KO=0 LU_AP
+  local ATTENDU_AP=23   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Garde de publication sur les appels d'outil (transcript FABRIQUÉ, aucun réseau, 1 s)"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/publication_appels.py" > "$OUT" 2>&1; then
+    tail -1 "$OUT"
+    LU_AP=$(sed -n 's/^[[:space:]]*[0-9]\{1,\}\/\([0-9]\{1,\}\) bornes du garde de publication sur les appels.*/\1/p' "$OUT")
+    if [ "${LU_AP:-0}" != "$ATTENDU_AP" ]; then
+      echo "  ✗ ${LU_AP:-0} borne(s) jouée(s), $ATTENDU_AP attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_AP à jour en disant pourquoi."
+      AP_KO=1
+    fi
+  else
+    grep -E '✗' "$OUT" | head -10
+    echo "  ✗ LE GARDE DE PUBLICATION SUR LES APPELS D'OUTIL NE TIENT PLUS."
+    AP_KO=1
+  fi
+  return $AP_KO
+}
+
 bloc_compteurs () {
   # 🆕 27/12/2026 — LES DEUX COMPTEURS VONT-ILS DANS LE LOG, OU DANS LE LIVRABLE ?
   # 🔴 Né d'une consigne qui existait DÉJÀ, dans les SEPT prompts, avec sa justification
@@ -2452,6 +2491,7 @@ bloc_convention_fiches || exit 1
 bloc_isolation_import || exit 1
 bloc_delegation || exit 1
 bloc_compteurs || exit 1
+bloc_publication_appels || exit 1
 bloc_trace || exit 1
 bloc_categories || exit 1
 

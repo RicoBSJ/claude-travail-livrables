@@ -160,13 +160,47 @@ def trace(ref, racine=RACINE):
     c, o, tot, gros, cons = mesure(lignes)
     return ligne_trace(c, o, tot, gros, cons, poids_consignes(racine)), alerte(c, o, gros)
 
+def appels(ref, racine=RACINE):
+    """Le nombre d'appels d'outil du transcript, ou None s'il n'est pas mesurable.
+
+    27/12/2026 — c'est la SEULE mesure directe du travail d'une tentative. Le JSON
+    final de claude -p rend num_turns, duration_ms et usage PER-SEGMENT : mesuré sur
+    le créneau controle-livrables du 27/12 20:20, il annonce « 1 tour · 2 206 ms »
+    pour un run de 33 min et 66 appels d'outil.
+    ⛔ None n'est JAMAIS zéro : c'est l'ABSENCE de mesure, et l'appelant doit la
+    traiter comme inconnue, jamais comme « rien n'a été fait »."""
+    p = chemin_transcript(ref, racine)
+    if p is None:
+        return None
+    with open(p, encoding="utf-8", errors="replace") as fh:
+        lignes = fh.readlines()
+    _, o, _, _, _ = mesure(lignes)
+    return sum(o.values())
+
 def main(argv):
     if not argv:
         print(__doc__.strip().splitlines()[-2].strip()); return 2
-    l, a = trace(argv[0])
+    # 27/12/2026 — « --appels <fichier> » rend le compte au SHELL, pour que le garde de
+    # publication de run_job.sh puisse en décider. La trace elle-même n'écrit toujours
+    # que dans le log et ne touche jamais à $EXIT ; c'est le garde qui décide.
+    cible = None
+    args = list(argv)
+    if "--appels" in args:
+        i = args.index("--appels")
+        if i + 1 >= len(args):
+            print("[trace] ⛔ --appels attend un chemin de fichier."); return 2
+        cible = args[i + 1]
+        del args[i:i + 2]
+    if not args:
+        print(__doc__.strip().splitlines()[-2].strip()); return 2
+    l, a = trace(args[0])
     print(l)
     if a:
         print("  %s" % a)
+    if cible is not None:
+        n = appels(args[0])
+        with open(cible, "w", encoding="utf-8") as fh:
+            fh.write("" if n is None else str(n))
     return 0
 
 if __name__ == "__main__":

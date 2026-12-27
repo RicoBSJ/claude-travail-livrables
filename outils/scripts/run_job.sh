@@ -141,6 +141,30 @@ TOURS_MINI=7
 #    rendre ce nombre au script sur une sortie lisible par le shell.
 COUT_MINI="1.00"
 
+# 🟢 27/12/2026 — ET LA PREUVE LA PLUS DIRECTE EST LE NOMBRE D'APPELS D'OUTIL, LU DANS LE
+# TRANSCRIPT PAR trace_tours.py --appels. Elle mesure le TRAVAIL et non la DÉPENSE, donc
+# elle ne dérive PAS avec le poids des consignes, contrairement à COUT_MINI ci-dessus.
+# Quand elle est disponible, elle DÉCIDE ; sinon on retombe sur tours OU coût.
+#
+# 📊 SEUIL MESURÉ SUR LES 37 TRANSCRIPTS APPARIÉS AU CSV, pas choisi : les comptes observés
+#    sont 1·2·3·4·6·8 puis 16·17·19·24·26·28·36·50·51·64·66. LA BANDE (8 ; 16) EST VIDE —
+#    tout seuil choisi dedans rend les mêmes verdicts, d'où 12, au milieu.
+#
+# 🔴 ET CE QU'UN COMPTE FAIBLE SIGNIFIE EST MESURÉ, PAS SUPPOSÉ : 21 des 25 sessions à
+#    8 appels ou moins portent un appel « Agent », et LES DIX-HUIT à 1-3 appels en portent
+#    TOUTES un. Un compte faible veut donc dire « délégué » — interdit depuis le 26/12 —
+#    ou « mort tôt », jamais « a refait le travail ». Les trois exceptions non déléguées
+#    (4 appels) sont des tentatives mortes en pleine acquisition.
+#
+# ⚠️ ET CELA REND LA TRACE PORTANTE, IL FAUT LE DIRE : jusqu'ici elle « n'écrivait que dans
+#    le log et ne touchait jamais à $EXIT » (règle du 26/12, borne ⑱ de son témoin). Son
+#    compte peut désormais faire sortir en 7. Le garde reste celui qui décide — la trace
+#    n'écrit qu'un nombre — mais la dépendance est réelle et assumée.
+# ⛔ SON SEUL MODE DE PANNE EST COUVERT PAR SA DÉTECTION POSITIVE : transcript introuvable
+#    ou dossier absent → elle écrit une chaîne VIDE et le DIT dans le log, donc APPELS est
+#    INCONNU et aucun refus n'en découle. Un zéro n'est jamais déduit d'une absence.
+APPELS_MINI=12
+
 # Plafond de coût par exécution (modifiable). Défaut 2 $, mais certains jobs
 # très lourds en sources (WebFetch + boucles WebSearch de repli) dépassent
 # régulièrement ce plafond → claude -p sort en erreur, les 3 tentatives
@@ -259,6 +283,7 @@ while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
   TOURS_F="$(mktemp -t claudejobtours)"
   SESSION_F="$(mktemp -t claudejobsession)"   # 26/12/2026 — identifiant de session, pour la trace
   COUT_F="$(mktemp -t claudejobcout)"       # 27/12/2026 — le coût, seul champ du JSON final qui soit CUMULATIF
+  APPELS_F="$(mktemp -t claudejobappels)"   # 27/12/2026 — les appels d'outil RÉELS, lus dans le transcript
   /usr/local/bin/claude -p "$PREAMBULE" \
     --permission-mode bypassPermissions \
     --add-dir "$PROJECT" \
@@ -353,12 +378,13 @@ PYEOF
   #    touche jamais à $EXIT (même règle que le recensement d'exécution, 12/11/2026).
   # ⛔ Et elle ne recopie AUCUN contenu : des noms d'outils et des tailles, rien d'autre.
   if [ -n "$SESSION" ] && [ -x "$PROJECT/outils/scripts/trace_tours.py" ]; then
-    "$PY" "$PROJECT/outils/scripts/trace_tours.py" "$SESSION" >> "$LOG" 2>&1 || true
+    "$PY" "$PROJECT/outils/scripts/trace_tours.py" "$SESSION" --appels "$APPELS_F" >> "$LOG" 2>&1 || true
   else
     echo "[trace] tours : non mesurés (identifiant de session ou script absent)." >> "$LOG"
   fi
+  APPELS="$(cat "$APPELS_F" 2>/dev/null)"
 
-  rm -f "$RAW" "$TOURS_F" "$SESSION_F" "$COUT_F"
+  rm -f "$RAW" "$TOURS_F" "$SESSION_F" "$COUT_F" "$APPELS_F"
 
   if [ "$EXIT" -eq 0 ]; then
     if [ "$ECHEC_ANTERIEUR" -eq 1 ]; then
@@ -370,6 +396,7 @@ PYEOF
       # en erreur et aurait fait tomber le cas dans la branche « succès »).
       case "$TOURS" in (''|*[!0-9]*) TOURS="" ;; esac
       case "$COUT" in (''|*[!0-9.]*) COUT="" ;; esac
+      case "$APPELS" in (''|*[!0-9]*) APPELS="" ;; esac
       # Deux preuves INDÉPENDANTES qu'une tentative a refait le travail. Il en suffit
       # d'UNE : les tours sont per-segment donc sous-estimés, le coût est cumulatif.
       TOURS_OK=0
@@ -377,7 +404,21 @@ PYEOF
       COUT_OK=0
       if [ -n "$COUT" ] && awk -v c="$COUT" -v m="$COUT_MINI" 'BEGIN{exit !(c+0 >= m+0)}'; then COUT_OK=1; fi
 
-      if [ "$TOURS_OK" -eq 1 ]; then
+      # 27/12/2026 — les appels d'outil DÉCIDENT quand ils sont connus : seule mesure
+      # directe du travail. Inconnus, on retombe sur tours OU coût.
+      if [ -n "$APPELS" ] && [ "$APPELS" -ge "$APPELS_MINI" ]; then
+        echo "[retry] ✅ Succès à la tentative $ATTEMPT — $APPELS appel(s) d'outil mesurés dans le transcript" >> "$LOG"
+        echo "[retry]    (plancher $APPELS_MINI), donc cette tentative a bien refait le travail." >> "$LOG"
+        echo "[retry]    ⚠️ Le « ${TOURS:-?} tour(s) » du JSON final est per-segment : ne pas le lire comme une mesure du run." >> "$LOG"
+      elif [ -n "$APPELS" ]; then
+        SUSPECT_PARTIEL=1
+        echo "[retry] ⛔ FAUX SUCCÈS À LA TENTATIVE $ATTEMPT — $APPELS appel(s) d'outil seulement, sous le plancher de $APPELS_MINI." >> "$LOG"
+        echo "[retry]    C'est la mesure DIRECTE du travail, elle prime sur les tours et sur le coût (${COUT:-?} \$)." >> "$LOG"
+        echo "[retry]    Mesuré sur 37 transcripts : un compte aussi bas signifie une DÉLÉGATION à un sous-agent" >> "$LOG"
+        echo "[retry]    (interdite depuis le 26/12) ou une mort précoce. Lis la ligne [trace] ci-dessus." >> "$LOG"
+        echo "[retry] 👉 RIEN N'EST PUBLIÉ. Relire le livrable du jour, le compléter ou le supprimer," >> "$LOG"
+        echo "[retry]    puis rejouer : bash outils/scripts/rattrapage_jobs.sh $JOB_ID" >> "$LOG"
+      elif [ "$TOURS_OK" -eq 1 ]; then
         echo "[retry] ✅ Succès à la tentative $ATTEMPT (régénération complète : $TOURS tours)." >> "$LOG"
       elif [ "$COUT_OK" -eq 1 ]; then
         # 27/12/2026 — le cas qui a coûté un créneau : tours faux, coût juste.
