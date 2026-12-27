@@ -12861,3 +12861,84 @@ Provenance : paragraphe « 26/10/2026 — UN PUSH QUI DÉCLENCHE --complet… »
 Provenance : paragraphe « Faisceau de certificats — 18/10/2026 » de la section « Calibrage » de `CLAUDE.md`. Texte verbatim :
 
 🔐 **Faisceau de certificats — 18/10/2026.** `ca_bundle.py` reconstruit `logs/.ca_bundle.pem` (gitignoré, **201 certificats** = racines de brew + l'intermédiaire versionné dans `outils/scripts/ca/`), que `aspirer.py` et `controle_attributions.py` passent en `--cacert`. Sans lui, **toute page `has-sante.fr` était « NON LUE »** : le serveur omet son intermédiaire (certificat réémis le 8/10/2026) et le magasin d'Apple (août 2025, 128 certificats) n'a pas la racine Sectigo R46. ⛔ **Le magasin de confiance de la machine n'est PAS modifié — et ne doit pas l'être** : rien n'est désactivé, la validation complète jusqu'à une racine publique est préservée. L'`import` est sous `try` → sur une machine sans faisceau, les scripts retombent sur le magasin système. Balayage des 415 hôtes : **0 régression, 3 gains**, 62 documents concernés, `--complet` **exit 0 / 0 bloquant**. ⚠️ **`WebFetch` ne peut pas recevoir `--cacert`, et c'est MESURÉ le 18/10** : il rend « unable to verify the first certificate » sur `has-sante.fr`, là où `curl --cacert <faisceau>` rend **200** et `aspirer.py` rend **200 / 76 620 octets / 6 595 caractères**. 🟢 **`rbpp-pipeline` est corrigé en conséquence le 18/10** : son prompt porte la signature de l'erreur et la voie qui marche — `aspirer.py` pour une **page**, `curl --cacert` (chemin obtenu en appelant `ca_bundle.chemin()`) pour un **PDF**, `WebSearch` inchangé puisqu'il ne passe pas par notre pile TLS. Les deux commandes ont été **rejouées verbatim** depuis le prompt. ⛔ Et l'interdiction est écrite dans le prompt : **jamais `-k` ni `--insecure`**, et **jamais de ⛔ « page inaccessible » sans avoir essayé `aspirer.py`** — ce serait une semaine creuse déclarée à tort. Détail et procédure de vérification : `outils/scripts/ca/README.md`. 🆕 **20/10/2026 — LE FAISCEAU EST PORTÉ AUX NEUF PROMPTS, ET CE N'ÉTAIT PAS COSMÉTIQUE.** Les neuf prescrivaient la même vérification obligatoire avant publication — `curl -s -o /dev/null -w "%{http_code}" -L --max-time 20 -A "Mozilla/5.0" "URL"` — **sans le faisceau**, et six prescrivaient aussi la mesure du texte utile. Mesuré sur une page HAS saine : la commande d'avant rend **000** (`curl` exit 60), celle d'après **HTTP 200** et **26 683 caractères** de texte utile. 🔴 **Un 000 ne veut pas dire que la page est morte** : chaque prompt lit ce code dans une table de traitement qui l'écarte, donc une source valide était **jetée à tort** — et `hypnose-lecon` a `has-sante.fr` en source n°4 de sa liste. Les neuf portent désormais le `CA=$(…ca_bundle.chemin()…)`, le `--cacert "$CA"` sur les deux commandes prescrites, l'interdiction de `-k`/`--insecure`, et la lecture bornée par `lire_page.py`. **+15 809 octets de prompt au total (~1 970 par prompt)** ; aucun plafond ne bouge, et c'est mesuré : le plus tendu des neuf est `stoicisme-lecon` à **68 % de 3,00 $**, soit 0,96 $ de marge, et **le port est une consigne de lire MOINS**. Garde au harnais : tout prompt qui appelle `aspirer.py` doit prescrire `lire_page.py --autour` — **9/9 aujourd'hui**, et deux sabotages le confirment. 🔴 **26/10/2026 — ET LE 18/10 N'ÉTAIT PAS UN CAS ISOLÉ : `cnsa.fr` A LE MÊME DÉFAUT, AVEC UN AUTRE ÉMETTEUR, ET LE MODULE N'ACCEPTAIT QU'UN SEUL MAILLON.** Certificat réémis le **14/10/2026**, **chaîne intermédiaire absente**, **un seul certificat présenté**, `curl` **60 avec ET sans** le faisceau — donc le défaut n'est pas le nôtre — sur **5 adresses dans 38 documents** de la série SERAFIN-PH, dont quatre passées de **200 à 000 en vingt-quatre heures**. Mais l'émetteur est `Sectigo **Qualified** Website Authentication CA R39` (certificat qualifié eIDAS, filiale espagnole) et non `Public Server Authentication CA OV R36` : le maillon du 18/10 **ne pouvait rien**, et c'est mesuré — `error 20, unable to get local issuer certificate`. 🟢 **La racine R46 suffit aux deux** et était déjà au faisceau (vérifié par **extraction de chaque certificat**, jamais au `grep`), donc **rien de neuf n'entre dans la confiance** : la chaîne est validée ENTIÈREMENT, le magasin du système n'est pas touché, aucun `-k`. 🔴 **ET LE DÉFAUT DU MODULE EST CELUI QUI COMPTE : `ca_bundle.py` PORTAIT UN CHEMIN DE FICHIER EN DUR.** Déposer un second `.pem` dans `ca/` et s'arrêter là **n'aurait eu aucun effet, et rien ne l'aurait dit** — pas d'erreur, pas d'avertissement : le faisceau se reconstruit sans lui, et les pages restent « NON LUES », c'est-à-dire **indiscernables d'une citation absente**. Le module charge désormais **tous** les `.pem` de `ca/` par `intermediaires()` ; faisceau **201 → 202**. 🛡 **Garde au harnais, bloc `0 octies`, tous les modes, aucun réseau, aucun tiers — donc il ne peut PAS périmer sur la panne d'un site**, contrairement aux témoins qui ont bloqué TOUS les pushs les 15, 22 et 23/10 : 6 bornes dont **③ compte du faisceau = brew + TOUS les `.pem`** et **④ chaque `.pem` est dedans, et la borne le NOMME** — les deux ne sont pas redondantes, un `.pem` échangé contre un autre garderait le compte juste. ⑤ et ⑥ exercent le **vrai** `intermediaires()` sur une arborescence fabriquée en `tempfile`, et `ATTENDU_CA=6` garde le lot contre son amputation. Sabotage `inters[:1]` — le défaut d'avant — : ③ et ④ ✗, **exit 1**, fichier restauré au sha256 identique. 🔴 **ET LE CORRECTIF NE REND PAS LES PAGES LISIBLES : LE TLS EST RÉPARÉ, LE SERVEUR EST EN PANNE.** `https://www.cnsa.fr/` rend désormais **200** — la preuve que le maillon travaille — mais les cinq pages citées rendent **HTTP 500** (Drupal derrière Varnish, 67 octets, **identique avec notre UA, un UA Chrome complet et aucun UA**). ⚠️ Cette panne était **invisible derrière l'échec TLS**, qui survient avant toute réponse HTTP : elle n'est pas causée par le correctif, elle est **révélée** par lui — et un **second point de vue** le confirme, l'Internet Archive ayant `/actualites` à **200 le 17/10**. 📊 **Le gain n'est donc pas cosmétique** : les 5 adresses passent de `TLS` à `PANNE`, c'est-à-dire de « notre pile ne sait pas valider, donc on ne sait rien » à « le serveur de la CNSA est en panne » — le premier verdict fait écarter une source valide en silence, le second est un fait sur lequel on peut agir ou qu'on peut **dire**. **Ne jamais lire un échec de validation TLS comme une panne du serveur, ni l'inverse : ce sont deux couches, et seule la première est de notre ressort.**
+
+---
+
+## 27/12/2026 — la relance de `controle-livrables` sous le plafond de 6,00 $ : le travail a abouti, et TROIS gardes ont manqué leur cible
+
+Relance ordonnée le soir même du relèvement de 4,00 à 6,00 $. **Le job a fait son travail en entier, sous son plafond — et il a été publié par un chemin qu'aucun garde ne surveille, pendant que `run_job.sh` annonçait le contraire.**
+
+### ① Un rattrapage de ce job demande DEUX gestes, pas un — mesuré avant de lancer
+
+⛔ **L'Étape 1 du prompt dédoublonne SUR LE JOUR MÊME** (`ls -t livrables/controles/ | grep controle-livrables` contre `date +%Y-%m-%d`). Le `.docx` du run mort de 11h37 étant encore sur le disque, la relance aurait rendu `⏭️ Contrôle déjà effectué aujourd'hui` en ~3 tours. ⛔ **Et une seconde cause, indépendante, l'aurait tuée aussi** : `.echec_controle-livrables` posée à 11:38 arme `TOURS_MINI=7`, donc ce faux succès serait sorti en **exit 7**. **Le créneau aurait été perdu deux fois pour deux raisons sans rapport.** 🟢 Le livrable du run mort a donc été **DÉPLACÉ** (pas supprimé) au scratchpad avant le lancement. **La séquence est : écarter le livrable, puis relancer.**
+
+### ② Le verdict : exit 7, et c'est un FAUX ÉCHEC
+
+| | log `[mesure]` | transcript dédupliqué par `requestId` |
+|---|---|---|
+| Tours / appels | **1 tour · 2 206 ms** | **72 appels d'API · 66 appels d'outil** (Bash×64, Write×1, Read×1) |
+| Compactions | — | **4**, dont **6 ré-amorçages** (`cache_creation > 50 000`) |
+| Jetons | in 3 · out 22 · cache-read 143 416 | in 88 · out 18 580 · **cache-read 9 691 054** · cache-write 439 868 |
+| Coût | **5,4372 $ / 6,00 $ = 91 %** | réconcilié à ~−12 % (écart imputable aux agents de compaction, **non ventilé**) |
+| Durée réelle | — | **33 min** (20:20:40 → 20:53:56) |
+
+🟢 **C'est le PREMIER créneau complet de la série depuis cinq semaines, et il est SOUS son plafond** — contre 100 · 101 · 100 · 114 · 100 % aux cinq précédents. Le relèvement a produit l'effet attendu : le run est allé au bout de ses vérifications. **Et il n'a pas consommé tout ce qu'on lui a donné** — 91 %, là où le dépôt avait mesuré quatre fois que *le coût suit le plafond*.
+🟢 **Zéro `Agent`** — troisième créneau consécutif sous l'interdiction de déléguer, après `imac` et `controle-livrables` du matin.
+🟢 **Les quatre contrôles prescrits ONT tourné**, ce qui manquait au run de 11h03 : `controle_attributions.py`×10 (8/8, 0 bloquant), `controle_decompte.py` (6/6 COHÉRENT), `controle_edition_precedente.py` (6/6 exit 0), `controle_faits_imac.py`×2 (0 contradiction de grille M6), plus `extract_docx.py`×13 et le harnais `--complet` (**0 bloquant · 834 livrables · 342 docs**).
+
+### ③ DÉFAUT N°1 — `TOURS_MINI` a refusé sur un COMPTE DE TOURS FAUX, et son message invente la cause
+
+Le JSON final rend `num_turns: 1` et `duration_ms: 2206` : il ne mesure que **le dernier segment** de la session, pas le run. `TOURS_MINI=7` a donc lu « 1 tour » et imprimé :
+
+> `[retry] ⛔ FAUX SUCCÈS À LA TENTATIVE 1 — 1 tour(s), sous le plancher de 7.`
+> `[retry]    celle-ci s'est arrêtée sur un garde-fou (doublon) sans rien regénérer.`
+
+🔴 **Les deux phrases sont fausses** : le run a regénéré la note entière (17 248 o, écrite à 20:49) après 66 appels d'outil. ⛔ **C'est EXACTEMENT la règle du 23/11 de ce dépôt, toujours non corrigée** — *un garde peut avoir raison de retenir et tort sur la cause, et c'est le COÛT qui tranche, pas le nombre de tours*. Les chiffres le disent encore : une sortie sur doublon coûte **0,1541 $**, celle-ci **5,4372 $** — **facteur 35**, là où le nombre de tours ne sépare que d'un cran. Le garde dispose des deux mesures dans le même log et lit la mauvaise.
+📌 **Piste bornée, non faite** : faire décider `TOURS_MINI` sur le **coût** (ou sur le décompte d'appels d'outil que `trace_tours.py` imprime **deux lignes plus haut**, à la ligne 13 du log), et non sur `num_turns`.
+
+### ④ DÉFAUT N°2 — le garde de publication ne gouverne QUE le chemin de `run_job.sh`, et le run publie par un autre
+
+```
+20:53:17  le RUN fait  git commit -m "feat(controles): note de controle-livrables du 27/12/2026"
+20:53:20  le RUN fait  git -c core.sshCommand='ssh -o ServerAliveInterval=20 …' push
+20:53:56  run_job.sh   ⛔ PAS DE PUBLICATION — exit 0 non prouvé après un échec
+20:53:56  run_job.sh      Le travail éventuellement produit reste sur le disque, non committé.
+```
+
+🔴 **Les deux dernières lignes sont fausses de 39 secondes** : le commit `32ad7c5` est **poussé** (`local = distant`), auteur `Claude <claude@anthropic.com>`, et il porte le `.docx`. ⛔ **`TOURS_MINI` ne protège donc RIEN sur ce job** : il empêche `run_job.sh` de committer, alors que le prompt fait committer et pousser le run lui-même. **Un garde qui surveille une porte pendant qu'une autre est ouverte n'est pas un garde** — même classe que le `GIT_DIR` du 27/10 et que les neuf témoins hors catégorie du 11/11.
+🟢 **Et la publication n'est pas illégitime au fond** : les quatre contrôles et le harnais complet sont verts, `controle_integrite_livrables.py` rend **835 suivis · 0 divergence**, le document s'ouvre. Ce qui est cassé est le **garde**, pas le livrable.
+⚠️ **Mais le dépôt porte désormais un livrable publié dont le log dit `code de sortie : 7` et dont une marque d'échec est posée** : toute correction future de ce `.docx` se heurtera à ㊳ — si ㊳ le voyait, ce qui est le défaut n°3.
+
+### ⑤ DÉFAUT N°3 — ㊳ est STRUCTURELLEMENT AVEUGLE à `livrables/controles/`
+
+`controle_livrable_du_job.py` rend sur cette note une **sortie vide, exit 0**. Sa table n'attribue que **7 dossiers**, tous de la config, et `controles` n'y est pas :
+
+```
+table : 7 dossier(s) attribué(s) — 7 de la config, 0 de job(s) supprimé(s), 15 hors de portée
+```
+
+⛔ **La cause est la FORME du champ `livrable`** : `livrables/controles/YYYY-MM-DD_controle-livrables.docx` ne porte **aucun dossier de troisième niveau**, là où la table extrait `sources/veille/<dossier>/` et `livrables/lecons/<dossier>/`. **La note qui audite tous les autres livrables est le seul livrable que l'audit ne voit pas.** 🔴 **Et c'est ce qui a laissé la publication de ce soir passer sans contradiction** : ni `run_job.sh` (contourné), ni ㊳ (aveugle). 📌 **Piste bornée, non faite** : faire tomber un champ `livrable` sans troisième niveau sur le **dossier parent** (`controles`), ou le **DIRE** dans `--table` au lieu de le laisser hors de portée en silence.
+
+### ⑥ Les deux compteurs : ÉCRITS, et perdus en route — première mesure en production du bloc du jour
+
+Le bloc porté aux sept prompts cet après-midi nomme le destinataire : *« le DERNIER MESSAGE que tu écris, celui que `claude -p` rend et que `run_job.sh` recopie dans son log »*. 🟢 **Le run l'a honoré** — il a écrit son récapitulatif avec les deux lignes :
+
+```
+🔗 Liens : 85 testés · 61 lus · 24 non lus (codes : 403×20 · timeout/28×2 · 202×2 · 503×1)
+👤 Noms propres : non exécuté (hors périmètre controle-livrables — attributions seules, pas de sondage réseau dédié)
+```
+
+🔴 **Et le log n'en porte AUCUNE TRACE : 27 lignes, 2 382 octets, zéro occurrence des deux libellés.** Le récapitulatif est le message **13 sur 18** : **cinq messages ont été écrits après lui**, tous des réponses à des **notifications de tâches de fond** — le run avait lancé le harnais `--complet` en arrière-plan à son Étape 2, comme son prompt le prescrit. Le dernier message rendu par `claude -p`, donc recopié au log, est :
+
+> `Toujours l'ancienne session. Job terminé, rien à faire.`
+
+⛔ **La consigne est juste et le mécanisme la trahit** : « le dernier message que tu écris » n'est pas le dernier message de la **session** dès qu'une tâche de fond se réveille après. Le run ne contrôle pas ce moment. **Ce n'est donc pas un défaut d'obéissance, et il faut le dire : le bloc du 27/12 est honoré, et son destinataire reste hors de portée.** 📌 **Piste bornée, non faite** : faire recopier au log le dernier message **non vide de substance**, ou le message portant `🔗 Liens`, plutôt que le dernier message tout court.
+⚠️ **Et le second compteur n'est pas un décompte** : `👤 Noms propres : non exécuté (hors périmètre)`. Le run **déclare** sa portée au lieu de compter — ce qui est honnête, et ce qui signifie que la ligne n'est pas comparable d'un job à l'autre.
+
+### ⑦ Mon propre défaut de mesure, dit par un code de sortie impossible
+
+🔴 **Ma première vérification de ㊳ s'écrivait `… | tail -8` suivi de `$?` : j'ai lu le code de `tail`, pas celui du contrôle.** C'est le piège consigné dans `CLAUDE.md` depuis le 15/10 — *un garde qui ne fait pas sortir en 1 est décoratif*, `cmd | tail -1` teste le code de `tail` —, repayé dans la vérification même d'un garde. Refait sans tuyau : `exit 0` confirmé, mais **sortie vide**, ce qui est le vrai signal et m'a conduit au défaut n°3. **Un verdict vide accompagné d'un exit 0 n'est pas un acquittement : c'est une question qui n'a pas été posée.**
+
+### ⑧ Ce que cette mesure NE dit pas
+
+⛔ **Elle ne départage pas les deux leviers actionnés le 26 et le 27/12** : l'interdiction de déléguer et l'allègement des consignes ont été posés à un jour d'intervalle, et ce run est le premier créneau complet sous les deux. Un succès ne prouve pas lequel a porté. ⚠️ **Et un seul créneau ne fait pas une trajectoire** : les 91 % de ce soir sont une mesure, pas une marge acquise — le dépôt a mesuré **quatre fois** que *le coût suit le plafond*. ⛔ **Ne pas conclure que 6,00 $ est le bon plafond avant le créneau du dimanche 03/01/2027**, qui sera le premier à tourner sans marque d'échec et sans mon intervention.
