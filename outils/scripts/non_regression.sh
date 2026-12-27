@@ -308,6 +308,52 @@ bloc_delegation () {
   return $DEL_KO
 }
 
+bloc_compteurs () {
+  # 🆕 27/12/2026 — LES DEUX COMPTEURS VONT-ILS DANS LE LOG, OU DANS LE LIVRABLE ?
+  # 🔴 Né d'une consigne qui existait DÉJÀ, dans les SEPT prompts, avec sa justification
+  #    (« C'est la seule trace que le log gardera de ce contrôle »), et qui est honorée
+  #    à 3 % : sur les 32 créneaux encore tracés dans logs/, UN SEUL porte les lignes
+  #    « Liens » et « Noms propres » dans le LOG — neuropsychologie du 15/12 — et VINGT
+  #    les portent dans le LIVRABLE. Mesuré, pas supposé.
+  # 🔴 La cause est un MOT, pas une négligence : « récapitulatif » nomme à la fois le
+  #    dernier message du run et une section du livrable. L'édition iMac du 27/12 a créé
+  #    une section « Récapitulatif d'exécution du job » dans le .docx et y a mis les deux.
+  # ⛔ Conséquence mesurée : controle_livrable_du_job.py lit le LOG, jamais le livrable
+  #    — le seul créneau qui a visé juste est le seul pour lequel il a imprimé un
+  #    décompte au lieu de son « pas de décompte de liens ».
+  # ⛔ On exige le LITTÉRAL, pas l'effet : le prouver demanderait claude -p et du réseau.
+  local OUT="$CUR/compteurs_au_log.txt" CPT_KO=0 LU_CPT
+  local ATTENDU_CPT=27   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Compteurs au log du run (prompts FABRIQUÉS, aucun réseau, 0,1 s)"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/compteurs_au_log.py" --autotest > "$OUT" 2>&1; then
+    tail -1 "$OUT"
+    LU_CPT=$(sed -n 's/^[[:space:]]*[0-9]\{1,\}\/\([0-9]\{1,\}\) bornes des compteurs au log.*/\1/p' "$OUT")
+    if [ "${LU_CPT:-0}" != "$ATTENDU_CPT" ]; then
+      echo "  ✗ ${LU_CPT:-0} borne(s) jouée(s), $ATTENDU_CPT attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_CPT à jour en disant pourquoi."
+      CPT_KO=1
+    fi
+  else
+    grep -E '✗' "$OUT" | head -10
+    echo "  ✗ LE GARDE DES COMPTEURS NE TIENT PLUS."
+    CPT_KO=1
+  fi
+  # ⛔ Le VERDICT RÉEL est appelé — « une alerte que personne ne lit n'existe pas »
+  #    (27/10) — mais il est NON BLOQUANT, et c'est une portée, pas une prudence vague :
+  #    seul imac-veille porte le bloc (ordre du 27/12), donc il rend 6 écarts. Refuser
+  #    tous les pushs pour six prompts que personne n'a ordonné de corriger punirait le
+  #    document qui passe (14/10). Le jour où les six autres le portent, retirer le
+  #    « || true » et mettre CPT_KO=1 dans la branche else suffit à le rendre bloquant.
+  env -i $PY "$ROOT/outils/scripts/non_regression/compteurs_au_log.py" > "$OUT.reel" 2>&1 || true
+  tail -1 "$OUT.reel"
+  # ⚠️ on NOMME les prompts, on ne compte pas les LIGNES : chaque prompt manquant en
+  #    produit CINQ (une par exigence), donc un « grep -c » annonçait 30 pour 6 prompts
+  #    — un décompte qui dit autre chose que ce qu'il annonce.
+  sed -n 's/^  ⛔ \([a-z0-9-]*\) :.*/\1/p' "$OUT.reel" | sort -u | tr '\n' ' ' \
+    | sed 's/^/  ⚠️ prompts encore à porter : /;s/ $/\n/'
+  return $CPT_KO
+}
+
 bloc_trace () {
   # 🆕 26/12/2026 — CE QU'UNE TENTATIVE DE `claude -p` A RÉELLEMENT FAIT.
   # 🔴 Né d'un diagnostic qui a démenti l'hypothèse sur laquelle j'avais DÉJÀ agi : les
@@ -2394,6 +2440,7 @@ bloc_coffre || exit 1
 bloc_convention_fiches || exit 1
 bloc_isolation_import || exit 1
 bloc_delegation || exit 1
+bloc_compteurs || exit 1
 bloc_trace || exit 1
 bloc_categories || exit 1
 

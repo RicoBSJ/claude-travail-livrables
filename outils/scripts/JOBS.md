@@ -12578,3 +12578,80 @@ Le créneau de **08:03** est le **premier à aboutir depuis le 29/11** : `subtyp
 - Faire lire à `controle_faits_imac.py` le stockage **dans les runs suivant le libellé**, et non dans le libellé seul — c'est la correction qui le rendrait actif sur un tableau cellule-par-cellule, et la mesure du coût (faux positifs par recollage de lignes) reste à faire sur les 342 documents.
 - Porter au prompt l'exigence que `🔗` et `👤` soient dans le **récapitulatif du run** et non seulement dans le livrable — sans quoi ㊳ bis restera inerte, troisième semaine de suite. ⚠️ *Une consigne écrite dans une fiche n'est pas un garde* (21/11), et ce point est dans la fiche depuis le 13/12.
 - Donner à `murs_lus.py` un second motif : **✅ sur une adresse que le document lui-même déclare en 403 ailleurs dans la même liste** — ici deux pages Fnac cochées dans la liste qui déclare un 403 Fnac.
+
+---
+
+## 27/12/2026 — les compteurs au log : une consigne écrite partout, justifiée, et honorée à 3 %
+
+**Ordre reçu** : *« porte l'exigence des compteurs au prompt imac »* → mesurer l'incident, borner la règle, valider dans les deux sens sous `env -i`, câbler un témoin avec exigence de ligne, consigner.
+
+### ① Le point de départ était faux, et la mesure l'a dit en trois minutes
+
+L'audit de la fiche du matin avait relevé que ㊳ bis était **inerte** : `🔗` et `👤` à **0 occurrence dans le log** et **1 chacune dans le `.docx`**. J'ai reçu l'ordre comme « la consigne manque au prompt ». 🔴 **Elle ne manquait pas.** Les **SEPT** prompts la portent — `3 × 🔗` et `1 × 👤` chacun — depuis le 20/10 et le 31/10, et l'un des deux passages écrit même sa raison : *« C'est la seule trace que le log gardera de ce contrôle, exactement comme la ligne `🔗 Liens` »*. **Il n'y avait rien à porter : il y avait un destinataire à désambiguïser.**
+
+### ② La mesure qui a tout décidé : 32 créneaux, 1 au bon endroit
+
+| | |
+|---|---|
+| Créneaux encore tracés dans `logs/` | **32** |
+| Compteurs dans **le LOG** | **1** — `neuropsychologie-lecon` du 15/12 |
+| Compteurs dans **le LIVRABLE** | **20** |
+| Nulle part | 11 |
+
+🟢 **Et le seul créneau qui a visé juste prouve que le mécanisme est sain** : c'est le seul pour lequel `controle_livrable_du_job.py` a imprimé `🔗 2026-12-15_lecon-neuropsychologie_06_… : 5 testé(s) · 5 retenu(s) · 0 écarté(s)` au lieu de son `○ le récapitulatif de son run ne dit pas combien d'URL ont été testées`. **Les runs FONT le travail et ÉCRIVENT les compteurs ; ils les écrivent ailleurs.**
+
+🔴 **La cause est un MOT.** Le prompt dit *« ton récapitulatif de fin »*. L'édition iMac du 27/12 a créé dans le `.docx` une section intitulée **« Récapitulatif d'exécution du job »** et y a mis les deux lignes. Le mot nomme à la fois le dernier message du run et une section du livrable — et le prompt ne tranchait pas. ⛔ **Écrites dans le `.docx`, les deux lignes sont visibles du LECTEUR et invisibles du CONTRÔLE**, qui lit le log.
+
+### ③ Le bloc versé — portée tenue à l'ordre reçu
+
+**+1 455 octets au seul prompt `imac-veille`** (53 734 → 55 189 o). Il nomme le destinataire **sans employer le mot ambigu** — *« le DERNIER MESSAGE que tu écris, celui que `claude -p` rend et que `run_job.sh` recopie dans son log »* —, exclut le `.docx`, nomme `controle_livrable_du_job.py` comme lecteur, **autorise explicitement la répétition dans le livrable** (sans quoi l'exigence se lirait « retire-les du document », ce que le lecteur humain perdrait) et se déclare **un FAIT sans appel d'outil**.
+
+🟢 **Garde par SOUSTRACTION, dans l'espace du JSON** (règle du 02/12) : retirer exactement le bloc échappé rend le fichier d'avant **au sha256 identique** (`0491122272f91104`), **63 → 63 lignes** — le fichier n'a donc **pas été reformaté** —, `imac-veille` est le **seul** job modifié, l'ordre des jobs et les clés de premier niveau sont intacts, et le JSON reparse.
+
+### ④ `non_regression/compteurs_au_log.py` — 27 bornes, aucun réseau, aucun tiers, 0,1 s
+
+⛔ **On exige le LITTÉRAL** : prouver qu'un run écrit les lignes au bon endroit demanderait `claude -p`, du réseau et un plafond. ⛔ **Les exigences sont POSITIVES** : on ne teste **pas** l'absence de `.docx` ni du mot « récapitulatif », que le prompt, le témoin et cette section écrivent tous les trois pour en parler. ⛔ **Le prédicat est STRUCTUREL** — « tout prompt qui prescrit la ligne `🔗 Liens :` », 7 sur 7 — et la borne ④ l'exige sur un id **FABRIQUÉ** qui n'existe pas au dépôt : c'est elle, et elle seule, qui interdit de revenir à une liste. ⛔ **La fenêtre est STRUCTURELLE** : du titre `## 🔗 DÉCOMPTE DES LIENS` au prochain `## `.
+
+**Six bornes doivent être ACCEPTÉES** : ③ un prompt hors prédicat n'est pas accusé et **est compté** · ⑤ une config sans prompt du prédicat le **DIT** au lieu de rendre un vert muet · ⑫ un prompt du prédicat **sans la section** le dit en **une** ligne au lieu d'en accuser cinq · ⑬ 5 200 caractères insérés **dans** la section ne la font pas tomber · ⑮ la seconde ligne, **PRÉVENTIVE et dite telle** (les 7 prompts la portent) · ⑱ `imac-veille` est conforme.
+
+🧪 **Sept sabotages, sept refus**, chacun prouvant d'abord qu'il a modifié le fichier (sha256 avant → après) et restauré au **sha256 identique** :
+
+| Sabotage | Ce qui tombe |
+|---|---|
+| S1 lot amputé | auto-test **exit 0** en lisant « 25/25 », harnais **exit 1** sur `ATTENDU_CPT` |
+| S2 prédicat redevenu une **liste d'ids** | **13 bornes**, dont ④ la décisive |
+| S3 `section()` élargie au prompt entier | ⑪ et ⑭ |
+| S4 exigence `DEST` désarmée | ⑥, ⑪ et ⑯ |
+| S5 dérive du **libellé** de la ligne de compte | **⑳ SEULE**, `lu=''` |
+| S6 le bloc retiré du prompt imac **réel** | ⑱ **seule** · verdict réel 6 → **7 écarts** |
+| S7 fenêtre **EN DUR** de 1 000 caractères | ⑪, ⑬, ⑭ et ⑱ |
+
+### ⑤ Trois défauts à moi, aucun trouvé par la relecture
+
+🔴 **① Mon sabotage S6 faisait PLANTER le témoin.** La borne ⑱ passait une **liste** en `detail`, et `" — " + detail` lève `TypeError` : refus obtenu, mais **exit 1 avec ZÉRO `✗`**, donc la borne qu'il devait prouver ne se voyait **pas** mordre. C'est *« un sabotage qui fait planter la cible masque le garde qu'il teste »* (12/11) **et** *« le libellé d'une borne ne calcule rien »* (06/12), les deux dans la même ligne. 🟢 `borne()` **coerce** désormais son `detail` en chaîne, et S6 rejoué rend `25/26` en **nommant** ⑱.
+
+🔴 **② Ma borne ⑬ NE POUVAIT PAS ÉCHOUER, et c'était une borne RECOPIÉE.** Je l'avais reprise de `delegation_interdite.py`, où `section()` part de l'**octet 0** du prompt — là, 4 800 caractères insérés en tête comptent vraiment. Ici la fenêtre est ancrée **AU TITRE** : une insertion **avant** le titre lui est **immunisée par construction**. Le sabotage S7 l'a dit en ne la faisant pas tomber. 🟢 L'insertion tombe désormais **là où la fenêtre regarde** — entre le titre et le bloc — et son **préalable prouve la troncature** (`71 occurrences sur 400` survivent au millier de caractères). ⚠️ **Une borne juste pour un point d'ancrage est fausse pour un autre : on ne recopie pas une borne, on la refait sur SON ancrage.**
+
+🔴 **③ Ma ligne du harnais comptait les LIGNES et annonçait des PROMPTS.** `grep -cE '^  ⛔'` imprimait `prompts encore à porter : 30` pour **6** prompts, chacun manquant **cinq** exigences. 🟢 Elle les **NOMME** désormais : `ai-act-veille controle-livrables muse-veille neuropsychologie-lecon rbpp-pipeline serafin-ph-veille`.
+
+### ⑥ Câblage, et pourquoi le verdict réel est NON BLOQUANT
+
+`jobs_config.json` et `non_regression/[a-z0-9_]+\.py` sont **déjà** dans `SURVEILLES` : aucune catégorie neuve, et `categories_hook.py` le confirme — **témoins 29 → 30, 0 orphelin**, après le `git add` du témoin, *dans le même geste* (règle du 23/11). ⚠️ **Avant ce `git add`, le harnais imprimait `1 non suivi(s) par git`** : le garde a nommé le trou de lui-même, comme le 18/12.
+
+⛔ **Le verdict réel est appelé** — *une alerte que personne ne lit n'existe pas* (27/10) — **et il ne bloque pas** : seul `imac-veille` porte le bloc, donc il rend **6 écarts**, et refuser tous les pushs pour six prompts que personne n'a ordonné de corriger punirait le document qui passe (14/10). **Le rendre bloquant est une ligne** : retirer le `|| true` et poser `CPT_KO=1` dans la branche `else`.
+
+### ⑦ Mesures finales
+
+Harnais **mode défaut** — celui que le hook lance pour ce push — : **exit 0, ZÉRO `✗`**, le bloc imprimant `27/27` puis `COMPTEURS AU LOG : 7 prompt(s) du prédicat · 0 hors prédicat · 6 écart(s)`. `zsh -n` sur le harnais : propre (il est en **zsh**, `bash -n` n'y vaut rien).
+
+### ⑧ Avocat du diable
+
+⚠️ **Le garde n'exige que le LITTÉRAL, et la mesure du jour dit à quel point c'est peu** : la consigne d'origine était écrite dans les sept prompts, avec sa justification, et elle a été honorée **une fois sur trente-deux**. Un bloc qui nomme mieux son destinataire peut parfaitement subir le même sort — **seule la ligne `[trace]` de `trace_tours.py`, ou ㊳ bis, pourra le dire après coup**, et la première mesure sera le créneau imac du **dimanche 03/01**.
+
+⚠️ **Et le portage ne couvre qu'un prompt sur sept, par construction de l'ordre.** Les six autres restent dans l'état que ce témoin décrit, et le verdict les nomme à chaque passage du mode défaut.
+
+### ⑨ Deux mesures collatérales, prises le même jour
+
+🟢 **L'interdiction de déléguer tient en production, mesurée sur les transcripts et non sur les logs** : les deux créneaux du 27/12 — `imac-veille` 08h22 et `controle-livrables` 11h38 — rendent **`Agent`/`Task` = 0** pour **50 et 51 appels d'outil réels**, contre **1 appel `Agent` chacun** les 25 et 26/12. Premier effet observable de `a2d6680`.
+
+🔴 **Et `controle-livrables` est mort sur son plafond pour la CINQUIÈME fois de suite : 100 · 101 · 100 · 114 · 100 %.** Le créneau du 27/12 à 11h03 a fait **51 appels d'outil, 1 compaction, zéro `Agent`**, écrit son `.docx` à 11:37:28, et `run_job.sh` a refusé de committer (`exit 1`, marque d'échec de 72 h). ⚠️ **J'allais imputer cet échec à mes 5 904 octets de consignations du matin** — les instructions auto-chargées passent de 293 885 o à 08h03 à **299 789 o** à 11h03 — **et la trajectoire le dément : ce job n'a jamais tenu dans 4,00 $ depuis au moins le 29/11.** *Une coïncidence d'heure n'est pas une imputation* (18/12), et c'est la deuxième fois en deux jours que je dois me l'appliquer. 📌 **Piste bornée, non faite, non ordonnée** : son plafond est à recalibrer sur le coût au tour **et** le nombre de tours (règle du 27/12), pas relevé à l'estime — *le coût suit le plafond*. ⚠️ **Et son `[mesure]` est inutilisable** (`1 tours · in 0 · out 0 · cache-read 0`) : le JSON final est tronqué par l'erreur de budget, donc **seul `trace_tours.py`, qui lit le transcript, a vu les 51 appels** — c'est exactement le trou pour lequel il a été écrit, et il l'a comblé.
