@@ -264,6 +264,50 @@ bloc_desarmement () {
 #    🔴 LE PRÉDICAT EST STRUCTUREL : les catégories sont lues DANS le hook, les témoins énumérés
 #    DEPUIS git, et la borne ⑤ exige qu'un nom de témoin FABRIQUÉ soit déjà couvert — c'est elle
 #    qui interdit de revenir à une liste de fichiers en dur, le défaut payé trois fois ici.
+bloc_delegation () {
+  # 🆕 26/12/2026 — LA CONSIGNE INTERDIT-ELLE DE REDÉLÉGUER LE JOB À UN SOUS-AGENT ?
+  # 🔴 Né d'un job qui s'est redélégué TROIS samedis de suite et a crevé son plafond les
+  #    trois fois : les créneaux muse-veille des 12, 19 et 26/12 ont appelé l'outil `Agent`
+  #    (general-purpose) au premier tour et sont morts sur error_max_budget_usd — le 26/12
+  #    à 4,2221 $ pour 4,00 $, en 3 tours, stop_reason=tool_use, la session principale
+  #    n'ayant fait que DEUX appels d'outil. Mesuré sur les transcripts.
+  # ⛔ Deux mécanismes : un sous-agent démarre À FROID (2 485 382 jetons écrits pour
+  #    785 403 lus, ratio 0,32, contre 6,5 pour le seul créneau du mois sans délégation),
+  #    et la délégation RÉÉCRIT la consigne de mémoire en perdant les deux tiers
+  #    (22 445 octets de prompt, 6 512 à 7 449 transmis).
+  # ⛔ On exige le LITTÉRAL, pas l'effet : le prouver demanderait claude -p, du réseau et
+  #    un plafond déjà crevé quatre fois (même parti que lettres_article5 et faits_imac).
+  # ⚠️ Portée dite : les SIX autres prompts délèguent aussi (22 appels Agent sur 35
+  #    transcripts), et ce garde ne porte que sur muse — la portée de l'ordre reçu.
+  local OUT="$CUR/delegation_interdite.txt" DEL_KO=0 LU_DEL
+  local ATTENDU_DEL=21   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Délégation interdite au prompt (prompts FABRIQUÉS, aucun réseau, 0,1 s)"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/delegation_interdite.py" --autotest > "$OUT" 2>&1; then
+    tail -1 "$OUT"
+    LU_DEL=$(sed -n 's/^[[:space:]]*[0-9]\{1,\}\/\([0-9]\{1,\}\) bornes de delegation interdite.*/\1/p' "$OUT")
+    if [ "${LU_DEL:-0}" != "$ATTENDU_DEL" ]; then
+      echo "  ✗ ${LU_DEL:-0} borne(s) jouée(s), $ATTENDU_DEL attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_DEL à jour en disant pourquoi."
+      DEL_KO=1
+    fi
+  else
+    grep -E '✗' "$OUT" | head -10
+    echo "  ✗ LE GARDE DE LA DÉLÉGATION NE TIENT PLUS."
+    DEL_KO=1
+  fi
+  # ⛔ Et on appelle le VERDICT RÉEL sur jobs_config.json, pas seulement son témoin :
+  #    « une alerte que personne ne lit n'existe pas » (27/10).
+  if env -i $PY "$ROOT/outils/scripts/non_regression/delegation_interdite.py" > "$OUT.reel" 2>&1; then
+    tail -1 "$OUT.reel"
+  else
+    grep -E '⛔|○' "$OUT.reel" | head -8
+    echo "  ✗ UN PROMPT DU PRÉDICAT N'INTERDIT PLUS LA DÉLÉGATION — le job se redéléguera"
+    echo "    à un sous-agent démarré à froid, avec les deux tiers de sa consigne perdus."
+    DEL_KO=1
+  fi
+  return $DEL_KO
+}
+
 bloc_trace () {
   # 🆕 26/12/2026 — CE QU'UNE TENTATIVE DE `claude -p` A RÉELLEMENT FAIT.
   # 🔴 Né d'un diagnostic qui a démenti l'hypothèse sur laquelle j'avais DÉJÀ agi : les
@@ -2349,6 +2393,7 @@ bloc_dependances || exit 1
 bloc_coffre || exit 1
 bloc_convention_fiches || exit 1
 bloc_isolation_import || exit 1
+bloc_delegation || exit 1
 bloc_trace || exit 1
 bloc_categories || exit 1
 
