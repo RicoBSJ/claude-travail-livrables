@@ -12397,3 +12397,123 @@ Cumul **30 $/semaine** sur 8 jobs — 42 → 32 le 15/10/2026 (trois parcours cl
 ⚠️ **ET CE GARDE N'EXIGE QUE LE LITTÉRAL, PAS L'OBÉISSANCE.** Un job peut lire l'interdiction en tête de sa consigne et déléguer quand même : rien ici ne l'en empêche mécaniquement. Ce qui le dira **après coup** est la ligne `[trace]` de `trace_tours.py`, qui relève les appels d'outil **par nom** — c'est-à-dire exactement ce qui a permis ce diagnostic. **Le garde rend la faute visible et attribuable ; il ne la rend pas impossible.**
 
 🔴 **ET LA MESURE DONNE UNE EXPLICATION CONCURRENTE AU DIAGNOSTIC DU MATIN MÊME.** La veille, j'ai désigné le **poids des instructions auto-chargées** comme seule corrélation des deux `rapid_refill_breaker` de l'ai-act (18 et 25/12), et j'ai allégé `CLAUDE.md` de 35 % sur cette base. Mesuré depuis : **ces deux créneaux portent AUSSI un appel `Agent`**. **Je ne tranche pas entre les deux causes — les deux sont mesurées, aucune n'est prouvée causale**, et le créneau du 1er janvier dira laquelle a bougé, puisque les deux leviers ont été actionnés le même jour. ⚠️ **C'est d'ailleurs un défaut de méthode à consigner : j'ai changé deux variables avant la mesure suivante, donc son résultat ne départagera pas les causes** — il dira seulement si l'ensemble va mieux.
+
+---
+
+## 27/12/2026 — le créneau `muse-veille` du 05/12 : le plafond était faux, le run était bon, et la cause est le poids des consignes
+
+**Ordre reçu** : *« diagnostique l'échec du 05/12, celui sans délégation »*, après le port de l'interdiction de déléguer aux sept prompts. Les quatre samedis de `muse-veille` (05, 12, 19 et 26/12) sont morts sur `error_max_budget_usd` ; trois ont délégué à un sous-agent `general-purpose`, **le 05/12 non**. C'était donc, écrit la veille, *« une seconde cause, non traitée »*. **C'est faux : c'est la même cause, par une autre porte.**
+
+### ① Ce que le run a réellement fait — il est mort au `git add`
+
+Transcript `5b3f92de-fa65-4010-886b-3ffe608866ce.jsonl`, 286 262 octets, modèle `claude-sonnet-4-6`.
+
+- **36 appels API** (49 enregistrements assistant, dédupliqués par `requestId`), **36 appels d'outil** : `Bash×33 · WebSearch×1 · ToolSearch×1 · Write×1`.
+- **Zéro délégation, confirmé par trois mesures indépendantes** : 0 appel `Agent`/`Task`, **0 sous-agent réel**, et les trois `.jsonl` de `subagents/` sont tous des `agent-acompact-*`, c'est-à-dire des agents de **compaction**.
+- Le chemin de travail est lisible tour par tour : **tour 28** écrit `en_cours/gen_muse_20261205.js` (10 650 caractères), le `.docx` est produit, **tours 30-32** vérifient son XML, **tour 33** passe `controle_noms_propres.py`, **tour 34** supprime le script jetable, **tour 35** lit `git status`, **tour 36** exécute `git add sources/veille/muse/2026-12-05_veille_muse.docx`. **Le plafond a tranché là.**
+
+🔴 **C'est le scénario du 16/10 d'un cran plus loin.** Cette règle dit : *« morts en `stop_reason=tool_use`, c'est-à-dire en pleine vérification, après avoir écrit un livrable complet qu'aucun contrôle n'a vu »*. Ici les contrôles **ont** tourné : le run était **passé** la vérification et se trouvait à la **publication**. Il manquait un `commit`, que `run_job.sh` fait lui-même, et `TOURS_MINI=7` ne mordait pas à 39 tours.
+
+⚠️ **Et le livrable est perdu, mesuré et non supposé** : le `.docx` sur le disque est daté du **05/12 à 10:54:30**, c'est celui produit à la main cinq heures plus tard ; celui du run a été **écrasé**, et son générateur **supprimé par son propre tour 34**. Il n'en reste aucune trace.
+
+### ② Où est passé l'argent — l'attribution, réconciliée
+
+Tarifs Sonnet 4.6 : entrée 3 $/Mjetons · sortie 15 · lecture de cache 0,30 · écriture de cache 3,75.
+
+| Terme | Jetons | Coût | Part |
+|---|---|---|---|
+| **Écriture de cache** | 615 601 | **2,3085 $** | **57 %** |
+| Lecture de cache | 5 232 880 | 1,5699 $ | 38 % |
+| Sortie | 13 627 | 0,2044 $ | 5 % |
+| **Session principale** | | **4,0829 $** | |
+| *Facturé (`total_cost_usd`)* | | *4,4690 $* | *écart **−8,6 %*** |
+
+🟢 **La session principale explique donc à elle seule la facture.** Le cumul avec les trois agents de compaction rend **7,9694 $**, soit **+78 %** du facturé : ils ne sont pas facturés à ces tarifs, ou leur usage recouvre celui de la principale. **Je ne les ventile pas**, et ce refus est le point : une attribution qu'on ne peut pas réconcilier avec `total_cost_usd` n'est pas une attribution.
+
+🔴 **Et 592 351 des 615 601 jetons d'écriture de cache — 96,2 % — sont QUATRE ré-amorçages complets du même prompt** : **152 400** au tour 1, puis **145 916 · 146 971 · 147 064** aux tours 15, 32 et 48, c'est-à-dire **un par compaction**. La lecture de cache, elle, vaut **145 357 jetons par appel** : chaque tour relit l'intégralité des consignes.
+
+### ③ Le mécanisme : 4 199 jetons de marge de travail
+
+Progression du contexte, appel par appel :
+
+| | |
+|---|---|
+| contexte au **tour 1** | **163 091** jetons |
+| plafond touché avant compaction | **167 290** (tour 13), 166 428 (31), 166 888 (47) |
+| plancher après compaction | 156 607 · 157 662 · 157 755 |
+| **marge de travail** | **4 199 jetons**, soit une quinzaine de tours à petits résultats |
+| compactions | **3**, aux tours 15, 32 et 48 |
+
+⛔ **Rien de grand n'est entré** : **31 787 octets de résultats d'outils cumulés**, le plus gros **3 854 o**. C'est la signature exacte du diagnostic ai-act du 26/12 — *« rien de grand n'est entré ; le contexte revenait à la limite après chaque compaction »* — sur un run qui, lui, a travaillé 36 tours.
+
+🟢 **ET CE QUI REMPLIT CES 163 091 JETONS EST MESURABLE À 0,6 % PRÈS.** `CLAUDE.md` (**378 124 o** au 05/12, relu dans git) + le global (3 913) + le prompt du job (22 444) = **404 481 octets**, contre 163 091 − 10 688 (système et outils, en cache) = **152 403 jetons** → **2,654 o/jeton**. La même division sur le créneau du 26/12 (426 296 + 3 913 + 24 311 = 454 520 o, 170 302 jetons) rend **2,669 o/jeton**. **Le contexte de base EST le poids des consignes, à rien d'autre près.**
+
+### ④ Le plafond était faux, et l'erreur de calibration est nommable
+
+`muse-veille` a été **créé le 04/12, la veille de ce créneau**. Son 4,00 $ est calibré, dans le commentaire du bloc `case`, sur *« l'analogue le plus proche PAR LE GENRE », `imac-veille`, dont le dernier run COMPLET (01/11/2026) a coûté 2,5460 $ en 24 tours »*.
+
+| | `imac` 01/11 | `muse` 05/12 | écart |
+|---|---|---|---|
+| coût au tour | 0,1061 $ | **0,1146 $** | **+8 %** |
+| tours | 24 | **39** | **+63 %** |
+
+🔴 **Le taux au tour était juste à 8 % près ; c'est le NOMBRE de tours qui était faux de 63 %.** Et 0,1146 $/tour est le **deuxième taux le plus bas de tout décembre**. Un plafond à **5,00 $ publiait l'édition** : il restait ~0,53 $, soit quatre tours au taux du run.
+
+⚠️ **La règle de surveillance écrite dans ce même commentaire n'avait aucune chance de servir** : elle dit *« si le premier créneau dépasse 75 %, relever AVANT le dépassement »* (règle du 16/10). Le **premier** créneau est allé à **112 %**. Une surveillance de trajectoire suppose une trajectoire ; une série neuve n'en a pas.
+
+📊 **Et `muse-veille` n'a toujours AUCUNE édition produite par un job** : 05/12 **112 %** · 12/12 **101 %** · 19/12 **109 %** · 26/12 **106 %**. L'unique `.docx` de la série est celui du 05/12, écrit à la main. **La première mesure propre sera le samedi 03/01/2027.**
+
+### ⑤ Ce qui dépasse muse : le régime de tout le pipeline
+
+📊 **Sur les 31 runs encore tracés dans `logs/` (purge à 30 jours), 23 sont à ≥ 100 % de leur plafond et 25 à ≥ 96 %.** Les six exceptions (76, 41, 77, 34, 51, 46 %) sont pour l'essentiel des runs morts tôt sur autre chose — `rapid_refill_breaker` compris —, donc des runs qui **n'ont pas eu le temps de dépenser**. Ce n'est pas une calibration ratée, c'est un régime.
+
+⚠️ **Et la colonne `tours` du `[mesure]` est inutilisable pour les runs qui délèguent** : la session principale fait **1 tour**, le sous-agent fait le travail, donc `$/tour` y vaut 4,00 à 8,25 $ et ne veut rien dire. Les corrélations ci-dessous écartent ces runs.
+
+**Deux corrélations, mesurées sur les runs SANS délégation uniquement :**
+
+| | |
+|---|---|
+| poids de `CLAUDE.md` ↔ **coût au tour** | **r = +0,87** (n = 11) — de **0,0936 $** le 27/11 (333 648 o) à **0,3618 $** le 25/12 (426 296 o), soit **×3,9** |
+| contexte de départ ↔ **compactions par appel** | **r = +0,86** (n = 14) — de **0,020** à **0,600** |
+
+🟢 **Le second explique la non-proportionnalité du premier, et c'est le fond du diagnostic.** Les consignes n'ont crû que de **×1,28** ; un modèle linéaire prédirait ×1,28, pas ×3,9. Ce qui manque est la compaction : **chaque jeton de base retire de la marge de travail, donc multiplie les compactions, dont chacune ré-écrit le prompt ENTIER**. La hausse est super-linéaire **par construction**, et c'est pourquoi alléger les consignes rend plus que ce qu'on en retire.
+
+### ⑥ La mesure forward existe déjà, et ce n'est pas une prédiction
+
+Le créneau `imac-veille` du **27/12 à 08:03** est le **premier** à tourner sous le `CLAUDE.md` allégé (289 972 o) **et** sous l'interdiction de déléguer (`a2d6680`, posée à 01:30, soit 6 h 33 avant) :
+
+```
+[diagnostic] is_error=False | subtype=success | stop_reason=end_turn | terminal_reason=completed
+[mesure] coût réel 4.0631 $ / plafond 8.00 $ (51 % du plafond)
+[trace] tours : 1 compaction(s) · 50 appel(s) d'outil (Bash×35, WebSearch×10, ToolSearch×2,
+        Read×1, WebFetch×1, Write×1) · 92709 o de résultats, plus gros 10984 o
+        · consigne 52009 o · instructions auto-chargées 293885 o
+```
+
+**51 % du plafond · 50 appels d'outil réels · UNE compaction · zéro `Agent` · édition n°34 commitée par le run lui-même à 08:20:05** (`f17d32f`, `.docx` écrit à 08:12:29 ; d'où le `[git] Rien de nouveau à committer` du script à 08:22). Ses quatre créneaux précédents : **101 % · 102 % · 103 %**, tous à 1 tour, tous délégués. Et son contexte de départ, **141 320 jetons**, est le **plus bas des 37 transcripts**, pour un taux de compaction de **0,020**, le plus bas aussi.
+
+⚠️ **La baisse prédite par le ratio o/jeton et la baisse observée concordent** : 426 296 − 289 972 = 136 324 o ÷ 2,66 = **51 250 jetons**, contre **51 743** mesurés entre le départ du 26/12 (180 990) et celui du 27/12 (141 320).
+
+### ⑦ Mes erreurs, toutes mesurées, aucune trouvée par la relecture
+
+🔴 **① J'ai écrit la veille que le 05/12 était « une seconde cause, non traitée ». C'est la MÊME cause.** Les créneaux délégués et celui-ci meurent tous deux du poids des consignes : l'un par **démarrage à froid** d'un sous-agent (ratio cache-read/cache-write 0,32 contre 6,5), l'autre par **ré-amorçage à chaque compaction**. Ma ligne d'avocat du diable séparait deux symptômes d'un mécanisme unique.
+
+🔴 **② J'ai construit une hypothèse de seuil, et le recensement l'a démentie avant que je l'écrive.** « Un contexte de départ au-dessus de ~165 k force la délégation au tour 1 » collait **parfaitement** aux quatre muse : 163 091 sous le seuil → travaille 36 tours ; 171 758 / 174 034 / 180 990 au-dessus → délèguent au tour 1. Le recensement des **37 transcripts** la tue : les bases **182 903**, **183 744** et **193 063** apparaissent des **DEUX** côtés — même base, délégation ici, pas là. *Une hypothèse de seuil qui colle à quatre points se balaye sur le corpus avant d'être écrite* — la règle du 12/11 (« le rang de l'incident n'est pas monotone : un seuil ne se déduit pas, il se balaye »), payée ici dans l'autre sens.
+
+🔴 **③ Ma première attribution de coût était fausse de +78 %, et c'est la déduplication qui l'a dit.** Je sommais les `usage` de **tous** les enregistrements assistant du transcript : or plusieurs messages portent l'usage d'un **même appel API** (un bloc de pensée et son `tool_use` sont enregistrés séparément, avec le même `requestId` et un `output_tokens` partiel qui diffère). **49 enregistrements pour 36 appels.** Sans la clé `requestId`, j'allais annoncer que l'écriture de cache coûtait **8,00 $** sur un run facturé **4,47 $**. ⚠️ Et ma première tentative de déduplication a échoué **silencieusement** : ma clé incluait `output_tokens`, qui diffère justement entre les doublons — elle a rendu **36 → 49**, c'est-à-dire aucune déduplication, et le compte inchangé était le seul signe.
+
+⚠️ **④ `trace_tours.py`, écrit la veille pour exactement cette classe, n'aurait PAS signalé ce run** : 3 compactions pour 36 appels = ratio **0,083**, très au-dessous de son seuil de 0,5, et son plancher de 4 appels est franchi. **Le seuil reste mesuré juste** — les sessions à beaucoup d'outils ont toutes un ratio bas, et la bande 0,43-0,74 est vide — mais il mesure la **fréquence relative** des compactions, jamais leur **coût absolu**. Un run de 36 tours qui ré-amorce 147 000 jetons trois fois paie 2,31 $ d'écriture de cache avec un ratio de 0,083.
+
+⚠️ **⑤ Et la ligne `[mesure]` de `run_job.sh` sous-compte l'écriture de cache de ce run de 147 064 jetons** — exactement la dernière compaction. Elle annonce `cache-write 468537` là où la déduplication par `requestId` rend **615 601**. Le défaut déjà consigné (« c'est un instantané du dernier message, pas un cumul ») est donc plus précis que dit : elle somme, mais **rate le dernier ré-amorçage**.
+
+### ⑧ Avocat du diable
+
+⚠️ **Relever `muse` à 5,00 $ est la réponse évidente, et le dépôt a mesuré QUATRE fois qu'elle ne tient pas** : *le coût suit le plafond* — `imac` relevé de 4 à 5 $ le 15/11 a crevé son plafond **neuf** quatre heures plus tard, son 7,00 $ du 22/11 était consommé à **99 %** le jour même. Le levier qui a fonctionné ce matin n'est pas le plafond, c'est le **coût au tour**.
+
+⚠️ **Et le créneau témoin ne départage toujours rien.** Deux variables ont changé le même jour — l'allègement des consignes et l'interdiction de déléguer —, donc le samedi 03/01 ne dira pas **laquelle** a porté : il dira seulement si l'ensemble va mieux. **C'est le défaut de méthode consigné la veille, et il n'est pas réparé** — il est seulement devenu moins grave, puisque la mesure du 05/12 montre que les deux leviers agissent sur le **même** mécanisme.
+
+### ⑨ Pistes bornées, non faites, non ordonnées
+
+- Faire remonter par `[mesure]` la consommation des **sous-agents** : aujourd'hui un run qui délègue annonce `cache-write 170299` pour 2 485 382 réellement écrits.
+- Donner à `trace_tours.py` un second signal, **absolu** : le cumul des ré-amorçages (`cache_creation > 50 000`) et non seulement leur fréquence — c'est le chiffre qui a diagnostiqué ce run, et il n'est pas imprimé.
+- Recalibrer les sept plafonds sur le **coût au tour** mesuré sous les consignes allégées, après trois ou quatre créneaux — pas avant, puisque la série de mesures d'aujourd'hui tient en un seul run.
