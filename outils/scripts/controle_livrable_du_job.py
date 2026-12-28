@@ -94,8 +94,29 @@ def table(racine=None, logs=None):
         #    mesurée : ㊳, BLOQUANT depuis le 16/10, n'a JAMAIS vu les notes d'Étape 7 de ce job
         #    — les 16 éditions has-actualite du dépôt. Une note produite par un run mort y
         #    serait partie sans que ㊳ dise un mot. `findall` ferme le trou en une ligne.
+        # 🔴 ET UN CHAMP `livrable` QUI NE PORTE AUCUN DOSSIER DE TROISIÈME NIVEAU RENDAIT
+        #    RIEN — CORRIGÉ LE 27/12/2026. Les trois motifs ci-dessus exigent
+        #    « <prefixe>/<dossier>/ » ; or celui de controle-livrables est
+        #    « livrables/controles/YYYY-MM-DD_controle-livrables.docx », où le dossier qui
+        #    contient le fichier est DÉJÀ le second niveau. Conséquence MESURÉE : la table
+        #    n'attribuait que 7 dossiers, `controles` n'en était pas, et ㊳ — BLOQUANT depuis
+        #    le 16/10 — rendait sur ces notes une SORTIE VIDE avec exit 0. La note qui audite
+        #    tous les autres livrables était le seul livrable que l'audit ne voyait pas, et
+        #    c'est ce qui a laissé passer sans contradiction la publication du 27/12 20:53,
+        #    issue d'un run marqué exit 7.
+        # ⛔ LE QUATRIÈME MOTIF EST STRUCTUREL, JAMAIS UN PRÉFIXE EN DUR : « le dossier qui
+        #    contient le fichier nommé », quel que soit son niveau. Mesuré sur les 7 champs
+        #    `livrable` : il ajoute EXACTEMENT `controles` et rien d'autre — les six autres
+        #    jobs rendent déjà leurs dossiers par les trois premiers motifs.
+        # ⚠️ ET IL NE S'APPLIQUE QU'AUX CHEMINS QUI NOMMENT UN FICHIER `.docx` : les
+        #    « livrables/quiz/ » et « livrables/infographies/ » de rbpp-pipeline n'en
+        #    nomment aucun, donc ils restent hors table. C'est VOULU et mesuré : leurs
+        #    19 et 37 fichiers sont des .pptx, que ce contrôle ne sait pas lire (il passe
+        #    par extract_docx.py), et son exemption par déclaration suppose un texte dans
+        #    le document. Les couvrir est un autre chantier, pas un oubli.
         for mot in (r"livrables/lecons/([a-z0-9-]+)/", r"sources/veille/([a-z0-9-]+)/",
-                    r"lecon-([a-z0-9-]+)_NN"):
+                    r"lecon-([a-z0-9-]+)_NN",
+                    r"(?:livrables|sources)/(?:[a-z0-9_-]+/)*?([a-z0-9-]+)/[^/\s]*\.docx"):
             for nom in re.findall(mot, liv):
                 m[nom] = j["id"]
     issus = set(m)
@@ -138,11 +159,23 @@ def imprime_table(racine=None, logs=None):
 
 
 def job_du_document(chemin):
+    """Le job dont ce document est un livrable, ou None.
+
+    27/12/2026 — ON PREND LE DOSSIER QUI CONTIENT LE DOCUMENT, puis on le cherche dans
+    la table. L'ancienne forme exigeait « livrables/lecons/<d>/ » ou « sources/veille/<d>/ »
+    et ratait donc TOUT document posé au second niveau, dont les notes de
+    livrables/controles/ : elle rendait None, le contrôle n'imprimait RIEN et sortait en 0.
+    ⛔ La règle reste ANCRÉE sous livrables/ ou sources/ — sans cet ancrage, n'importe quel
+       chemin dont le dossier parent porte le nom d'une clé de la table serait attribué.
+    ⛔ Et un dossier ABSENT de la table rend toujours None : livrables/documents/ (13 .docx)
+       n'appartient à aucun job, et il ne doit pas en recevoir un."""
     d = chemin.replace(os.sep, "/")
-    p = re.search(r"(?:livrables/lecons|sources/veille)/([a-z0-9-]+)/", d)
-    if not p:
+    if not re.search(r"(?:^|/)(?:livrables|sources)/", "/" + d):
         return None
-    return jobs_par_dossier().get(p.group(1))
+    parent = os.path.basename(os.path.dirname(d))
+    if not re.fullmatch(r"[a-z0-9-]+", parent or ""):
+        return None
+    return jobs_par_dossier().get(parent)
 
 
 def run_du_jour(job, jour):
