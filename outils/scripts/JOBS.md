@@ -13065,3 +13065,59 @@ Chacun prouve d'abord qu'il a **modifié le fichier** (sha256 avant → après) 
 
 ⛔ **Le run publie toujours lui-même** (`git commit` + `git push` dans son prompt), donc les trois preuves ne gouvernent que la porte de `run_job.sh`. ⛔ **Et ㊳ reste aveugle à `livrables/controles/`.** Les défauts ② et ③ du soir sont intacts : **le garde est maintenant juste et bien mesuré, il n'est toujours pas suffisant.**
 ⚠️ **Et `COUT_MINI` reste dans le code avec sa dérive connue** : il ne sert plus que quand le transcript est introuvable, ce qui réduit son exposition sans la supprimer.
+
+---
+
+## 28/12/2026 — la veille HAS-Actualité du 28/12, son compte de semaines faux d'une unité, et le premier créneau qui porte ses compteurs au log
+
+### ① Le créneau, et ce qu'il prouve du bloc versé la veille
+
+Le créneau `rbpp-pipeline` du **lundi 28/12/2026 à 08:30:00** est le premier de cette série depuis le 23/11 à aller au bout : `is_error=False · subtype=success · stop_reason=end_turn · terminal_reason=completed`, **exit 0 en une tentative**, **3,0887 $ pour 6,00 $, soit 51 %** — le seul chiffre sous les 96 % du régime décrit le 27/12. Sa trace dit ce que les tours ne disent pas : **37 appels d'outil réels** (`Bash`×32, `WebSearch`×3, `ToolSearch`×1, `Write`×1), **UNE seule compaction** pour 39 tours (ratio 0,027), **53 627 o de résultats cumulés**, plus gros 11 446 o, consigne 62 833 o, instructions auto-chargées 281 427 o, **6 scripts réellement lancés · 0 orphelin de catégorie**, **zéro appel `Agent`**.
+
+🟢 **ET C'EST LA MESURE DIRECTE DU BLOC DES COMPTEURS, SUR SON TOUT PREMIER CRÉNEAU.** Le bloc « OÙ LES DEUX LIGNES DOIVENT ALLER » a été versé aux sept prompts le 27/12 ; mesuré le lendemain sur les cinq éditions encore mesurables de cette série, **quatre n'ont aucun décompte dans leur log** et celle-ci rend `🔗 Liens : 6 testés · 2 retenus · 4 écartés (codes : HTTP 403 × 4)` **et** `👤 Noms propres : 0 interrogés · 0 non retrouvés · 4 page(s) non lue(s)`. ㊳ bis parle donc pour la première fois de la série. Le prompt porte bien les deux blocs du dépôt — `AUCUNE DÉLÉGATION À UN SOUS-AGENT` ×1, `DERNIER MESSAGE que tu écris` ×1.
+
+### ② Le défaut : un compte de semaines faux d'une unité, et aucun contrôle ne peut le voir
+
+Le document écrivait *« Quatrième semaine sans publication du secteur social et médico-social »*, et le message du commit `d72958c` *« 4e semaine sans publication »*. **La série en supporte trois**, et la chaîne est mesurée édition par édition, pas déduite :
+
+| Fenêtre | Publication du secteur ? | Ce qui l'établit |
+|---|---|---|
+| 23-30/11 | **oui** | l'édition du 30/11 annonce `🟢 Notable — publication conjointe HAS/CNIL « IA en contexte de soins » (26/11/2026)` |
+| 01-07/12 | **oui** | l'édition du 07/12 annonce une **publication principale** (substances létales) ; et le guide « grande précarité » est **daté 03/12/2026 au flux RSS**, relevé au degré ① dans le flux du jour |
+| 07-14/12 | non | ① |
+| 15-21/12 | non | ② — et l'édition du 21/12 **écrit elle-même** « Deux semaines de suite sans publication du secteur » |
+| 22-28/12 | non | ③ — **0 entrée sur 50** dans la fenêtre, mesuré deux fois |
+
+⛔ **Compter quatre revient à compter la semaine dont ce document dit, TROIS LIGNES PLUS HAUT, qu'elle portait une publication que l'édition du 07/12 avait manquée.** Le document se contredit donc lui-même à trois lignes d'intervalle, et il a été publié.
+
+🔴 **LA CÉCITÉ EST STRUCTURELLE, ET C'EST LA RÈGLE DU 21/11 D'UN CRAN PLUS LOIN.** Les trois axes de `controle_edition_precedente.py` surveillent une **formulation corrigée qui revient** (①, ①bis) ou une **absence recopiée** (③), et ce que la fiche de N-1 **donne pour fautif** (②) — aucun ne compare un **COMPTE** d'une édition à l'autre. Entre « le défaut revient » (12/11), « le juste se défait » (21/11) et « un faux jamais corrigé se reconduit » (23/11), il y a un quatrième état : **le compte dérive**. ⚠️ Et le défaut a été trouvé en **relisant les six éditions une par une**, pas par un script.
+
+### ③ Ce que le document avait de juste, et c'est la moitié qui compte
+
+Six sondes rejouées une à une, 10 à 12 s d'intervalle, UA aligné (111 caractères) et faisceau de certificats : `p_3081452` rend **HTTP 200 · 41 525 caractères utiles** pour **41 525 annoncés — à l'unité**, **50 entrées** pour 50, **0 dans la fenêtre** ; `p_3081656` rend **HTTP 200** et **une seule entrée datée du 09/07/2024** ; les **quatre** `/jcms/` rendent **HTTP 403 · 5 338 octets · `curl exit 0`** — chaîne TLS saine, donc refus du serveur et non défaut de notre pile (18/10). Sa ligne `🔗 Liens` est **vraie sur les six**, et `controle_decompte.py` la corrobore (`✅ 2 · ⛔ 4 · total 6`, **COHÉRENT**). 🟢 **Et l'héritage est honnête puis vérifié MIEUX que le document ne pouvait le faire** : sa page est 403, donc il cite l'édition du 14/12 avec sa date ; j'ai relevé la date du guide **au flux du jour**, `03/12/2026`.
+
+### ④ L'Étape 7.6 bis annonce « 0 erreur » et quatre de ses cinq contrôles n'ont rien regardé
+
+Rejoués à la main : **(1)** `Dernières publications` → **0 occurrence, INERTE** · **(2)** « clos le / clôture le / N séances » → **le seul qui mord, CONFORME** (la phrase est précédée de *« d'après l'édition du 14/12/2026 de cette veille »*) · **(3)** projections → **0 occurrence, INERTE** · **(4)** titre entre guillemets sur une ligne ✅ → les deux lignes ✅ ne portent que des libellés de lien, **INERTE** · **(5)** « aucune nouvelle RBPP » → **0 occurrence, INERTE AU LITTÉRAL**.
+
+⛔ **ET (5) MÉRITE D'ÊTRE NOMMÉ, PARCE QU'IL EST CONTOURNABLE PAR REFORMULATION.** Le document écrit *« aucune publication du champ social & médico-social dans la fenêtre »*, ce qui ne déclenche rien — il lie le flux **trois fois** de lui-même, donc la substance est tenue **par discipline et non par le garde**. C'est la jumelle exacte du défaut du 21/12, où *« la dernière publication »* déclenchait (1) **à tort** : **le même contrôle littéral se trompe dans les deux sens selon le mot choisi.**
+
+### ⑤ La correction, et le prix qu'elle a coûté immédiatement
+
+Sauvegarde au scratchpad **d'abord**. Le mot fautif vivait dans **un seul `<w:t>`**, dans un paragraphe à **un run et zéro hyperlien** : l'échange est donc **local à un run**, comme la doctrine l'exige. Trois édits, appliqués **de la fin vers le début**, chaque ancre vérifiée **unique** avant écriture : ① `Quatrième` → `Troisième` ; ② le marqueur gris italique `[Corrigé le 28/12/2026 : …]`, **dernier run de son paragraphe, hors hyperlien, rien après lui** ; ③ un journal des corrections avant `<w:sectPr>`, sur le gabarit **exact** de l'édition du 07/12 (titre de section, ligne de génération, **section datée du jour unique**, puis les entrées).
+
+🟢 **TROIS GARDES, LES TROIS MESURÉES.** ① **Soustraction dans l'espace du XML, entités comprises** (règle du 01/11) : retirer exactement les trois ajouts rend l'avant au **sha256 identique** (`3649452dcc533b53`). ② Le marqueur est **le dernier run de son `<w:p>`**, prouvé **dans le XML** et non sur le texte extrait (23/11), `0 <w:hyperlink>` dans ce paragraphe. ③ La **section du jour** est unique, et le journal est avant `<w:sectPr>` (25/10). Et sur le texte extrait, le corps reconstruit fait **3 482 caractères contre 3 482 — égalité exacte**. Le zip garde ses **17 entrées**.
+
+⛔ **Trois assertions de forme refusent avant écriture** : le marqueur ne contient pas `Journal des corrections` (il tronquerait le corps lu par toutes les passes — 04/11), il ne porte **aucun chiffre suivi de `car.` / `caractères` / `octets`** (31/10), et il ne porte **aucun des dix mots que l'Étape 7.6 bis apparie** (`probable`, `estimé`, `clos le`, `Dernières publications`, …) — un marqueur qui en porterait un ferait refuser la note qu'il corrige.
+
+🔴 **ET LE PRIX EST IMMÉDIAT, DIT PAR LE CONTRÔLE ET NON PAR MA RELECTURE : LA CORRECTION A FLATTÉ LE RENDEMENT DU PIRE RUN DE LA SÉRIE.** ㊳ ter passait **0,887 $ / 1 000 car., rang 5/5** avant, **0,571 $, rang 2/5** après — **+55 % de texte** (3 482 → 5 414 car.) pour un run qui n'en a pas écrit un mot de plus. Le contrôle l'annonce lui-même : *« document CORRIGÉ depuis le run : ce rendement n'est PAS celui du run — un journal ajoute du texte que le run n'a pas écrit, et l'écart mesuré sur le cas du 13/11 était de +32 % »*. **Ici l'écart est de 55 points, le plus grand mesuré à ce jour**, et l'alerte de superlatif qui avait sauté avant publication est désormais **éteinte pour une raison qui ne doit rien au run**. ⚠️ **Le chiffre du run reste 0,887 $, et c'est lui qui compte** — la fiche le conserve.
+
+### ⑥ Vérifications après correction
+
+`corps_tronque.py` **30/30 bornes, exit 0** · intégrité **31 ¶ porteurs · 8 liens · marge 23** pour un plancher de 10, `run: new TextRun` **0 occurrence** · `controle_decompte.py` **COHÉRENT, exit 0** · `controle_edition_precedente.py` **exit 0** · `controle_noms_propres.py` **exit 0, INERTE** · `controle_attributions.py` **VERDICT 0 bloquant, exit 0**.
+
+🟢 **ET LES DEUX MÉCANISMES D'EXEMPTION ONT FAIT EXACTEMENT LEUR TRAVAIL, CE QUI SE MESURE ET NE SE SUPPOSE PAS.** B-FR écarte les **3 citations du marqueur** — *« une formulation citée pour mémoire dans un "[Corrigé le … ]" n'est pas une attribution »* — **et** les **3 spans du journal**, *« faute d'affirmation de portage »* (mécanisme du 03/11). La seule citation du corps reste **OK**, appariée au flux. Sans ces deux exemptions, une correction aurait produit six accusations portées par le texte qui la documente — le défaut payé le 22/11 sur la série imac.
+
+### ⑦ Ce que ce geste ne répare pas
+
+⛔ **Le message du commit `d72958c` porte toujours « 4e semaine »** : il appartient à l'historique du dépôt et n'est pas réécrit. ⛔ **Aucun garde n'est né de ce défaut** : comparer un compte d'une édition à l'autre demanderait de savoir ce qu'un compte compte, et ce n'est pas borné ici. ⛔ **Le prompt nomme toujours `p_3081656`** (2 occurrences) comme l'un des *« dix flux RSS lisibles au curl »* **sans dire qu'il est gelé depuis le 09/07/2024**, donc la série re-mesure ce fait toutes les semaines — c'est la prescription ② de la fiche du 21/12, honorée dans le document et **ouverte dans le prompt**. ⛔ **Et le run publie toujours par son propre chemin** : `d72958c` est horodaté **08:39:24**, deux minutes avant que `run_job.sh` n'atteigne sa porte à 08:41 et n'y trouve *« Rien de nouveau à committer »* — les trois planchers n'ont eu **aucun avis à rendre**, et ici sans dégât, ce qui est précisément ce qui rend le défaut difficile à voir.
