@@ -13121,3 +13121,46 @@ Sauvegarde au scratchpad **d'abord**. Le mot fautif vivait dans **un seul `<w:t>
 ### ⑦ Ce que ce geste ne répare pas
 
 ⛔ **Le message du commit `d72958c` porte toujours « 4e semaine »** : il appartient à l'historique du dépôt et n'est pas réécrit. ⛔ **Aucun garde n'est né de ce défaut** : comparer un compte d'une édition à l'autre demanderait de savoir ce qu'un compte compte, et ce n'est pas borné ici. ⛔ **Le prompt nomme toujours `p_3081656`** (2 occurrences) comme l'un des *« dix flux RSS lisibles au curl »* **sans dire qu'il est gelé depuis le 09/07/2024**, donc la série re-mesure ce fait toutes les semaines — c'est la prescription ② de la fiche du 21/12, honorée dans le document et **ouverte dans le prompt**. ⛔ **Et le run publie toujours par son propre chemin** : `d72958c` est horodaté **08:39:24**, deux minutes avant que `run_job.sh` n'atteigne sa porte à 08:41 et n'y trouve *« Rien de nouveau à committer »* — les trois planchers n'ont eu **aucun avis à rendre**, et ici sans dégât, ce qui est précisément ce qui rend le défaut difficile à voir.
+
+---
+
+## 28/12/2026 (second geste) — le flux Actualité de la HAS est versé au prompt, et la mesure dément l'expression que j'avais reprise trois fois
+
+### ① L'ordre, et ce qu'il a fallu mesurer avant de l'exécuter
+
+L'ordre était « corrige le prompt pour qu'il dise que `p_3081656` est gelé ». 🔴 **Et le fait à écrire n'était pas celui-là : « gelé depuis juillet 2024 » est une INFÉRENCE, et elle est FAUSSE.** Elle vient de la date de l'unique entrée que le flux porte aujourd'hui, et le document du 28/12 l'écrit comme un fait d'histoire — *« Ce flux est gelé depuis juillet 2024 »*. La série porte son propre démenti :
+
+| Édition | Ce qu'elle dit du contenu de `p_3081656` |
+|---|---|
+| **19/10/2026** | le prompt tire de ce flux les appels à candidatures **et leurs dates de clôture** — « Clôture de l'appel le 26/10/2026 », « 8 novembre 2026 » |
+| **02/11/2026** | *« Flux Actualité HAS (26/10 - 02/11) : **3 offres d'emploi HAS publiées le 30/10/2026** »* |
+| **09/11/2026** | *« lu le 09/11/2026, HTTP 200 »* — sans décompte |
+| **23/11/2026** | *« reste inchangé : **1 seul item daté de juillet 2024** »* — première édition à le constater |
+| **14/12/2026** | **la forme juste** : *« qui portait jusqu'ici les appels à candidatures et leurs dates, répond bien HTTP 200 mais **ne rend plus qu'une seule entrée** »* |
+
+⛔ **La borne mesurée est donc : vivant au 02/11/2026 avec 3 entrées datées du 30/10, réduit à son entrée unique depuis le créneau du 23/11/2026 au plus tard.** Le flux n'est pas « gelé depuis juillet 2024 » ; il a été **vidé**, et sa dernière entrée survivante date de 2024. ⚠️ **Et l'erreur est à moi autant qu'au document** : je l'ai reprise dans **trois passages de la fiche** et dans **le §⑦ de la section précédente de ce fichier**, écrite une heure plus tôt, sans la mesurer — alors que la mesure tenait en un `grep` sur les six éditions. **La ligne de ce fichier qui dit « sans dire qu'il est gelé depuis le 09/07/2024 » est donc FAUSSE dans sa formulation**, et elle est conservée telle quelle : c'est la trace de l'erreur.
+
+### ② Trois sites, pas un, et le deuxième était le pire
+
+Le prompt nommait ce flux à **trois** endroits, dont deux prescrivaient d'en tirer quelque chose :
+- **la liste des « dix flux RSS lisibles au curl »** — mention neutre ;
+- **le motif « actualités et appels »** du bloc *« MOTIFS MESURÉS LE 19/10, À RÉUTILISER TELS QUELS »* : *« rend les titres ET les liens des appels à candidatures, donc les URL à ouvrir ensuite »* — **c'est le pire, parce qu'il promet un résultat que le flux ne peut plus donner** ;
+- **le motif « dates de clôture »** (`--autour "cloture"` sur le `.brut`) — **mort avec le flux**, et il n'est repérable par aucun `grep p_3081656` puisqu'il dit « flux Actualité » sans l'id.
+
+🟢 **Les trois portent désormais le fait**, avec le démenti explicite de l'expression fautive pour qu'elle ne soit pas reprise, et le motif de clôture est marqué mort tout en étant **conservé pour mémoire** au cas où le flux reviendrait.
+
+### ③ Les gardes, et une règle du 02/12 qui a payé immédiatement
+
+🟢 **Insertion PAR SEGMENTS dans l'espace du JSON, jamais par positions** (règle du 02/12). ⚠️ **Et elle a payé dans la minute** : l'ancre du motif de clôture contient `--autour "cloture"`, donc des **guillemets ASCII**, qui dans le fichier sont `\"cloture\"` — mesuré, cette ancre rend **0 occurrence dans l'espace brut et 1 dans l'espace échappé**. Un patch qui aurait cherché la forme décodée n'aurait **rien trouvé et rien dit**.
+
+🟢 **Quatre gardes, les quatre mesurées.** ① **Soustraction dans l'espace du JSON** : retirer exactement les trois remplacements rend l'avant au **sha256 identique** (`2853c387c1cdcf56`). ② **Pas de reformatage** : **63 → 63 lignes**. ③ **Un seul job touché** : `rbpp-pipeline`, les **six autres prompts identiques à l'octet** (comparaison par `json.dumps(…, sort_keys=True)`). ④ Le prompt décodé porte les trois fragments **une fois chacun**, et le nombre de mentions de `p_3081656` est **inchangé à 2**.
+
+📊 **COÛT MESURÉ, PAS ESTIMÉ, et c'est la règle du 21/11 appliquée** : **+1 223 octets** (64 730 → 65 953), soit ~305 jetons × 39 tours = **11 924 jetons de cache-read**, c'est-à-dire **+0,23 %** des 5 218 196 du run du 28/12 — **quatorze fois moins qu'un tour de plus** (~3,3 %). ⛔ **Et c'est un FAIT, pas une PROCÉDURE** : il ne prescrit aucun appel d'outil, il en **retire** un (le sondage hebdomadaire d'un flux dont on sait déjà ce qu'il rend). **Aucun plafond n'est relevé**, et le créneau qui porte ce prompt a fini à **51 %**.
+
+### ④ Vérifications
+
+Les six gardes de prompt rejoués, **tous exit 0** : `delegation_interdite` (7 prompts, 0 écart), `compteurs_au_log` (7 du prédicat, 0 écart), `ua_concordance` (17/17, 12 occurrences de `-A` pour **1 valeur distincte**), `lettres_article5` (15/15), `faits_imac` (19/19), `coherence_skill` (7 jobs, 0 écart). ⛔ **Aucun reload launchd n'est nécessaire** : `run_job.sh` relit `jobs_config.json` à chaque run, et seuls les **créneaux** demandent `setup_launchd.sh`.
+
+### ⑤ Ce que ce geste ne répare pas
+
+⛔ **Le `.docx` du 28/12 écrit toujours *« Ce flux est gelé depuis juillet 2024 »***, ce qui est faux : corriger le document est un geste distinct, non ordonné à ce jour, et la fiche le dit. ⛔ **Aucun garde ne naît de cette classe** : vérifier qu'un prompt ne promet pas un résultat qu'une source ne rend plus demanderait de sonder la source au moment du push, donc du réseau dans un gate qui porte des pushs — ce que le dépôt refuse depuis le 31/10. ⛔ **Et les motifs du bloc « MESURÉS LE 19/10 » ne sont datés d'aucune péremption** : trois d'entre eux visent encore des pages `/jcms/` qui rendent 403 depuis le 21/11, et rien ne le dit dans le prompt.
