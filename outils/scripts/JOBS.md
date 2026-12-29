@@ -13202,3 +13202,71 @@ Le premier passage a **refusé avant toute écriture** : `set(cibles) == {…}` 
 ### ⑥ Ce que ce geste ne répare pas
 
 ⛔ **Le message du commit `d72958c` et le corps de l'édition du 21/12 portent encore la même inférence** : l'historique n'est pas réécrit, et l'édition du 21/12 écrit *« ne porte qu'une seule entrée, datée du 9 juillet 2024 »*, ce qui est **juste**. ⛔ **Aucun garde ne naît de cette classe** : vérifier qu'un document n'infère pas une durée depuis une date demanderait de comparer un énoncé aux éditions antérieures, ce qu'aucun des trois axes de `controle_edition_precedente.py` ne fait — ils surveillent une correction qui se défait, pas une inférence jamais corrigée (règle du 23/11). ⛔ **Et les trois marqueurs de ce document ne sont pas comptés par un contrôle** : rien ne dit qu'un document corrigé trois fois en deux jours mérite une relecture d'ensemble.
+
+---
+
+## 29/12/2026 — la fiche de la leçon 08 de neuropsychologie, et le motif ③ qui accuse la phrase posant l'interdit qu'il garde
+
+### ① Le créneau
+
+`neuropsychologie-lecon` du **mardi 29/12/2026, 08:03:02 → 08:13:10** (608 s) : **exit 0, 1 tentative, 3,5337 $ / 4,00 $ = 88 % du plafond**. ⚠️ **Le JSON final est inutilisable** — `1 tours`, `2693 ms`, `out 71` — défaut PER-SEGMENT consigné le 27/12 : seul `total_cost_usd` est juste. 🟢 **La trace dit le vrai travail** : **47 appels d'outil** (`Bash×44, ToolSearch×1, WebSearch×1, Write×1`), **1 compaction**, 30 570 o de résultats dont le plus gros **3 809 o**, consigne **64 366 o**, instructions auto-chargées **281 427 o**, **6 scripts réellement lancés · 0 orphelin**. 🟢 **Zéro appel `Agent`** : second créneau consécutif à vérifier l'interdiction du 26/12.
+
+### ② 🔴 LE MOTIF ③ DE L'ÉTAPE 5 BIS ACCUSE LA PHRASE QUI POSE L'INTERDIT QU'IL GARDE, ET C'EST MESURÉ
+
+L'Étape 5 bis, **rejouée verbatim sous `env -i`** (script extrait du prompt, chemin substitué une fois), rend `ℹ 5 page(s) liée(s) · 5 LUE(S) · 0 NON LUE(S)` puis `⚠ 1 motif(s) À RELIRE : ③ PROCÉDURE DE TEST : « coter » — réservée aux professionnels habilités`.
+
+⛔ **L'unique occurrence de « coter » dans le document est dans le *Rappel de périmètre*** : *« Il est conçu pour pratiquer la lecture de documents neuropsychologiques, non pour apprendre à administrer ou **coter** un test. »* **Le motif accuse la phrase qui énonce l'interdiction qu'il est chargé de faire respecter.**
+
+📊 **Balayage des HUIT leçons du parcours : 2 signalements · 2 faux positifs · 0 vrai positif** — leçons 01 et 08, les deux fois sur cette même phrase de garde. ⛔ **Ni le motif ni la construction de `CORPS` ne sont recopiés** : les deux tranches sont **extraites du script 5 bis et exécutées** (règle du 15/10), et deux assertions vérifient l'extraction avant de juger quoi que ce soit. ⛔ **Aucun réseau** : le motif ③ ne lit que le corps.
+
+⛔ **C'est le défaut du 17/10 sur `run: new TextRun`, à l'envers** : *on ne teste pas la présence d'un mot que la consigne elle-même écrit pour en parler*. Le remède existe déjà dans le dépôt — `controle_attributions.py` exempte depuis le 23/10 *« une formulation citée pour mémoire »*. 📌 **RÉPONSE AU CRITÈRE DE PROMOTION : le motif ③ NE DOIT PAS passer en bloquant tel quel** ; il refuserait la leçon qui porte son propre garde-fou, c'est-à-dire **toutes** les leçons conformes qui déclarent leur périmètre.
+
+### ③ 🔴 ET LE CRITÈRE DE PROMOTION EST EN RETARD DE CINQ LEÇONS
+
+Le prompt écrit : *« CRITÈRE DE PROMOTION, à appliquer **après la leçon n°3** : relancer les cinq motifs sur les trois leçons produites, compter les faux positifs, et ne passer en bloquant que les motifs à zéro faux positif, en consignant la mesure. »* La leçon n°3 date du **24/11/2026** ; le parcours est à la **08**, et la sortie du contrôle est toujours **`sys.exit(0)`** — vérifié dans le prompt, les deux occurrences de `sys.exit(1 if pb else 0)` n'étant que la **citation** du critère dans son propre texte.
+
+⚠️ **Le prompt avait prévu ce cas et le dit** : *« Tant que ce n'est pas fait, lis sa sortie et corrige à la main : un avertissement que personne ne lit n'existe pas »* (règle du 27/10). Le présent audit mesure **un motif sur cinq** : ① ② ④ ⑤ ouvrent les pages liées, donc les mesurer coûterait **~40 sondes séquentielles** sur les huit leçons. 📌 **Non fait, non ordonné.**
+
+### ④ 🔴 ㊳ BIS EST MUET, ET LE BLOC DU 27/12 EST PRÉSENT AU PROMPT
+
+`controle_livrable_du_job.py` rend `○ le récapitulatif de son run ne dit pas combien d'URL ont été testées ni écartées`. Mesuré : `🔗 Liens` et `👤 Noms propres` rendent **0 occurrence dans le log** et **0 dans le `.docx`** — donc le run ne les a produits **nulle part**, pas même au mauvais endroit. ⛔ **Et le bloc est bien au prompt** : `compteurs_au_log.py` rend **7 prompts du prédicat · 0 hors prédicat · 0 écart**.
+
+🔴 **C'est le deuxième créneau à exercer le bloc, et les deux se contredisent** : `rbpp-pipeline` du 28/12 est le **premier créneau du dépôt** à porter les deux compteurs dans son log ; `neuropsychologie-lecon` du 29/12 ne les porte pas. **Un garde de littéral ne garantit pas l'obéissance** — la borne que la consignation du 26/12 posait pour l'interdiction de déléguer (*« ce garde n'exige que le LITTÉRAL, pas l'OBÉISSANCE »*), vérifiée ici sur l'autre bloc, trois jours plus tard, et **il a fallu deux créneaux pour le savoir**.
+
+### ⑤ Ce que l'audit des sources a trouvé
+
+🟢 **Neuf affirmations au degré ① LITTÉRAL** : Premack et Woodruff, 1978, éthologues, chimpanzés, Dennett, Wimmer et Perner 1983, Sally et Anne, le réseau cérébral (STS-TPJ, cingulaire, orbitofrontal, amygdale), les neurones miroirs dans l'autisme, et l'association schizophrénie + abus d'alcool. La description de la ressource Frontiers est exacte au mot près (`systematic review`, `adult ADHD`, `2022`, le titre).
+
+⚠️ **La source par section est inexacte là où la page se contredit elle-même** : « vers 4-5 ans » et « vers 7 ans » sont ① LITTÉRAL, mais dans la section **Langage** (*« aux âges habituels, soit vers 4 à 5 ans puis vers 7 ans »*), alors que la leçon crédite *« Autres étapes du développement »*, dont la liste dit **« à partir de 5 ans »** pour le second ordre. **La page porte deux chiffres, la leçon a pris le bon et cité la section qui porte l'autre.**
+
+🔴 **Deux affirmations ne sont portées par aucune des cinq pages.** ① *« l'un des prédicteurs les plus puissants des difficultés d'insertion sociale, indépendamment du QI »* — **sans source citée**, et `prédicteur`, `insertion sociale`, `indépendamment du QI` tous ④ ; l'unique `QI` de la page parle des **limites de méta-analyses d'intervention**, l'unique `predictor` de Frontiers est un **critère d'inclusion**, et le plus proche (*« regardless of the intellectual performance »*) concerne **le TDAH, pas la schizophrénie**. ② **« traumatismes crâniens »** et **« déficience intellectuelle »** sont absents. ⚠️ **Et mon propre ① sur « crânien » était `transcrânienne`** — le mot de la *stimulation magnétique* : un appariement de sous-chaîne n'est pas un appariement de mot, la classe `ORANGE = ORA + NGE` du 31/10. 🟢 En revanche **« démences fronto-temporales » EST portée**, par Frontiers et en anglais (*« behavioral variant of frontotemporal dementia »*), ce que la seule recherche en français aurait manqué.
+
+🟢 **Les 7 « À RELIRE » de B-FR sont tous légitimes, et l'écart est de GENRE.** 19 spans relevés, 12 OK ou appariés, 7 à relire — tous des **exemples**, du **matériel fictif** ou des **guillemets de distanciation**. 📊 **Mesure hors réseau** : les 8 leçons du parcours portent **22,0 spans de 9 lettres ou plus par document**, les 13 veilles `has-actualite` de 2026 **9,0** — **2,4 fois plus**. Dans une veille un guillemet dit « citation » ; dans une leçon il dit « exemple, fiction ou mise à distance ». **B-FR est calibré sur le genre veille, et son caractère non bloquant est ce qui le sauve.**
+
+⚠️ **Une coquille, dans un énoncé d'exercice** : *« Emma répond à la **letrine** »*. ⛔ Hors de portée de tout contrôle : `controle_orthographe.py` ne juge que les **noms techniques des consignations**, jamais le français d'un livrable.
+
+### ⑥ 🔴 LE SECOND COMMIT DU MATIN FAIT PEUR, ET LA PEUR ÉTAIT FAUSSE
+
+Le run a **commité lui-même** à 08:10:38 (`4542388`, le `.docx` seul), puis `run_job.sh` a commité à 08:13:15 (`9a485d8`) — **non pas la leçon, mais `livrables/documents/2026-12-04_Les 7 Jobs.xlsx`, en 9 060 → 5 492 octets, soit −39 %**.
+
+📊 **Comparaison CELLULE PAR CELLULE avec `openpyxl`** : **40 cellules non vides avant, 40 après, UNE SEULE diffère** — `Feuil1!E6 : '7' → '8'`, le numéro de leçon que `maj_xlsx_jobs.py` relit sur le disque. Les −39 % sont un **pur reformatage** : `sharedStrings` disparaît, le zip passe de **10 à 9 entrées**. C'est exactement la classe **`REFORMATÉ`** mesurée le 26/12. **Aucune donnée perdue.**
+
+🔴 **ET MON PREMIER INDEXEUR A INVENTÉ QUATRE DIFFÉRENCES FANTÔMES** : écrit à la main pour lire les `<c>` et résoudre les `sharedStrings`, il annonçait *« PERDUES 2 · NEUVES 2 »* — `A2`, `A4`, `B1`, `B4` — là où `openpyxl` n'en voit **aucune**. *Un test qui réimplémente la logique ne garde rien* (15/10), **par l'autre bout** : la copie n'a rien laissé passer, elle a **fabriqué un défaut**, exactement comme le recensement des rels orphelins du 25/10. **J'allais écrire qu'un livrable publié avait perdu des cellules.**
+
+⛔ **Borne à connaître** : `controle_integrite_livrables.py` compare le disque à **HEAD**, donc une fois un reformatage commité il devient **invisible** — la classification `REFORMATÉ` ne mord que sur une divergence **non commitée**.
+
+### ⑦ 🔴 TROIS DE MES INVOCATIONS ÉTAIENT FAUTIVES, ET LE DÉPÔT ME L'AVAIT DÉJÀ ÉCRIT
+
+① Mon premier balayage passait `"$S"/*.txt` et a **englobé mes propres fichiers de requêtes** : `chercher.py` a trouvé les requêtes dans les requêtes et rendu des **① sur mon entrée** — *avant d'accuser un outil, relire son invocation* (25/10). ② Mon second passait **`$PAGES` non quoté**, et **zsh ne découpe pas un `$VAR` sur l'IFS** : les cinq chemins sont arrivés comme **un seul argument**, d'où un *« 0 mot(s) plein(s) »* qui n'avait aucun sens — la règle du 26/10, celle qui avait fait croire que le gate `--docs` ne couvrait qu'un document sur trois. ③ **Et la troisième aurait pu détruire la mesure** : `trace_tours.py --appels` attend un fichier de **SORTIE**, et je lui ai passé **le log du job**. Il a refusé **parce que l'argument de session manquait, pas parce qu'il validait sa cible** : avec une session, j'écrasais le log du run que j'auditais. Log vérifié intact — **3 376 o, mtime 08:13, épilogue présent, `[mesure]` et `[trace]` en place**. 📌 **Piste bornée, non faite** : faire refuser `--appels` quand sa cible existe déjà et n'est pas vide.
+
+### ⑧ La fiche
+
+**106 lignes**, elle remplace le stub de 473 octets d'`fiches_obsidian.py`. ⚠️ **Et son premier jet cassait le coffre** : j'avais écrit `[[Neuropsychologie_dossier.fiche]]`, forme des **séries de veille** — mesuré, les **sept** fiches `_dossier` du dépôt sont toutes sous `sources/veille/`, et les parcours de leçons emploient un **chemin entre apostrophes inverses** (leçons 02, 03, 04). `audit_vault.py` a refusé en nommant le lien ; corrigé à la convention du parcours, les **9 contrôles repassent au vert**. **La convention d'un genre ne se déduit pas de l'autre : elle se lit dans les fiches du même genre.**
+
+### ⑨ Vérifications
+
+Convention des fiches **0 écart** · coffre **9/9** · clauses `annoncé 12 · réels 8 · clause oui · limite oui · actif` · noms propres **exit 0, 3 interrogés, 0/5 page non lue** · attributions seul **VERDICT 0 bloquant, exit 0** · ㊳ ter **0,183 $/1 000 car., rang 2/5** (médiane des autres 0,247), aucune alerte · cinq pages aspirées **en séquence à 13 s**, **17 273 à 65 600 caractères utiles, aucune muette**.
+
+### ⑩ Ce qui reste
+
+⛔ **La coquille « letrine » n'est pas corrigée** (geste distinct). ⛔ **Quatre motifs sur cinq n'ont jamais vu une leçon réelle.** ⛔ **Le motif ③ n'a pas reçu sa borne.** ⚠️ **Le plafond est à 88 % au 8ᵉ créneau sur 12**, et *le coût suit le plafond* (mesuré quatre fois) : **alléger les 281 427 o d'instructions auto-chargées rendrait plus que relever** (r = +0,87, mesure du 26/12).
