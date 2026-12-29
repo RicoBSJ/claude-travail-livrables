@@ -13164,3 +13164,41 @@ Les six gardes de prompt rejoués, **tous exit 0** : `delegation_interdite` (7 p
 ### ⑤ Ce que ce geste ne répare pas
 
 ⛔ **Le `.docx` du 28/12 écrit toujours *« Ce flux est gelé depuis juillet 2024 »***, ce qui est faux : corriger le document est un geste distinct, non ordonné à ce jour, et la fiche le dit. ⛔ **Aucun garde ne naît de cette classe** : vérifier qu'un prompt ne promet pas un résultat qu'une source ne rend plus demanderait de sonder la source au moment du push, donc du réseau dans un gate qui porte des pushs — ce que le dépôt refuse depuis le 31/10. ⛔ **Et les motifs du bloc « MESURÉS LE 19/10 » ne sont datés d'aucune péremption** : trois d'entre eux visent encore des pages `/jcms/` qui rendent 403 depuis le 21/11, et rien ne le dit dans le prompt.
+
+---
+
+## 29/12/2026 — l'affirmation fausse est retirée du document, et mon ancre ne mordait rien parce qu'elle portait la mauvaise espace
+
+### ① Ce qui est corrigé, et pourquoi en DEUX endroits
+
+L'édition du 28/12 portait l'affirmation **« gelé depuis juillet 2024 »** à **deux** endroits, et un `grep` sur le seul identifiant du flux n'en montrait qu'un : le **corps** de la note (*« Ce flux est gelé depuis juillet 2024 et ne peut pas servir de source d'appels à candidatures ou d'agenda. »*) et sa **ligne de source ✅** (*« — HTTP 200 le 28/12/2026, flux gelé depuis juillet 2024, 1 entrée. »*). ⛔ **La seconde est le piège** : elle ne nomme pas `p_3081656`, donc le recensement par identifiant la rate — même forme que le motif « dates de clôture » du prompt, corrigé la veille, qui disait « flux Actualité » sans l'id. **Deux fois en deux jours, la même cécité : chercher une chose par son identifiant ne trouve pas les endroits qui la nomment autrement.**
+
+Les deux clauses vivaient chacune dans **un seul `<w:t>`, hors hyperlien** — vérifié avant écriture —, donc les deux échanges sont **locaux à un run**. Le corps dit désormais *« Ce flux ne peut donc pas servir… »* (la clause précédente établit déjà l'entrée unique, le « donc » en tire la conséquence) et la ligne de source *« — HTTP 200 le 28/12/2026, 1 entrée. »*. **Aucun chiffre neuf n'entre dans le corps** : la chaîne mesurée est dans les marqueurs et le journal.
+
+### ② 🔴 MON ANCRE NE MORDAIT RIEN, ET C'EST LA RÈGLE DU 25/10 RETOURNÉE CONTRE MA PROPRE REQUÊTE
+
+Le premier passage a **refusé avant toute écriture** : `set(cibles) == {…}` ne trouvait qu'un paragraphe sur deux. Cause mesurée aux points de code : dans ce document, **« HTTP » est suivi d'une ESPACE INSÉCABLE U+00A0** — `HTTP\u00a0200` —, et mon ancre portait un `U+0020`. ⛔ **C'est exactement la classe payée quatre fois le 25/10** (*« le ④ ABSENT venait de ma requête et non du document »*), et elle vaut pour une **ancre de patch** comme pour une requête de `chercher.py`. 🟢 **Deux remèdes, et le second est le vrai** : l'ancre est ramenée à un fragment qui ne traverse pas l'espace fautive (`, flux gelé depuis juillet 2024,`), et surtout **les libellés d'origine cités au journal sont DÉRIVÉS du document** par lecture des `<w:t>`, jamais retapés — une citation retapée aurait reproduit la coquille dans la pièce même qui conserve l'original. ⚠️ **Et ma première correction du script de patch a échoué aussi**, pour une raison bête et instructive : j'avais inséré le bloc de dérivation **avant** la définition des constantes qu'il lit (`NameError`). **Rapiécer un rapiéçage coûte plus que réécrire : le script a été refait d'un bloc.**
+
+### ③ Les gardes
+
+🟢 **Soustraction dans l'espace du XML, entités comprises** (01/11) : retirer exactement les trois ajouts rend l'avant au **sha256 identique** (`048e2e42ae9a46f2`). 🟢 **Chacun des deux marqueurs est le DERNIER run de son `<w:p>`**, prouvé **dans le XML** et non sur le texte extrait (23/11), et **hors de tout `<w:hyperlink>`** — les deux paragraphes en portent un (25/10). 🟢 **La section du jour est unique** (`— 29 décembre 2026`), celle du 28/12 **n'a pas bougé**, et le journal précède `<w:sectPr>` (25/10). 🟢 Et une quatrième garde exige que **« gelé depuis juillet 2024 » ne survive nulle part hors des marqueurs** dans le corps : mesuré **0**.
+
+⛔ **Trois assertions de forme refusent avant écriture, pour chacun des deux marqueurs** : il ne nomme pas « Journal des corrections » (il tronquerait le corps lu par toutes les passes — 04/11), ne porte aucun chiffre suivi de `car.`/`caractères`/`octets` (31/10), et aucun des dix mots que l'Étape 7.6 bis apparie.
+
+🟢 **L'EXEMPTION DE LA PASSE D EST VÉRIFIÉE DANS LE CONTRÔLE, PAS DE MÉMOIRE**, avant d'oser mettre des chiffres dans un marqueur : `chiffres` est bâti sur `avant_res_hm` — **hors marqueurs** — et `chiffres_marq` compte l'exemption **à part**, précisément pour que ㊲ ne mente pas sur ㉝ (16/10). Mesuré après coup : **D rend 0 valeur en contexte d'attribution**, les « 3 offres », « 30/10/2026 » et « 02/11/2026 » des marqueurs n'accusant rien.
+
+### ④ 🔴 LA FLATTERIE DE RENDEMENT A DOUBLÉ, ET C'EST LE PLUS GRAND ÉCART MESURÉ
+
+㊳ ter lit **0,414 $ / 1 000 car. utiles** là où le run a coûté **0,887 $** : le corps passe de **3 482 à 7 456 caractères**, soit **+114 %** de texte que le run n'a pas écrit. ⚠️ **Trajectoire** : 0,887 (run) → 0,571 (28/12) → **0,414 (29/12)**, pour un rang qui passe de **5/5 à 2/5**. **C'est le plus grand écart du corpus** — +32 % au cas du 13/11, +55 % hier. Le contrôle le **dit lui-même**, et le chiffre du run reste 0,887 $, conservé dans la fiche. ⛔ **L'alerte de superlatif qui avait sauté avant publication est donc doublement éteinte par mes propres corrections**, et le seul endroit qui porte encore le vrai chiffre est une consignation.
+
+🟢 **Et les deux mécanismes d'exemption portent désormais 13 accusations** : **6 citations de marqueur** et **7 spans de journal** écartés *« faute d'affirmation de portage »*. Sans eux, cette correction serait accusée par le texte qui la documente — le défaut payé le 22/11 sur la série imac, et le second geste consécutif où ils sauvent le verdict.
+
+### ⑤ Vérifications
+
+`corps_tronque` **30/30, exit 0** · intégrité **34 ¶ porteurs · 8 liens · marge 26** pour un plancher de 10, `run: new TextRun` **0**, `<w:tbl>` 0 · `controle_decompte` **COHÉRENT, exit 0** · `controle_edition_precedente` **exit 0** (axe ③ signale toujours l'absence recopiée, vérifiée vraie) · `controle_noms_propres` **exit 0, INERTE** · `controle_attributions` seul : **VERDICT 0 bloquant, exit 0** · conservation du texte **par soustraction : 3 866 → 3 866, ÉGALITÉ EXACTE** · zip **17 entrées, `testzip` OK** · convention des fiches **5 ratures, 0 écart**.
+
+⚠️ **Et la comparaison par soustraction a d'abord rendu « False » pour une raison qui n'est pas le document** : `extract_docx.py` imprime en tête `=== TEXTE COMPLET (N caractères) ===`, et ce **N** change avec la correction. Les deux comptes ayant quatre chiffres, **les longueurs étaient égales et le contenu différent** — un faux « inégal » qu'un simple test de longueur aurait manqué dans l'autre sens. **Une comparaison de conservation se fait sur le texte du document, jamais sur l'instrumentation de l'extracteur.**
+
+### ⑥ Ce que ce geste ne répare pas
+
+⛔ **Le message du commit `d72958c` et le corps de l'édition du 21/12 portent encore la même inférence** : l'historique n'est pas réécrit, et l'édition du 21/12 écrit *« ne porte qu'une seule entrée, datée du 9 juillet 2024 »*, ce qui est **juste**. ⛔ **Aucun garde ne naît de cette classe** : vérifier qu'un document n'infère pas une durée depuis une date demanderait de comparer un énoncé aux éditions antérieures, ce qu'aucun des trois axes de `controle_edition_precedente.py` ne fait — ils surveillent une correction qui se défait, pas une inférence jamais corrigée (règle du 23/11). ⛔ **Et les trois marqueurs de ce document ne sont pas comptés par un contrôle** : rien ne dit qu'un document corrigé trois fois en deux jours mérite une relecture d'ensemble.
