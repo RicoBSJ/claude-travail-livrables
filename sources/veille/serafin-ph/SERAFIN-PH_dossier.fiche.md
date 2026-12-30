@@ -3,7 +3,7 @@ type: note-dossier
 date_creation: 2026-08-16
 veille: serafin-ph
 statut: veille-active
-couverture: 2026-04-05 → 2026-09-02
+couverture: 2026-04-05 → 2026-12-30
 tags:
   - veille/serafin-ph
   - dossier/synthese
@@ -16,8 +16,7 @@ tags:
 
 # SERAFIN-PH — état du dossier
 
-Note de synthèse construite à partir des **22 veilles hebdomadaires** produites entre
-le 5 avril et le 2 septembre 2026. Les veilles disent ce qui bouge une semaine donnée ;
+Note de synthèse construite à partir des ~~22 veilles hebdomadaires produites entre le 5 avril et le 2 septembre 2026~~ → **MESURÉ ET CORRIGÉ le 30/12/2026** : la série porte **38 éditions**, du 5 avril au 30 décembre 2026. ⚠️ **Et ce qui n'a PAS été refait est dit, sans quoi le compte corrigé promettrait une synthèse qui n'existe pas** : le corps de cette note reste l'état au **2 septembre**, sauf aux endroits portant une marque datée du 30/12/2026. Seules la **liste des éditions** et les sections amendées ci-dessous sont à jour ; les **17 éditions** du 9 septembre au 30 décembre n'ont pas été synthétisées ici. Les veilles disent ce qui bouge une semaine donnée ;
 cette note dit **où en est le dossier**, ce qu'aucune d'elles ne donne d'un bloc.
 
 ## Ce qui est acquis
@@ -70,6 +69,21 @@ point de ce dossier qui appelle une action datée, même pour un établissement 
 - ~~Le périmètre adultes~~ — **tranché le 19/08/2026** : voir ci-dessous. La mention
   d'avril annonçant un élargissement aux adultes n'a jamais été confirmée et se
   révèle trompeuse.
+- **Mise à jour du 30/12/2026 — le financement de la réforme est reporté d'un an**, et deux autorités le disent
+  séparément : le Conseil de la CNSA, dans son communiqué du **16 octobre 2026** (« *il regrette également le report
+  d'un an du financement de la réforme SERAFIN-PH et demande que les 90 millions d'euros annoncés soient mobilisés dès
+  2027, en crédits nouveaux* »), et la commission des affaires sociales du **Sénat**, pour qui « *les moyens associés à
+  sa mise en œuvre (360 millions d'euros sur quatre ans, soit 90 millions d'euros par an entre 2027 et 2030) ne seront
+  débloqués qu'en 2028* ». ⛔ Cela ne décale **pas** l'application du modèle, dont la base juridique est en vigueur :
+  ce sont les **crédits d'accompagnement** qui glissent.
+- **Mise à jour du 30/12/2026 — la LFSS 2027 n'est pas promulguée.** Adoptée définitivement le **18 décembre 2026**,
+  elle est déférée au Conseil constitutionnel (affaire **n° 2026-918 DC**, saisines des 21 et 23 décembre), et « *la
+  saisine du Conseil constitutionnel suspend le délai de promulgation* ». Au 30/12, aucune décision n'est rendue.
+  **Conséquence de direction : ne pas s'appuyer sur un article de cette loi avant sa parution au Journal officiel.**
+- **Mise à jour du 30/12/2026 — il n'existe AUCUNE instruction de campagne budgétaire 2027**, et c'est établi par
+  énumération positive : **144 textes** publiés au Bulletin officiel du 9 novembre au 29 décembre 2026, dont **8 de la
+  DGCS** et **un seul** de campagne budgétaire, la circulaire du **12 novembre 2026** (NOR SFHA2630513C), qui ne nomme
+  pas SERAFIN. Rythme observé : CB1 en mai-juin, CB2 en novembre.
 
 ## Ce qui te concerne — et ce qui ne te concerne pas encore
 
@@ -85,6 +99,8 @@ communiqué, c'est le texte.
 
 Conséquence pratique : anticiper l'intégration future, sans traiter l'échéance de
 janvier 2027 comme si elle s'appliquait à ton établissement.
+
+**Mise à jour du 30/12/2026.** Deux sources primaires de plus confirment ce périmètre au degré ① — le **rapport du Sénat n° 144** sur le PLFSS 2027, dont le titre de section est « *La réforme de la tarification des structures **pour enfants et jeunes adultes** en situation de handicap, dite « Serafin-PH »* », et la **page de référence CNSA**, qui l'appelle elle-même « *Cette **première phase** de déploiement* ». 🟢 **Et elles comblent le trou que cette note laissait ouvert : ce qui s'applique aux adultes EN ATTENDANT.** L'**annexe 6 au PLFSS 2027** oppose les deux régimes par un « ou bien » — d'un côté « *les établissements concernés par la réforme SERAFIN-PH* », de l'autre « *la fixation de modalités tarifaires préétablies pour **cinq ans** dans le cadre du contrat pluriannuel d'objectifs et de moyen (CPOM) pour les autres établissements et services soumis à l'EPRD (**notamment structures accueillant des adultes handicapés**)* » — et ajoute que « *les établissements et services accompagnant de\[s\] adultes en situation de handicap sous compétence exclusive ou conjointe des ARS **doivent signer un CPOM*** ». ⚠️ **C'est une annexe au PROJET de loi, pas la loi promulguée** : elle dit une intention tarifaire, et la LFSS 2027 reste suspendue par la saisine. ⛔ **Et le véhicule juridique d'une seconde phase n'existe dans aucun texte lu** : ni sa date, ni son périmètre. 🔴 **Enfin, une mesure qui porte sur la série elle-même** : « première phase », « enfants et jeunes adultes » et le périmètre du 2° du I sont à **0 sur 38** dans les éditions `.docx`, alors que **5 fiches sur 39** les portent — l'analyse le savait, **le livrable ne l'a jamais dit**. Le périmètre est depuis porté au prompt du job et gardé par un témoin de 22 bornes.
 
 **Le volet RGPD, article par article** — lu sur Légifrance le 02/09/2026, ce que ni les
 veilles ni ce dossier n'avaient pu faire jusque-là. Le décret crée un traitement de
@@ -138,13 +154,17 @@ marquant « ✅ Consultée ». **La correction avait porté sur le livrable, pas
 du job** : le prompt a été durci le 02/09 (publier l'URL exactement testée, poser de
 vrais liens, et recompter les relations externes dans le .docx avant de confirmer).
 
+**Mise à jour du 30/12/2026 — et la leçon la plus chère de la journée est contre moi.** Le 30 décembre, un ordre m'a demandé de chercher « le véhicule juridique du périmètre adultes ». J'ai interrogé le Web, aspiré l'annexe 6 du PLFSS 2027, le rapport du Sénat et un instantané Légifrance — **alors que la réponse était dans cette note depuis le 19 août, verrouillée sur le décret le 2 septembre**, deux sections plus haut. ⛔ **Le dossier existe précisément pour ça, et je ne l'ai pas lu avant de chercher.** C'est la règle du 27/12 — *avant d'ajouter une consigne, vérifier qu'elle n'y est pas déjà* — qui vaut aussi pour une **recherche** : ce que la journée a réellement ajouté n'est pas le périmètre, c'est le **régime des adultes en attendant** (le CPOM à cinq ans) et deux corroborations. ⚠️ Et le coût n'est pas nul : une dizaine de requêtes réseau et un PDF de 3,5 Mo pour un fait déjà écrit.
+
 **L'ATIH est inaccessible aux robots depuis le 17/06** (403 persistant, alors que la
 page répond en HTTP 200 à un simple curl). Les veilles le signalent au lieu de conclure
 à une page morte — la distinction est correcte et vaut d'être maintenue.
 
-## Les 22 veilles
+## Les 38 veilles
 
 - **Socle et montée en charge** · [[2026-04-05_veille_SERAFIN-PH]] · [[2026-04-06_veille_SERAFIN-PH.fiche]] · [[2026-04-13_veille_SERAFIN-PH.fiche]] · [[2026-04-16_veille_SERAFIN-PH.fiche]] · [[2026-04-24_veille_SERAFIN-PH.fiche]] · [[2026-05-01_veille_SERAFIN-PH.fiche]] · [[2026-05-11_veille_SERAFIN-PH.fiche]]
 - **Période creuse** · [[2026-05-20_veille_SERAFIN-PH.fiche]] · [[2026-05-29_veille_SERAFIN-PH.fiche]] · [[2026-06-05_veille_SERAFIN-PH.fiche]]
 - **Élargissement des sources** · [[2026-06-17_veille_SERAFIN-PH.fiche]] · [[2026-06-24_veille_SERAFIN-PH.fiche]] · [[2026-07-01_veille_SERAFIN-PH.fiche]] · [[2026-07-08_veille_SERAFIN-PH.fiche]] · [[2026-07-15_veille_SERAFIN-PH.fiche]] · [[2026-07-22_veille_SERAFIN-PH.fiche]]
 - **Été** · [[2026-07-29_veille_SERAFIN-PH.fiche]] · [[2026-08-05_veille_SERAFIN-PH.fiche]] · [[2026-08-12_veille_SERAFIN-PH.fiche]] · [[2026-08-19_veille_SERAFIN-PH.fiche]] · [[2026-08-26_veille_SERAFIN-PH.fiche]] · [[2026-09-02_veille_SERAFIN-PH.fiche]]
+- **Automne — ajouté le 30/12/2026, non synthétisé ci-dessus** · [[2026-09-09_veille_SERAFIN-PH.fiche]] · [[2026-09-16_veille_SERAFIN-PH.fiche]] · [[2026-09-23_veille_SERAFIN-PH.fiche]] · [[2026-09-30_veille_SERAFIN-PH.fiche]] · [[2026-10-07_veille_SERAFIN-PH.fiche]] · [[2026-10-14_veille_SERAFIN-PH.fiche]] · [[2026-10-21_veille_SERAFIN-PH.fiche]] · [[2026-10-28_veille_SERAFIN-PH.fiche]] · [[2026-11-04_veille_SERAFIN-PH.fiche]] · [[2026-11-11_veille_SERAFIN-PH.fiche]] · [[2026-11-18_veille_SERAFIN-PH.fiche]] · [[2026-11-25_veille_SERAFIN-PH.fiche]] · [[2026-12-02_veille_SERAFIN-PH.fiche]]
+- **Quatre semaines creuses consécutives — ajouté le 30/12/2026** · [[2026-12-09_veille_SERAFIN-PH.fiche]] · [[2026-12-16_veille_SERAFIN-PH.fiche]] · [[2026-12-23_veille_SERAFIN-PH.fiche]] · [[2026-12-30_veille_SERAFIN-PH.fiche]]
