@@ -452,6 +452,53 @@ bloc_source_bo () {
   return $SBO_KO
 }
 
+bloc_perimetre () {
+  # 🆕 30/12/2026 — LE PROMPT DIT-IL LE PÉRIMÈTRE DE LA PHASE DU 1er JANVIER 2027 ?
+  # 🔴 Né d'une OMISSION DE PORTÉE, pas d'un fait absent : sur les 38 premières éditions de
+  #    la série, « première phase », « enfants et jeunes adultes » et le périmètre du 2° du I
+  #    de L. 312-1 sont à ZÉRO occurrence, les trois. Or les quatre sources primaires
+  #    concordent — annexe 6 au PLFSS 2027, rapport du Sénat n° 144, décret du 13 mai 2026,
+  #    page de référence CNSA — : la phase du 1er janvier 2027 ne vise que les ESMS du 2° du I
+  #    orientés par la CDAPH, et ce qui s'applique aux adultes sous compétence ARS est le CPOM.
+  #    Le destinataire de la note dirige un foyer d'hébergement pour ADULTES.
+  # ⛔ LA CÉCITÉ EST STRUCTURELLE : les trois axes de controle_edition_precedente.py partent du
+  #    journal de N-1 — ils voient un défaut CORRIGÉ qui revient, jamais une portée JAMAIS DITE.
+  # ⛔ On exige le LITTÉRAL, pas l'effet : le prouver demanderait claude -p, du réseau et un
+  #    plafond consommé à 104 · 106 · 105 % aux trois derniers créneaux utiles.
+  local OUT="$CUR/perimetre.txt" PER_KO=0 LU_PER
+  local ATTENDU_PER=22   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Périmètre SERAFIN-PH au prompt (prompts FABRIQUÉS, aucun réseau, 0,1 s)"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/perimetre_serafin.py" --autotest > "$OUT" 2>&1; then
+    tail -1 "$OUT"
+    LU_PER=$(sed -n 's/^[[:space:]]*[0-9]\{1,\}\/\([0-9]\{1,\}\) bornes du périmètre SERAFIN-PH.*/\1/p' "$OUT")
+    if [ "${LU_PER:-0}" != "$ATTENDU_PER" ]; then
+      echo "  ✗ ${LU_PER:-0} borne(s) jouée(s), $ATTENDU_PER attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_PER à jour en disant pourquoi."
+      PER_KO=1
+    fi
+  else
+    grep -E '✗' "$OUT" | head -10
+    echo "  ✗ LE GARDE DU PÉRIMÈTRE SERAFIN-PH NE TIENT PLUS."
+    PER_KO=1
+  fi
+  # ⛔ Le VERDICT RÉEL est appelé — « une alerte que personne ne lit n'existe pas » (27/10) —
+  #    et il est BLOQUANT dès le premier jour (règle du 11/11). Cela ne déroge PAS au 14/10 :
+  #    il ne juge aucun CONTENU, il juge si la consigne nomme le périmètre de la phase et
+  #    apparie chaque fait au paragraphe qui le porte.
+  # ⚠️ Le prix, et il est dit : un job NEUF parlant de SERAFIN-PH ET de son comité stratégique
+  #    sans porter le bloc du périmètre REFUSE le push.
+  if env -i $PY "$ROOT/outils/scripts/non_regression/perimetre_serafin.py" > "$OUT.reel" 2>&1; then
+    tail -1 "$OUT.reel"
+  else
+    tail -1 "$OUT.reel"
+    sed -n 's/^  ✗ \([a-z0-9-]*\) :.*/\1/p' "$OUT.reel" | sort -u | tr '\n' ' ' \
+      | sed 's/^/  ✗ prompt(s) qui ne disent plus le périmètre du 1er janvier 2027 : /;s/ $/\n/'
+    echo "    porte-leur le bloc du périmètre, ou dis ici pourquoi le prompt en est exempt."
+    PER_KO=1
+  fi
+  return $PER_KO
+}
+
 bloc_trace () {
   # 🆕 26/12/2026 — CE QU'UNE TENTATIVE DE `claude -p` A RÉELLEMENT FAIT.
   # 🔴 Né d'un diagnostic qui a démenti l'hypothèse sur laquelle j'avais DÉJÀ agi : les
@@ -2540,6 +2587,7 @@ bloc_isolation_import || exit 1
 bloc_delegation || exit 1
 bloc_compteurs || exit 1
 bloc_source_bo || exit 1
+bloc_perimetre || exit 1
 bloc_publication_appels || exit 1
 bloc_trace || exit 1
 bloc_categories || exit 1

@@ -13449,3 +13449,163 @@ Les quatre premiers font tomber **une seule borne chacun** : aucune n'est redond
 ⛔ **LE PÉRIMÈTRE ADULTES N'EST NOMMÉ PAR AUCUN TEXTE LU.** L'instruction du 16 juin rattache l'article 90 de la LFSS 2026 au périmètre **enfants et jeunes adultes** (2° du I de L. 312-1), et le **même texte** ordonne de dégrouper « *en privilégiant en premier lieu les EHPAD puis les SSIAD, le secteur handicap adultes et enfin les structures enfants* » « *pour tenir compte de la mise en œuvre de la réforme SERAFIN* » — donc les adultes **sont** dans la réforme, mais **leur véhicule juridique n'est nommé ni par la CB1, ni par la CB2, ni par la page de référence CNSA**. C'est pourtant lui qui décide si un foyer d'hébergement est dans la première vague. **Non mesuré, donc non affirmé.**
 
 ⚠️ **L'énumération démarre au 09/11/2026** : rien n'est mesuré avant, et un texte 2027 publié entre juin et novembre 2026 — contre tout usage — serait hors de ma mesure. ⚠️ **Les annexes PDF des deux textes ne sont pas lues**, dont l'**annexe 4**, qui porte les dotations régionales limitatives : tout ce qui précède vient du corps HTML. 📌 **Piste bornée, non faite** : la liste du BO rend **trois** textes par page, donc couvrir deux mois coûte 48 requêtes — chercher si le site publie un **flux RSS** (`/flux-rss` existe) rendrait la même énumération en une requête.
+
+---
+
+## 30/12/2026 — le périmètre adultes, et le véhicule juridique qui n'existe pas
+
+### ① L'ordre, et pourquoi il venait de mon propre trou
+
+Le rapport du matin sur l'instruction DGCS de campagne budgétaire 2027 se terminait sur un trou que
+j'avais ouvert et laissé ouvert : *« le véhicule juridique du périmètre ADULTES n'est nommé par aucun
+texte lu — ni CB1, ni CB2, ni page de référence CNSA —, alors que l'instruction rattache l'article 90
+aux « mineurs ou jeunes adultes » tout en ordonnant de dégrouper « le secteur handicap adultes » pour
+la réforme. C'est lui qui dit si un foyer d'hébergement est dans la première vague. »* L'ordre a suivi :
+`cherche le véhicule juridique du périmètre adultes`.
+
+### ② La réponse : il n'y en a pas, et ce n'est pas un trou de recherche
+
+Ce qui s'applique aux adultes au 1er janvier 2027 **n'est pas SERAFIN-PH, c'est le CPOM**. Quatre
+sources primaires le disent, toutes lues au **degré ①** par `chercher.py` :
+
+| Source | Citation, degré ① |
+|---|---|
+| **Annexe 6 au PLFSS 2027** (87 pages, `securite-sociale.fr`) | « *…à compter du 1er janvier 2027, des établissements concernés par la réforme SERAFIN-PH, **ou bien** par la fixation de modalités tarifaires préétablies pour cinq ans dans le cadre du contrat pluriannuel d'objectifs et de moyen (CPOM) pour les autres établissements et services soumis à l'EPRD (**notamment structures accueillant des adultes handicapés**…)* » · « *les établissements et services accompagnant de\[s\] adultes en situation de handicap sous compétence exclusive ou conjointe des ARS **doivent signer un CPOM*** » |
+| **Rapport du Sénat n° 144** (`l26-144-1`, 672 100 car.) | Titre de section : « *La réforme de la tarification **des structures pour enfants et jeunes adultes** en situation de handicap, dite « Serafin-PH »* » · « *L'article 90 de la LFSS pour 2026 prévoit l'entrée en vigueur, au 1er janvier 2027, de la réforme de la tarification des établissements et services **pour enfants et jeunes adultes handicapés** dite « Serafin-PH »* » |
+| **Décret n° 2026-376 du 13 mai 2026** (Légifrance archivé) | **trois fois** « *des établissements et services mentionnés au 2° du I de l'article L. 312-1 … accompagnant des mineurs ou des jeunes adultes en situation de handicap et faisant l'objet d'une orientation de la commission mentionnée à l'article L. 241-5* » |
+| **Page de référence CNSA** | « *Cette **première phase** de déploiement du modèle de financement SERAFIN-PH concerne les établissements et services médico-sociaux accompagnant des **enfants et jeunes adultes** en situation de handicap* » · et sa conclusion parle « *des **enfants** en situation de handicap* » |
+
+⛔ **« Jeunes adultes » ne veut pas dire « adultes »** : ce sont des jeunes adultes maintenus en
+établissement **pour enfants** (amendement Creton). **Le discriminant n'est pas l'âge, c'est le 2° du I
+de L. 312-1 et l'orientation CDAPH** — et c'est précisément l'ambiguïté qui m'avait fait hésiter le
+matin même.
+
+⛔ **Zéro extension aux adultes** dans les 672 100 caractères du rapport du Sénat : 7 occurrences de
+« Serafin », toutes sur le périmètre enfants et son financement ; `extension de la réforme`,
+`aux structures pour adultes` et `adultes en situation de handicap relevant` à **0 occurrence**.
+
+### ③ Le défaut mesuré de la série, et il est plus large que celui du matin
+
+| Chaîne cherchée dans les 38 `.docx` de `sources/veille/serafin-ph/` | Occurrences |
+|---|---|
+| « première phase » | **0** |
+| « enfants et jeunes adultes » | **0** |
+| « mineurs ou jeunes adultes » / « 2° du I de l' » | **0** |
+
+Le destinataire dirige un **foyer d'hébergement pour adultes**. Une note qui écrit « la réforme entre
+en vigueur au 1er janvier 2027 » sans nommer son périmètre lui fait lire une réforme qui le concerne.
+⛔ **Et la page qui dit le contraire est `cnsa.fr/budget-et-financement/serafin-PH`, c'est-à-dire la page
+de référence que la série sonde CHAQUE SEMAINE.** Ce n'est donc pas un fait absent : c'est une **portée
+jamais dite**, sur des faits déjà publiés — un cran plus large que le trou du Bulletin officiel du matin,
+qui portait sur une source jamais interrogée.
+
+⛔ **La cécité est structurelle.** Les trois axes de `controle_edition_precedente.py` partent du journal
+des corrections de N-1 : ils voient un défaut **corrigé qui revient**, jamais une portée **jamais dite**.
+Une omission n'a pas de journal. C'est la règle du 23/11 (« un faux jamais corrigé se reconduit ») d'un
+cran encore plus en arrière : ici, rien n'était faux — tout était **incomplet**.
+
+### ④ Ce qui est versé au prompt, et ce qui ne l'est pas
+
+Bloc de **2 403 octets** inséré **par segments** dans l'espace du JSON, avant `## Étape 1`, prompt
+**47 790 → 50 193 o**, fichier **64 → 64 lignes**. Il porte : le périmètre du 2° du I avec son
+orientation CDAPH · la distinction « jeunes adultes » ≠ « adultes » · le CPOM à cinq ans comme véhicule
+des adultes · l'interdiction d'inventer une seconde phase · et l'**obligation éditoriale** de nommer le
+périmètre dans la même phrase que le déploiement.
+
+⛔ **Ne sont PAS versés** : les chiffres du financement (360 M€ sur quatre ans, 90 M€/an 2027-2030
+débloqués seulement en 2028, Sénat ①) — c'est une **actualité que la série doit découvrir et publier
+elle-même**, et la verser empêcherait le job de l'annoncer. Même parti que les cinq citations de la
+§6.2 le matin même.
+
+⛔ **Garde par SOUSTRACTION posé AVANT l'écriture** : retirer le bloc rend `eeb0c3a5bdcd319f`. Le
+**premier `## ` est inchangé à l'octet 2163** — sans cette assertion, le bloc de délégation sortait de
+sa fenêtre, puisque `delegation_interdite.py` exige l'interdiction **avant le premier `## `**. Les **6
+autres prompts sont identiques à l'octet**.
+
+### ⑤ Le témoin : `non_regression/perimetre_serafin.py`, 22 bornes, 0,07 s
+
+Prompts **fabriqués**, aucun réseau, aucun tiers — donc ce lot ne peut périmer ni sur la panne d'un site
+ni sur la correction d'un livrable. Prédicat **structurel en ET** (« SERAFIN-PH **ET** son comité
+stratégique », 1 sur 7), fenêtre **structurelle** (du titre du bloc au prochain `## `), et le
+discriminant est l'**appariement PAR PARAGRAPHE** : chaque fait doit vivre dans le paragraphe qui le
+désigne, parce que « les bonnes chaînes sont quelque part dans la section » est satisfait par l'erreur
+même qu'on garde — il suffit de rattacher la date au paragraphe des adultes pour inverser le sens sans
+changer un mot.
+
+**Sept sabotages, sept refus**, chacun prouvant d'abord qu'il a modifié le fichier et restauré au
+sha256 identique :
+
+| Sabotage | Ce qui tombe |
+|---|---|
+| S1 prédicat redevenu une liste d'ids | **④ seule** (la DÉCISIVE) |
+| S2 appariement réduit à la présence | ⑮ et ⑰ |
+| S3 fenêtre élargie au prompt entier | **⑲ seule** |
+| S4 bis condition d'unicité violée | **⑯ seule** |
+| S5 lot amputé | auto-test seul **exit 0 à 21/21**, harnais **exit 1** sur `ATTENDU_PER` |
+| S6 dérive du libellé imprimé | **㉒ seule**, `lu=''` |
+| S7 bloc retiré du **prompt réel** | auto-test **22/22 exit 0**, harnais **exit 1** nommant `serafin-ph-veille` |
+
+### ⑥ Mes trois défauts, aucun trouvé par la relecture
+
+🔴 **① Une paire d'appariement était DÉCORATIVE, et c'est le témoin qui l'a dit.** « sous compétence
+exclusive ou conjointe des ARS » ↔ « CPOM » **ne peut pas échouer** : le libellé du paragraphe
+(« CE QUI S'APPLIQUE AUX ADULTES EST LE CPOM ») porte déjà la cible, les deux vivent dans le **même
+paragraphe par construction**. Une borne qui ne peut pas échouer n'est pas une borne (26/10). Retirée,
+remplacée par la borne **⑯**, qui garde la **condition** sous laquelle l'appariement discrimine : une
+désignation ne doit avoir **qu'UN** paragraphe porteur, sans quoi le `any` laisserait un paragraphe
+conforme **couvrir** un paragraphe fautif.
+⚠️ **Et mon premier sabotage de ⑯ ne prouvait rien** : *affaiblir* une borne (`n >= 0`) ne se voit pas
+sur un cas conforme — l'auto-test restait à **exit 0, aucune borne tombée**. Refait en **violant la
+condition** (désignation dupliquée dans un second paragraphe), elle mord **seule** en imprimant
+`{'1er JANVIER 2027 NE CONCERNE QUE': 2, …}`. **Un sabotage qui affaiblit une borne doit être remplacé
+par un sabotage qui rend sa condition FAUSSE.**
+
+🔴 **② Le verdict réel ACCUSAIT UN BLOC CONFORME.** Mon bloc criait la citation en capitales
+(« 2° DU I DE L'ARTICLE L. 312-1 ») là où la constante porte la forme **canonique**. J'ai corrigé **le
+bloc, pas le garde** : une citation juridique que le job va recopier dans une note professionnelle n'a
+rien à faire en capitales. C'est la règle du 06/12 (« un contrôle et la consigne qu'il garde doivent
+nommer la même chose ») tranchée **du côté de la consigne**.
+
+🔴 **③ Ma borne ㉒ RECOPIAIT le `sed` du harnais** au lieu de le lire : une dérive de libellé des deux
+côtés serait restée verte — « un test qui teste une COPIE de la logique ne garde rien » (15/10). Elle le
+**lit** désormais dans `non_regression.sh`, et S6 le prouve avec `lu=''`.
+
+⚠️ **Et mon ancre d'insertion `## Étape 1` existe 7 fois, une par prompt** : l'assertion d'unicité a
+mordu **avant toute écriture** (règle du 02/12, déjà payée le 27/12). Remplacée par une phrase propre
+au prompt.
+
+⚠️ **Mon premier pilote de sabotage passait `$PY` mal** : il écrivait `PY="/usr/bin/python3 -I"` quand
+le harnais définit `PY="$ROOT/outils/scripts/nr_trace.sh"`, et **zsh ne découpe pas un `$VAR` non
+quoté** (règle du 26/10) — les deux sabotages de câblage refusaient donc **pour la mauvaise raison**,
+en imprimant « LE GARDE NE TIENT PLUS » au lieu de nommer `ATTENDU_PER` et `serafin-ph-veille`. *Un
+sabotage qui mord pour la mauvaise raison rend un verdict rassurant.*
+
+### ⑦ Le coût, et il dépasse un tour
+
+Sur la dernière tentative **non déléguée** (09/12, 22 tours · cache-read 727 954, soit ≈ 33 000 jetons
+par tour) : périmètre **+600 jetons × 22 ≈ +1,8 %**, Bulletin officiel **+2,4 %**, **cumul des deux
+blocs du 30/12 ≈ +4,2 %** contre **~3,3 %** pour un tour de plus (31/10). ⛔ **Les deux blocs du jour
+coûtent donc ENSEMBLE plus qu'un tour, et ce job n'a aucune marge : 104 · 106 · 105 % à ses trois
+derniers créneaux utiles.**
+
+📌 **Le plafond n'est PAS relevé, et c'est une décision à prendre sur mesure, pas sur prudence** : *le
+coût suit le plafond* (mesuré quatre fois), et les deux derniers créneaux sont **délégués** (1 tour,
+cache-read 10 688), donc leur coût ne mesure pas le besoin. **Première mesure propre : mercredi
+06/01/2027** — et elle ne départagera pas les deux blocs, versés le même jour.
+
+### ⑧ Ce qui reste hors de portée, et c'est dit
+
+⚠️ **L'annexe 6 est une annexe au PROJET de loi, pas la loi promulguée**, et la LFSS 2027 reste
+suspendue par la saisine : elle décrit une intention tarifaire, pas un droit en vigueur.
+⛔ **Le texte adopté de la LFSS 2027 reste illisible** : `assemblee-nationale.fr` resondé le 30/12 rend
+**HTTP 200 pour 70 caractères utiles** de page de maintenance. Je ne peux donc pas exclure un article
+« adultes » ajouté en débat — mais **0 SERAFIN dans les deux saisines**, **0 extension dans les 672 100
+caractères du Sénat**, et l'annexe 6 trace la ligne dans l'autre sens.
+⛔ **Aucune source primaire ne nomme la seconde phase** : ni sa date, ni son périmètre, ni son véhicule.
+Les sources secondaires écrivent « calendrier non arrêté » ; les primaires n'en parlent pas du tout.
+⚠️ **Et la question qui reste au propriétaire** : l'obligation de CPOM de l'annexe 6 vise les ESMS
+« sous compétence exclusive ou **conjointe** des ARS ». Savoir si son foyer d'hébergement en relève est
+un fait de **son autorisation**, pas quelque chose qu'un contrôle peut lire.
+⚠️ **La page du ministère est hors de portée vivante** : `handicap.gouv.fr/serafin-ph` rend **93
+caractères utiles** (mur JS), et son dernier instantané archivé (**09/08/2026**, 20 226 car.) est un
+historique des études ENC/EDC qui ne dit **rien** du périmètre.
