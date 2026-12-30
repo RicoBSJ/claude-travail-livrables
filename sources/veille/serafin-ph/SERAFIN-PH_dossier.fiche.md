@@ -16,7 +16,7 @@ tags:
 
 # SERAFIN-PH — état du dossier
 
-Note de synthèse construite à partir des ~~22 veilles hebdomadaires produites entre le 5 avril et le 2 septembre 2026~~ → **MESURÉ ET CORRIGÉ le 30/12/2026** : la série porte **38 éditions**, du 5 avril au 30 décembre 2026. ⚠️ **Et ce qui n'a PAS été refait est dit, sans quoi le compte corrigé promettrait une synthèse qui n'existe pas** : le corps de cette note reste l'état au **2 septembre**, sauf aux endroits portant une marque datée du 30/12/2026. Seules la **liste des éditions** et les sections amendées ci-dessous sont à jour ; les **17 éditions** du 9 septembre au 30 décembre n'ont pas été synthétisées ici. Les veilles disent ce qui bouge une semaine donnée ;
+Note de synthèse construite à partir des ~~22 veilles hebdomadaires produites entre le 5 avril et le 2 septembre 2026~~ → **MESURÉ ET CORRIGÉ le 30/12/2026** : la série porte **38 éditions**, du 5 avril au 30 décembre 2026. ⚠️ **Et ce qui n'a PAS été refait est dit, sans quoi le compte corrigé promettrait une synthèse qui n'existe pas** : le corps de cette note reste l'état au **2 septembre**, sauf aux endroits portant une marque datée du 30/12/2026. ~~Seules la liste des éditions et les sections amendées ci-dessous sont à jour ; les 17 éditions du 9 septembre au 30 décembre n'ont pas été synthétisées ici.~~ → **FAIT le 30/12/2026** : elles le sont, dans la section « **Septembre → décembre 2026** » ci-dessous. Les sections antérieures restent l'état au 2 septembre. Les veilles disent ce qui bouge une semaine donnée ;
 cette note dit **où en est le dossier**, ce qu'aucune d'elles ne donne d'un bloc.
 
 ## Ce qui est acquis
@@ -57,6 +57,90 @@ spécifiques », pas le champ du handicap. Même campagne budgétaire, deux pér
 **Conséquence pratique** : si le CPOM de la structure arrive à échéance avant 2027, le
 calendrier de renégociation et celui de la bascule EPRD se télescopent. C'est le premier
 point de ce dossier qui appelle une action datée, même pour un établissement adultes.
+
+## Septembre → décembre 2026 — synthèse des 17 éditions (ajoutée le 30/12/2026)
+
+⚠️ **Sur quoi repose cette section, et c'est une borne de méthode** : elle est construite à partir des
+**fiches** des 17 éditions, qui portent chacune ses vérifications au degré ①, et **non** d'une relecture
+des `.docx`. Ce qu'une fiche a mesuré est repris ; ce qu'elle a signalé comme non vérifié est repris
+**avec sa réserve**.
+
+### Les cinq apports de fond
+
+**① Le décret n° 2026-376 du 13 mai 2026 est entré dans la série le 9 décembre, et il a levé une réserve
+vieille de huit mois.** Avant lui, le périmètre reposait sur des communiqués ; depuis, il repose sur un
+texte. ⚠️ **Et il a d'abord été mal attribué, puis REJOUÉ une semaine après sa correction** : l'édition du
+**21/10** l'attribuait à une page qui ne le porte pas et a été corrigée le **23/10** ; celle du **28/10**
+l'a réécrit malgré cette correction, **TRAVERSANT une seconde fois deux contrôles différents** — ils ne
+l'ont donc PAS arrêté. ⛔ **C'est pourtant la classe exacte que `controle_edition_precedente.py` existe
+pour attraper**, et le mécanisme de son silence est documenté dans la fiche du 28/10 : le corps **corrigé**
+de N-1 ne porte plus « décret » ni « 13 mai » — zéro occurrence, marqueurs et journal exclus —, donc
+l'axe qui part du journal de N-1 n'avait plus de jeton à comparer. **Une correction réussie efface la
+prise du contrôle qui devait garder sa durabilité.** ⚠️ **L'édition du 23/12, elle, le VÉRIFIE article par article et confirme sa date de
+publication au JO** : ne pas la compter avec les deux autres.
+
+**② La convergence est prévue sur 8 ans, et la série ne l'avait jamais inscrite avant le 25 novembre.**
+Le fait vient de la page de référence CNSA. ⚠️ L'édition du 04/11 l'avait écrit sans qu'aucune des six
+pages lisibles ce jour-là ne le porte, **et son millésime de fin avait dérivé d'un an** sans que rien
+ne bouge autour : le fait était juste, son attribution ne l'était pas.
+
+**③ La structure de la dotation et ses six critères sont lisibles depuis le 9 décembre**, sur la page
+budget de la CNSA. Jusque-là la série les donnait sous forme de statuts d'avancement — l'édition du
+07/10 en transformait un calendrier en six statuts dont **aucun n'était attesté par une page**.
+
+**④ « À l'automne 2026, les ESMS connaîtront leur dotation théorique » est le fait le plus actionnable
+de la période, et le plus fragile.** Il vit dans deux communiqués ministériels **lisibles au navigateur
+seulement**. ⛔ **Sa source est un communiqué de novembre 2025, et aucune source lue en 2026 ne le
+reconfirme** — celui de mars 2026 ne parle que de « fiabiliser les données » jusqu'à l'automne, pas de
+communiquer la dotation. **Un lecteur retient l'instruction, pas la réserve** : à ne pas annoncer comme
+acquis.
+
+**⑤ Le financement est reporté d'un an, découvert le 30 décembre dans un communiqué du 16 octobre.**
+Voir « Ce qui reste en suspens ». ⛔ **Aucune des éditions des 02, 09, 16 et 23/12 ne cite cette page**,
+alors qu'elle est sur `cnsa.fr` et que la série y passe chaque semaine.
+
+### Trois rectifications que la période a dû faire sur elle-même
+
+- **Le périmètre s'écrit « enfants et jeunes adultes »**, pas « enfants et adolescents » : l'édition du
+  07/10 portait la seconde forme, et c'est l'écart qui touche directement un foyer pour adultes.
+- **SIDOBA est le système d'information de la CNSA**, pas de l'ATIH — attribution corrigée après
+  l'édition du 30/09.
+- **« Dotation globale » et « modulation de l'activité » ne sont pas la même chose** : l'édition du
+  18/11 écrivait l'une pour l'autre, et la lecture du 20/11 a tranché.
+
+### Ce que la période a coûté, et c'est mesuré
+
+**Quatre des cinq derniers créneaux n'avaient pas produit leur document — mesuré le 09/12 sur les logs**,
+et décembre a ensuite enchaîné
+**quatre semaines creuses consécutives** (09, 16, 23 et 30/12) avec **trois dépassements de plafond**
+(104 · 106 · 105 %) **à prompt identique à l'octet**, puis une absence de réseau. ⛔ **Deux causes
+distinctes, à ne pas agréger** : le plafond, puis la machine. ⚠️ Et les éditions des 02/12 et 16/12 ont
+mesuré que les compteurs de la ligne `[mesure]` **ne décrivent pas le run qui les écrit**, défaut dont la
+portée dépasse cette série. ⛔ **L'ampleur du décalage n'est pas chiffrée par ces fiches** : elle l'a été
+ailleurs, sur un autre job.
+
+**Deux éditions ont été écrites à la main** (25/11 et 09/12, créneaux manqués ou morts), et une
+troisième (30/12) également. ⚠️ **Une note écrite à la main est plus riche que celle du job** — 27 190
+caractères contre 15 915 — **et ce n'est pas un mérite : c'est la mesure de ce que le job n'atteint
+pas.**
+
+**Le défaut mécanique le plus grave de la période est celui du 23/12 : le document ne portait AUCUNE
+adresse**, tout en déclarant « 🔗 Liens : 9 testés · 9 retenus · 0 écarté ». L'assertion d'intégrité du
+prompt l'a dit en toutes lettres — `0 lien(s)` — et personne ne l'a lue.
+
+### L'état des sources au 30 décembre 2026
+
+| Source | État |
+|---|---|
+| `cnsa.fr/budget-et-financement/serafin-PH` | **lisible**, 28 320 car. — redevenue accessible le 25/11 après avoir été abandonnée depuis le 21/10 |
+| les deux pages `handicap.gouv.fr` des comités | **murées** derrière un bouclier Imperva : 93 car. à `curl`, ~4 600 une fois rendues. ⛔ Le corps du mur contient un **jeton aléatoire**, donc le compte de caractères annoncé **n'est pas reproductible par construction** |
+| `atih.sante.fr` | **403 persistant aux robots** depuis le 17/06, alors que la page répond 200 à un navigateur |
+| `bulletins-officiels.social.gouv.fr` | **prescrit depuis le 30/12** — la page `/recherche` est un mur JS, et sur la liste le filtre plein texte est **ignoré** |
+| `assemblee-nationale.fr` | **maintenance derrière un 200** : 70 car. utiles, quatrième forme de 200 trompeur du dossier, après le mur JS, le 403 et le domaine parqué |
+
+⛔ **Et le fait de forme qui vaut pour tout l'appareil de test** : un pare-feu applicatif qui répond
+`200` peut masquer un `404` — mesuré le 20/11 sur deux adresses que le log créditait de son contenu,
+dont une qui n'existe pas. **Un code 200 n'établit pas qu'une page existe.**
 
 ## Ce qui reste en suspens
 
