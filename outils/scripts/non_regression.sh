@@ -404,6 +404,54 @@ bloc_compteurs () {
   return $CPT_KO
 }
 
+bloc_source_bo () {
+  # 🆕 30/12/2026 — LE BULLETIN OFFICIEL EST-IL PRESCRIT, AVEC LES BORNES QUI LE RENDENT LISIBLE ?
+  # 📊 Né d'une recherche ordonnée le 30/12 : l'instruction de campagne budgétaire de la DGCS
+  #    — le document OPPOSABLE dans un dialogue de gestion avec l'ARS — ne vit qu'au BO, et
+  #    les 38 premières éditions de la veille SERAFIN-PH n'en portaient AUCUNE mention
+  #    (« campagne budgétaire » et « DGCS/SD5B » : zéro occurrence). Le prompt prescrivait
+  #    TROIS hôtes, et bulletins-officiels.social.gouv.fr y était à 0 occurrence.
+  # ⛔ PRÉVENTIF, ET C'EST DIT (26/10) : aucun fait n'a ici été défait, le bloc vient d'être
+  #    versé et le verdict réel est vert au premier jour. Ce qu'il garde surtout, ce sont les
+  #    DEUX BORNES DE ROUTE — sans elles un run lit « 1099 résultat(s) » comme un résultat de
+  #    recherche, défaut commis à la main le 30/12 avant d'être écrit au prompt.
+  # ⛔ On exige le LITTÉRAL, pas l'effet : le prouver demanderait claude -p, du réseau et un
+  #    plafond crevé trois créneaux de suite (104 · 106 · 105 %).
+  local OUT="$CUR/source_bo.txt" SBO_KO=0 LU_SBO
+  local ATTENDU_SBO=22   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Source Bulletin officiel au prompt (prompts FABRIQUÉS, aucun réseau, 0,1 s)"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/source_bo.py" --autotest > "$OUT" 2>&1; then
+    tail -1 "$OUT"
+    LU_SBO=$(sed -n 's/^[[:space:]]*[0-9]\{1,\}\/\([0-9]\{1,\}\) bornes de la source Bulletin officiel.*/\1/p' "$OUT")
+    if [ "${LU_SBO:-0}" != "$ATTENDU_SBO" ]; then
+      echo "  ✗ ${LU_SBO:-0} borne(s) jouée(s), $ATTENDU_SBO attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_SBO à jour en disant pourquoi."
+      SBO_KO=1
+    fi
+  else
+    grep -E '✗' "$OUT" | head -10
+    echo "  ✗ LE GARDE DE LA SOURCE BULLETIN OFFICIEL NE TIENT PLUS."
+    SBO_KO=1
+  fi
+  # ⛔ Le VERDICT RÉEL est appelé — « une alerte que personne ne lit n'existe pas » (27/10) —
+  #    et il est BLOQUANT dès le premier jour : à 0 écart, le laisser non bloquant
+  #    garantissait qu'il repourrisse (règle du 11/11). Cela ne déroge PAS au 14/10 : il ne
+  #    juge aucun CONTENU, il juge si la consigne nomme sa source et ses deux bornes de
+  #    route — même famille que le bloc 0 nonies (26/10) et compteurs_au_log (27/12).
+  # ⚠️ Le prix, et il est dit : un job NEUF dont le prompt parle de SERAFIN-PH ET de son
+  #    comité stratégique sans porter le bloc du BO REFUSE le push.
+  if env -i $PY "$ROOT/outils/scripts/non_regression/source_bo.py" > "$OUT.reel" 2>&1; then
+    tail -1 "$OUT.reel"
+  else
+    tail -1 "$OUT.reel"
+    sed -n 's/^  ⛔ \([a-z0-9-]*\) :.*/\1/p' "$OUT.reel" | sort -u | tr '\n' ' ' \
+      | sed 's/^/  ✗ prompt(s) qui ne prescrivent plus le Bulletin officiel : /;s/ $/\n/'
+    echo "    porte-leur le bloc du BO, ou dis ici pourquoi le prompt en est exempt."
+    SBO_KO=1
+  fi
+  return $SBO_KO
+}
+
 bloc_trace () {
   # 🆕 26/12/2026 — CE QU'UNE TENTATIVE DE `claude -p` A RÉELLEMENT FAIT.
   # 🔴 Né d'un diagnostic qui a démenti l'hypothèse sur laquelle j'avais DÉJÀ agi : les
@@ -2491,6 +2539,7 @@ bloc_convention_fiches || exit 1
 bloc_isolation_import || exit 1
 bloc_delegation || exit 1
 bloc_compteurs || exit 1
+bloc_source_bo || exit 1
 bloc_publication_appels || exit 1
 bloc_trace || exit 1
 bloc_categories || exit 1

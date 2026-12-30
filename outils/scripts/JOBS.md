@@ -13346,3 +13346,106 @@ Les lignes `🔗 Liens` et `👤 Noms propres` ne peuvent pas être dans un log 
 ### ⑪ Ce qui reste
 
 ⛔ **Le texte adopté de la LFSS 2027 n'a pas été lu** : tout ce que la note dit de son contenu vient des **saisines**, c'est-à-dire de mémoires de partie. **Resonder `assemblee-nationale.fr` au prochain créneau.** ⛔ **Le « report d'un an » est une affirmation du Conseil de la CNSA au 16/10, pas une lecture du texte voté** — deux mois séparent les deux, et c'est la question qu'une direction posera. ⛔ **Deux saisines sur quatre n'ont pas été ouvertes** (`saisinedep-1`, `-2`), et le compte de saisines varie de 3 à 4 selon les sources secondaires : **non tranché, donc non annoncé**. ⛔ **Aucune instruction DGCS ni circulaire de campagne budgétaire 2027 n'a été cherchée** — source jamais interrogée par cette série, alors qu'un déploiement au 1er janvier s'en accompagne normalement. ⚠️ **Le socle institutionnel est lu sur des instantanés du 10/08/2026**, vieux de cinq mois : la tolérance excuse « la page ne répond plus », jamais « la page a bougé » (28/11). ⚠️ **Le constat de semaine creuse ne tient qu'au motif `12/2026` sur le seul inventaire CNSA.** 📌 **Piste bornée** : B-NOM ne distingue pas « X publie un fait » de « X publie la page où j'ai mesuré », et la seconde forme est **invitée par la doctrine**. 📌 **Et le plafond n'est pas relevé** : trois dépassements consécutifs restent au compteur, le quatrième créneau n'a pas été mesuré, et *le coût suit le plafond*.
+
+---
+
+## 30/12/2026 — l'instruction DGCS de campagne budgétaire 2027, et la source que la série n'avait jamais interrogée
+
+**Ordre reçu** : « cherche l'instruction DGCS de campagne budgétaire 2027 », puis « porte `bulletins-officiels.social.gouv.fr` aux sources prescrites du prompt `serafin-ph-veille` ». C'est la piste ⑪ de la section précédente, fermée le jour même.
+
+### ① Le verdict, et il est rendu par ÉNUMÉRATION, pas par absence
+
+**L'instruction de campagne budgétaire 2027 n'existe pas au 30/12/2026.** Mesuré sur la liste datée du Bulletin officiel Santé - Protection sociale - Solidarités : **144 textes publiés du 09/11 au 29/12/2026**, dont **8 de la DGCS** et **UN SEUL de campagne budgétaire**, la circulaire du 12/11/2026, qui porte sur l'exercice **2026**.
+
+Les deux textes opposables aujourd'hui, tous deux pour 2026 :
+
+| Texte | NOR | Publié | Objet, au degré ① |
+|---|---|---|---|
+| Instruction n° DGCS/SD5B/DSS/SD1A/CNSA/DFO/2026/80 du **16 juin 2026** | — | BO du 17/06/2026 | orientations de la campagne budgétaire ESMS PA/PH |
+| Circulaire n° DGCS/SD5B/DSS/SD1A/CNSA/DFO/2026/163 du **12 novembre 2026** | SFHA2630513C | BO du 17/11/2026 | « *organise la seconde phase de la campagne budgétaire des établissements et services médico-sociaux pour 2026* » · « *Cette circulaire permet la délégation de 109 millions d'euros* » · « Document opposable : Oui » (②, c'est un libellé de tableau de métadonnées) |
+
+⚠️ **Le rythme CB1 en mai-juin / CB2 en novembre est un raisonnement sur deux points, pas une mesure** : **aucun texte lu n'annonce la date de la campagne 2027**, et la consigne versée au prompt le dit — « ne l'invente pas ».
+
+### ② Ce que l'instruction du 16 juin porte, et que les 38 éditions n'ont jamais écrit
+
+Sections **6.2 « Anticipation de la réforme SERAFIN PH »** et **6.3**, les **seuls** passages d'un texte DGCS qui portent sur la réforme dans 55 143 caractères. Huit citations vérifiées, **8/8 au degré ① LITTÉRAL, 0 absente** :
+
+- « *L'année 2026 est la dernière année de préparation de la réforme SERAFIN-PH* » et « *Il est à ce titre attendu des ARS qu'elles stabilisent au maximum la tarification des établissements et services concernés* » ;
+- l'article 90 de la LFSS 2026 vise les ESMS « *accompagnant des mineurs ou des jeunes adultes en situation de handicap* » (2° du I de L. 312-1), qui « *bénéficient, à compter du 1er janvier 2027, d'une dotation globale de financement* » ;
+- « *Un décret en Conseil d'État viendra préciser les modalités de mise en œuvre de ces dispositions* » — **toujours attendu au 30/12** ;
+- « *ces ESMS seront soumis à l'obligation de transmettre l'annexe activité de l'EPRD au 31 octobre 2026 en prévision de l'exercice 2027* » — **échéance déjà passée** ;
+- 🎯 **§6.3, le plus opérationnel pour un foyer d'hébergement** : « *l'autorisation de suspension est prolongée jusqu'au 31 décembre 2026 mais ne sera pas reconduite au 1er janvier 2027* » — à compter du 1er janvier, l'ARS ne peut plus suspendre la signature d'un CPOM.
+
+⛔ **Et la circulaire du 12/11 ne nomme PAS SERAFIN** : ④ ABSENT sur quatre graphies (`SERAFIN`, `Serafin`, `SÉRAFIN`, `Sérafin`), vérifié par `chercher.py` et non par un `grep`. Six semaines avant le déploiement, la seconde phase de campagne ne le mentionne pas.
+
+### ③ La cécité était dans le prompt, et elle est mesurable en deux commandes
+
+Le prompt `serafin-ph-veille` prescrivait **TROIS hôtes** — `handicap.gouv.fr`, `web.archive.org`, `www.cnsa.fr`. `bulletins-officiels.social.gouv.fr` : **0 occurrence**. Sur les **38 éditions** de la série, « campagne budgétaire », « DGCS/SD5B » et « DGCS » comme source : **0**. La DGCS n'y figurait que comme **acteur** du tableau des rôles (règle 6 du prompt) et comme piège d'attribution (règle 13). ⛔ **La cécité est structurelle, pas une négligence** : les trois axes de `controle_edition_precedente.py` partent du journal de N-1, et **une omission n'a pas de journal** — c'est l'état mesuré le 23/11 (« un faux jamais corrigé se reconduit ») d'un cran plus loin, puisqu'ici il n'y a même pas de faux, seulement un silence.
+
+### ④ 🔴 DEUX FAUSSES MESURES, DONT UNE DE MOI — ET C'EST ELLE QUI A ÉTÉ VERSÉE AU PROMPT
+
+**① Mon premier parcours du BO a annoncé « 0 texte DGCS sur 144 ». Faux.** Mon découpage s'écrivait `re.split(r"(?=NOR : )", bloc)` : il coupe **avant** le NOR, donc chaque entrée commence par « NOR : … » et `it[:it.find("NOR :")]` rend une chaîne **VIDE**. Zéro appariement sur un corpus de titres vides, c'est-à-dire **un vert sur rien**. ⚠️ **Ce qui l'a dit est l'invraisemblance du chiffre, pas ma relecture** : un `grep -l DGCS` trouve le mot dans **8 pages sur 48**. Refait hors ligne sur les pages déjà aspirées — **144 entrées, 0 titre vide** —, et la version corrigée **refuse de conclure** si un titre est vide. C'est le défaut de `supprimer_job.sh` (27/10) et du garde `$SEMENCE` du runner : **un garde satisfait par un état cassé**.
+
+**② Un paramètre ignoré lu comme une recherche.** `?search_api_fulltext=campagne+budgétaire` sur la liste du BO rend une page **IDENTIQUE AU SHA256** à la page non filtrée (`1728629747c91647`) et annonce toujours « 1099 résultat(s) pour votre recherche ». Lire ce 1099 comme un résultat de recherche aurait été une mesure fausse — et c'est **exactement** ce qui est désormais interdit au prompt. ⚠️ Et `/recherche` est un **mur JS à 93 caractères utiles**, la signature exacte des pages de comité de `handicap.gouv.fr` : un « 0 résultat » lu là est une **page non lue**, pas une absence.
+
+**③ Trois affirmations de `WebSearch` écartées après vérification** : « seconde **partie** » → ④ ABSENT, le texte écrit « seconde **phase** » ; « 15,7 Md€ » → **0 occurrence** dans l'instruction du 16 juin ; « ses travaux alimenteront la construction de la campagne budgétaire 2027 » → « campagne budgétaire 2027 » est à **0 occurrence** dans ce texte, la phrase appartient à un autre, non vérifié. **Un résumé de recherche n'est pas un degré ①.**
+
+### ⑤ Le portage — par segments, dans l'espace du JSON, prouvé par SOUSTRACTION
+
+Bloc de **3 107 octets en clair** (3 124 dans le JSON), inséré **par segments** devant une ancre vue **une seule fois** dans le JSON brut (règle du 02/12). Prompt **44 681 → 47 790 octets**. Fichier **64 → 64 lignes** : il n'a pas été reformaté. 🟢 **Garde par soustraction posé AVANT l'écriture** : retirer exactement le bloc rend l'état d'avant au **sha256 identique** (`a3c93c8e6df42875`) — et quatre assertions tombent avant toute écriture si l'ancre n'est pas unique, si le bloc n'est pas échappé, s'il reste un guillemet nu ou si le fichier cesse de parser.
+
+⛔ **Aucun `-A` n'est ajouté** : la route prescrite passe par `aspirer.py`, qui porte le faisceau et l'UA aligné tout seul. `ua_concordance.py` reste donc à **17/17, une seule valeur d'UA**.
+
+Ce que le bloc contient, et rien de plus : l'hôte · les **deux routes mesurées inutilisables** avec leur mesure · la route qui marche, en commande complète · la **règle de découpage** (mon défaut ④①, écrit pour qu'il ne soit pas refait) · l'**état au 30/12** avec les deux références appariées à leurs dates et l'énumération des 144 textes. ⛔ **Les cinq citations de la §6.2 ne sont PAS versées** : la série ne les a jamais publiées, et c'est au job de les trouver et de les écrire — verser le résultat l'empêcherait de les annoncer.
+
+### ⑥ Le témoin — `non_regression/source_bo.py`, 22 bornes, aucun réseau, aucun tiers, 0,1 s
+
+⛔ **PRÉVENTIF, et c'est dit (règle du 26/10)** : aucun fait n'a ici été défait, le bloc vient d'être versé et le verdict réel est vert au premier jour. Ce qu'il garde surtout, ce sont les **deux bornes de route** — sans elles, un run lit « 1099 » comme un résultat.
+
+⛔ **Prédicat STRUCTUREL, jamais une liste d'ids** : « tout prompt qui parle de SERAFIN-PH **ET** de son comité stratégique », **1 sur 7**. La **conjonction est mesurée nécessaire** — `controle-livrables` porte « SERAFIN-PH » sans jamais parler du comité, donc un prédicat sur le seul sujet accuserait un prompt conforme. Les deux chaînes **préexistent** au bloc versé, donc le prédicat n'est pas satisfait par ce qu'il garde (borne ⑤).
+
+⛔ **Fenêtre STRUCTURELLE, ancrée à l'HÔTE** et non à un titre : du `## ` qui précède au `## ` suivant. Un titre inséré **au milieu** du bloc le coupe et fait échouer (borne ⑯). ⚠️ Et la borne d'insertion de `compteurs_au_log.py` n'a **pas** été recopiée : sa fenêtre part de l'octet 0, donc elle ne pourrait pas échouer ici (défaut du 27/12, évité cette fois).
+
+🟢 **Le discriminant qui porte tout est l'APPARIEMENT** : chaque référence doit porter **sa** date, entre sa désignation et la suivante. Les deux dates **échangées** laissent toutes les chaînes en place — un test de présence les accepterait.
+
+**Six bornes doivent être ACCEPTÉES** : ③ un prompt hors prédicat · ④ la conjonction · ⑤ le prédicat non auto-satisfait · ⑭ de la prose intercalaire entre une référence et sa date · ⑱ une config sans prompt du prédicat qui le **DIT** · et ㉒, **la décisive**, un id **FABRIQUÉ** absent du dépôt jugé comme les autres.
+
+🧪 **Validé dans les deux sens sur la config RÉELLE** : état d'avant → **exit 1** en nommant la source manquante ; état d'après → **exit 0 · 1 prompt du prédicat · 6 hors prédicat · 0 écart**.
+
+🧪 **Sept sabotages, sept refus**, chacun prouvant d'abord qu'il a modifié le fichier (sha256 avant → après) et restauré au **sha256 identique** :
+
+| Sabotage | Effet |
+|---|---|
+| conjonction du prédicat retirée | **④ seule** |
+| appariement remplacé par la présence | **⑬ seule** |
+| fenêtre élargie au prompt entier | **⑯ seule** |
+| prédicat redevenu une liste d'ids | **㉒ seule** |
+| bloc retiré du **prompt réel** | auto-test seul **exit 0 à 22/22** · harnais **exit 1** nommant `serafin-ph-veille` |
+| lot amputé d'une borne | auto-test seul **exit 0** en lisant « 21/21 » · harnais **exit 1** sur `ATTENDU_SBO` |
+| libellé de la ligne de compte dérivé | **㉑** mord avec **`lu=''`**, la forme exacte du 04/11 |
+
+Les quatre premiers font tomber **une seule borne chacun** : aucune n'est redondante (règle du 12/11). Les trois fichiers touchés (`source_bo.py`, `non_regression.sh`, `jobs_config.json`) sont revenus au **sha256 d'origine** à la fin du pilote, vérifié.
+
+🔴 **ET DEUX DÉFAUTS À MOI DANS LE TÉMOIN, dits par le sabotage et non par la relecture.** ① Mon gabarit `BLOC` portait « comité stratégique » dans sa première ligne : la borne ⑤ accusait alors un code **juste**, parce que mon **fixture** satisfaisait le prédicat qu'elle devait montrer non satisfait. ② Et mon `borne()` n'appelait **pas** un `detail` callable : ⑬ et ⑯ imprimaient `<function autotest.<locals>.<lambda> at 0x…>` au lieu de nommer le défaut — **un message de borne qui ne nomme pas ce qui cloche ne vaut pas mieux qu'une borne muette**, et c'est le sabotage qui l'a montré. Corrigé ; ⑬ dit maintenant `écarts=[]`. ③ Et ma borne ⑮ **annonçait la fenêtre qu'elle ne teste pas** : le sabotage S4 l'a laissée verte, c'est ⑯ qui porte la fenêtre. Libellé corrigé — *un contrôle et la consigne qu'il garde doivent nommer la même chose* (06/12).
+
+### ⑦ Le câblage, et pourquoi il est BLOQUANT dès le premier jour
+
+`bloc_source_bo` est appelé **avant la répartition des modes** (ligne 2542), donc dans le **mode défaut** que le hook lance dès que `jobs_config.json` est dans le push — et il **y est déjà**, dans `SURVEILLES`. Le témoin lui-même est couvert par le motif de répertoire `non_regression/[a-z0-9_]+\.py` (règle du 11/11) : **aucune liste à tenir**. ⛔ **Il n'est PAS ajouté à `--consignes`**, et c'est voulu : ce mode ne tourne que si `touche != 1`, or un push de `jobs_config.json` passe toujours par le mode lourd.
+
+⛔ **BLOQUANT dès aujourd'hui, règle du 11/11 appliquée telle quelle** — « à 0 orphelin, les laisser non bloquantes garantissait qu'elles repourrissent » — **sans déroger au 14/10** : il ne juge aucun **contenu**, il juge si la consigne **nomme sa source et ses deux bornes de route**, même famille que le bloc `0 nonies` (26/10) et `compteurs_au_log.py` (27/12). ⚠️ **Le prix est dit** : un job neuf dont le prompt parle de SERAFIN-PH **et** de son comité stratégique sans porter le bloc **refuse le push**.
+
+🧪 **Harnais mode défaut, baseline : exit 0, zéro ✗, 317 s** — et `22/22 bornes de la source Bulletin officiel`. Le hook en mode `--consignes` : **exit 0, zéro ✗**.
+
+### ⑧ 📊 CE QUE LE BLOC COÛTE, MESURÉ, ET IL N'EST PAS GRATUIT
+
+**+3 107 octets de prompt ≈ +780 jetons.** La dernière tentative du créneau du 09/12 — le dernier à avoir travaillé **sans déléguer** — rend `22 tours · cache-read 727 954`, soit **≈ 33 000 jetons par tour**. Le bloc coûte donc **≈ +780 × 22 = +17 000 jetons de cache-read, c'est-à-dire ≈ +2,4 %**, là où **un tour de plus coûte ~3,3 %** (31/10) : **moins d'un tour, mais pas un dixième de tour** comme le bloc des compteurs du 27/12.
+
+⛔ **Et ce job n'a AUCUNE marge où le prendre** : **104 · 106 · 105 %** de son plafond de 5,00 $ aux créneaux des 09, 16 et 23/12, et le 30/12 n'a rien mesuré (pas de réseau). 📌 **Le plafond n'est PAS relevé dans ce geste, et c'est une décision du propriétaire** : *le coût suit le plafond*, mesuré quatre fois, et les deux créneaux des 16 et 23/12 sont des runs **délégués** (1 tour, cache-read 10 688) dont le coût ne mesure pas le besoin — l'interdiction de déléguer date du 26/12 et **aucun créneau serafin ne l'a encore exercée**. La première mesure propre est le **mercredi 06/01/2027**.
+
+⚖️ **Et le bloc n'est pas qu'une dépense** : il **borne** un travail que le job ferait autrement à l'aveugle — 48 pages parcourues à la main ce jour, contre « quelques pages » prescrites, et deux routes mortes évitées.
+
+### ⑨ Ce qui reste, et ce n'est pas tranché
+
+⛔ **LE PÉRIMÈTRE ADULTES N'EST NOMMÉ PAR AUCUN TEXTE LU.** L'instruction du 16 juin rattache l'article 90 de la LFSS 2026 au périmètre **enfants et jeunes adultes** (2° du I de L. 312-1), et le **même texte** ordonne de dégrouper « *en privilégiant en premier lieu les EHPAD puis les SSIAD, le secteur handicap adultes et enfin les structures enfants* » « *pour tenir compte de la mise en œuvre de la réforme SERAFIN* » — donc les adultes **sont** dans la réforme, mais **leur véhicule juridique n'est nommé ni par la CB1, ni par la CB2, ni par la page de référence CNSA**. C'est pourtant lui qui décide si un foyer d'hébergement est dans la première vague. **Non mesuré, donc non affirmé.**
+
+⚠️ **L'énumération démarre au 09/11/2026** : rien n'est mesuré avant, et un texte 2027 publié entre juin et novembre 2026 — contre tout usage — serait hors de ma mesure. ⚠️ **Les annexes PDF des deux textes ne sont pas lues**, dont l'**annexe 4**, qui porte les dotations régionales limitatives : tout ce qui précède vient du corps HTML. 📌 **Piste bornée, non faite** : la liste du BO rend **trois** textes par page, donc couvrir deux mois coûte 48 requêtes — chercher si le site publie un **flux RSS** (`/flux-rss` existe) rendrait la même énumération en une requête.
