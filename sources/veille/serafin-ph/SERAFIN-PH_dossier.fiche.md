@@ -136,7 +136,7 @@ prompt l'a dit en toutes lettres — `0 lien(s)` — et personne ne l'a lue.
 | les deux pages `handicap.gouv.fr` des comités | **murées** derrière un bouclier Imperva : 93 car. à `curl`, ~4 600 une fois rendues. ⛔ Le corps du mur contient un **jeton aléatoire**, donc le compte de caractères annoncé **n'est pas reproductible par construction** |
 | `atih.sante.fr` | **403 persistant aux robots** depuis le 17/06, alors que la page répond 200 à un navigateur |
 | `bulletins-officiels.social.gouv.fr` | **prescrit depuis le 30/12** — la page `/recherche` est un mur JS, et sur la liste le filtre plein texte est **ignoré** |
-| `assemblee-nationale.fr` | **maintenance derrière un 200** : 70 car. utiles, quatrième forme de 200 trompeur du dossier, après le mur JS, le 403 et le domaine parqué |
+| `assemblee-nationale.fr` | **maintenance derrière un 200** : 70 car. utiles, quatrième forme de 200 trompeur du dossier, après le mur JS, le 403 et le domaine parqué. **Mesuré de nouveau le 31/12/2026** : la page est **identique à l'octet** à celle de la veille (`244336e1b27235bd`), la **racine sert la même**, donc tout l'hôte est concerné, et il n'y a **aucun `Retry-After`**. ⛔ **La maintenance couvre jusqu'aux fichiers statiques** : le PDF du texte adopté n° 412 rend `HTTP 200 · content_type text/html · 562 octets`, c'est-à-dire la page de maintenance sous une extension `.pdf` |
 
 ⛔ **Et le fait de forme qui vaut pour tout l'appareil de test** : un pare-feu applicatif qui répond
 `200` peut masquer un `404` — mesuré le 20/11 sur deux adresses que le log créditait de son contenu,
@@ -162,8 +162,26 @@ dont une qui n'existe pas. **Un code 200 n'établit pas qu'une page existe.**
   ce sont les **crédits d'accompagnement** qui glissent.
 - **Mise à jour du 30/12/2026 — la LFSS 2027 n'est pas promulguée.** Adoptée définitivement le **18 décembre 2026**,
   elle est déférée au Conseil constitutionnel (affaire **n° 2026-918 DC**, saisines des 21 et 23 décembre), et « *la
-  saisine du Conseil constitutionnel suspend le délai de promulgation* ». Au 30/12, aucune décision n'est rendue.
+  saisine du Conseil constitutionnel suspend le délai de promulgation* ». ~~Au 30/12, aucune décision n'est rendue.~~
+  → **tranché le 31/12/2026** : la **décision n° 2026-918 DC du 30 décembre 2026** est rendue, « **Non conformité
+  partielle - réserve** », lue au degré ① sur le site du Conseil (129 330 caractères). ⛔ **Trois dispositions
+  tombent, aucune ne concerne l'accompagnement du handicap** : les alinéas 10 à 13 du I de l'article 14
+  (groupements de pharmacies d'officine), l'**article 34** (pénalité au patient qui manque une consultation) et
+  l'**article 54** (gamètes), les deux derniers comme **cavaliers sociaux** — « *Ces dispositions n'ont pas d'effet
+  ou ont un effet trop indirect sur les dépenses ou les recettes des régimes obligatoires* ». 🟢 **L'article 74,
+  l'ONDAM 2027 à 279,2 Md€, était contesté et n'est PAS censuré** : c'était le grief le plus proche du secteur, il
+  est écarté. 🟢 **Et la réforme n'était pas devant le Conseil** — `SERAFIN`, `médico-social`, `autonomie` et
+  `personnes handicapées` sont à **zéro occurrence** dans la décision ; sa base juridique, l'article 90 de la LFSS
+  **2026** et le décret du 13 mai, n'était pas en cause. **Le délai de promulgation n'est donc plus suspendu.**
+  ⚠️ **Le commentaire officiel n'existe pas encore** : la page annonce « *Commentaire à venir en février 2027* ».
   **Conséquence de direction : ne pas s'appuyer sur un article de cette loi avant sa parution au Journal officiel.**
+- **Mise à jour du 31/12/2026 — le texte DÉPOSÉ de la LFSS 2027 ne portait rien sur SERAFIN-PH.** Le texte n° 138
+  (2026-2027), **transmis au Sénat le 2 novembre 2026**, a été lu en entier — 193 240 caractères, articles 1 à 48 —
+  et `SERAFIN` y est **④ ABSENT sur les quatre graphies**, de même que « 2° du I de l'article L. 312-1 »,
+  « L. 314-3-1 » et « dotation globale de financement ». Ses 8 mentions du handicap sont des sous-objectifs ONDAM,
+  l'AEEH, l'AAH et le FIR. ⛔ **C'est le texte INITIAL du Gouvernement** : l'Assemblée ayant rejeté le PLFSS en
+  première lecture le 23 octobre, le Sénat a examiné le texte tel que déposé. ⚠️ **Donc un ajout en CMP ou en
+  nouvelle lecture n'est pas exclu** — seul le texte adopté n° 412 le dirait, et il reste illisible.
 - **Mise à jour du 30/12/2026 — il n'existe AUCUNE instruction de campagne budgétaire 2027**, et c'est établi par
   énumération positive : **144 textes** publiés au Bulletin officiel du 9 novembre au 29 décembre 2026, dont **8 de la
   DGCS** et **un seul** de campagne budgétaire, la circulaire du **12 novembre 2026** (NOR SFHA2630513C), qui ne nomme
