@@ -52,6 +52,37 @@ except Exception as _e:
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
       " (KHTML, like Gecko) Chrome/126 Safari/537.36")
 
+# 🔴 31/12/2026 — UN CORPS QUI N'EST PAS DU TEXTE NE SE COMPTE PAS EN CARACTÈRES.
+#    Mesuré sur journal-officiel.gouv.fr : le serveur a renvoyé du gzip alors que curl
+#    ne negociait rien, le decode "replace" ci-dessous a DÉTRUIT l'octet magique
+#    (1f ef bf bd au lieu de 1f 8b, irrécupérable : BadGzipFile, zlib error), et la page
+#    a été annoncée « 40273 car. utiles » — AU-DESSUS du plancher de 3000 — alors que
+#    17 640 de ces caractères étaient des caractères de remplacement. Le plancher, dont
+#    tout le rôle est de séparer « page lue » de « page NON lue », rendait le verdict
+#    INVERSE : avec --compressed la même page rend 1154 caractères utiles, donc SOUS le
+#    plancher, donc correctement signalée comme un mur.
+#    ⛔ DÉTECTION POSITIVE sur l'octet magique, jamais par densité : 0 des 32 pages
+#    aspirées présentes sur le disque ne commence par l'un d'eux (la seule qui matchait
+#    est le corps mangé lui-même), donc zéro faux positif mesuré.
+#    ⛔ On écrit les octets BRUTS — décompressables à la main — et AUCUN .txt : rien ne
+#    peut ainsi être apparié contre une lecture qui n'a pas eu lieu.
+#    ⚠️ RÉSIDU DIT : brotli n'a PAS d'octet magique, donc un corps `br` non négocié
+#    échapperait à cette table ; c'est le compte de caractères de remplacement imprimé
+#    plus bas qui le rend visible, sans bloquer — un Latin-1 servi en UTF-8 en porte
+#    légitimement quelques-uns, et aucune mesure du dépôt ne borne cette densité.
+MAGIES = ((b"\x1f\x8b", "gzip"), (b"BZh", "bzip2"), (b"\x28\xb5\x2f\xfd", "zstd"),
+      (b"\x78\x9c", "zlib"), (b"\x78\xda", "zlib"), (b"PK\x03\x04", "zip"))
+
+
+def compresse(brut):
+    """Rend le nom de l'encodage si le corps n'est PAS du texte, sinon "".
+    ⛔ UNE SEULE implémentation pour tout le dépôt : les quatre autres sondeurs
+       l'IMPORTENT au lieu de recopier la table — quatre copies dériveraient en
+       silence, classe déjà payée par le plancher de 3 000 porté par cinq fichiers.
+       Le témoin non_regression/corps_compresse.py garde qu'il n'y en a qu'une."""
+    return next((n for m, n in MAGIES if brut[:len(m)] == m), "")
+
+
 def dossier_defaut():
     # le scratchpad de la session si on le connaît, sinon un cache local gitignoré
     s = os.environ.get("CLAUDE_SCRATCHPAD") or os.environ.get("TMPDIR") or "/tmp"
@@ -75,7 +106,7 @@ def aspire(u, dest, frais=False):
             time.sleep(attente)
         essais += 1
         tmp = os.path.join(dest, nom + ".tmp")
-        rep = subprocess.run(["curl", "-s", "-L", "--max-time", "30", "-o", tmp,
+        rep = subprocess.run(["curl", "-s", "-L", "--compressed", "--max-time", "30", "-o", tmp,
                               "-w", "%{http_code}"] + CA + ["-A", UA, u],
                              capture_output=True, text=True)
         code, rc = rep.stdout.strip()[-3:], rep.returncode
@@ -99,13 +130,24 @@ def aspire(u, dest, frais=False):
         print("  ⚠ %s\n     PDF, %d octets · NON APLATI, vérification à la main · %s"
               % (u, len(brut), fbrut))
         return
+    enc = compresse(brut)
+    if enc:
+        open(fbrut, "wb").write(brut)
+        print("  \u2717 %s\n     HTTP %s \u00b7 %d octets de %s NON D\u00c9COD\u00c9S \u00b7 NON LUE : "
+              "aucun .txt \u00e9crit, rien ne sera conclu d'elle\n     %s"
+              % (u, code, len(brut), enc, fbrut))
+        return
     raw = brut.decode("utf-8", "replace")
     txt = unicodedata.normalize("NFC", aplati(raw))
     open(ftxt, "w", encoding="utf-8").write(txt)
     open(fbrut, "w", encoding="utf-8").write(raw)
     facade = "  ⚠ SOUS 3000 : façade, ou page rendue en JS ? regarde le brut" if len(txt) < 3000 else ""
-    print("  ✓ %s\n     HTTP %s · %d octets bruts · %d car. utiles%s\n     %s"
-          % (u, code, len(brut), len(txt), facade, ftxt))
+    # Signal VISIBLE pour ce que la table d'octets magiques ne couvre pas (brotli). Non bloquant.
+    perdus = txt.count("\ufffd")
+    abime = ("\n     ⚠ %d caractère(s) de remplacement : corps mal décodé ? regarde le brut"
+             % perdus) if perdus else ""
+    print("  ✓ %s\n     HTTP %s · %d octets bruts · %d car. utiles%s%s\n     %s"
+          % (u, code, len(brut), len(txt), facade, abime, ftxt))
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:]]

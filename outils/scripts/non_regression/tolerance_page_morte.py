@@ -79,6 +79,104 @@ SYNTH_V = re.compile(r"^VERDICT\s*:\s*(\d+)\s+probleme\(s\)\s+bloquant")
 BLOQUANTS = ("INTERDIT", "ABSENTE", "MAL ATTRIBUEE")
 ADRESSE = re.compile(r"https?://[^\s<>\"»,;)\]]+")
 
+# ⚠️ 31/12/2026 — UN MOTIF BLOQUANT DE `controle_attributions.py` TIENT SUR DEUX LIGNES, ET LA
+#    PAGE EST SUR LA SECONDE. Recensement de ses 14 `print` porteurs d'un marqueur, par `ast`
+#    (31/12/2026) : les QUATRE familles « prêtée à » — ㉓ (MAL ATTRIBUEE), ㉚ (MAL ATTRIBUEE
+#    reprise nue), ㉖ (ABSENTE DE LA SOURCE NOMMEE) et ㉙ (PAS SUR LA SOURCE NOMMEE) — écrivent
+#    le MARQUEUR sur une ligne et la source sur la CONTINUATION, celle qui commence par « -> ».
+#    Aucune des quatre n'était donc atteignable par la condition ② : la ligne du marqueur ne
+#    porte aucune adresse, la ligne de l'adresse ne porte aucun marqueur, et le compte valait 0.
+#    Mesuré sur le témoin conforme `placement-financier_18_passeD` le 31/12/2026 :
+#
+#        ABSENTE DE LA SOURCE NOMMEE Points de retraite : comment sont-ils obtenus ?
+#                  -> prêtée à agirc-arrco.fr (2 page(s) française(s) lue(s), aucune ne la porte)
+#
+#    « 2 motif(s) bloquant(s) annoncé(s) mais 0 ligne(s) bloquante(s) nommant une page du
+#    témoin », alors que les DEUX pages d'agirc-arrco.fr que le témoin porte rendent 853
+#    caractères utiles — sous le plancher de 3 000, donc exactement le cas `FACADE` que cette
+#    tolérance sait déjà mesurer. Elle refusait faute de savoir QUELLES pages le motif accuse.
+CONTINUATION = re.compile(r"^\s*->")
+PRETEE = unicodedata.normalize("NFC", "prêtée à ")
+# ⛔ UN HÔTE, ET NON UN NOM D'AUTORITÉ : « agirc-arrco.fr » se résout, « AGIRC-ARRCO » et
+#    « Tous » ne nomment aucun serveur. Le motif reste alors SANS page, donc REFUSÉ.
+HOTE = re.compile(r"^[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)+$")
+# les trois séparateurs qui ferment la liste des sources, relevés sur les quatre gabarits :
+#   « prêtée à a.fr (2 page(s)… »  ·  « prêtée à NOM : 2 mots pleins… »  ·  « prêtée à a.fr, où… »
+FIN_SOURCES = re.compile(r" \(| : |, ")
+
+
+def sites_nommes(ligne):
+    """Les sources qu'une CONTINUATION de motif PRÊTE, dans l'ordre ; [] si elle n'en prête pas.
+
+    ⛔ Bornée à ce qui suit « prêtée à » : la famille ㉘ écrit « INTERDIT <nom> - nommee comme
+       source, sans adresse dans les Ressources », c'est-à-dire précisément un nom qu'aucune
+       page ne sert — il n'y a rien à résoudre, et résoudre y serait un contresens."""
+    l = unicodedata.normalize("NFC", ligne)
+    i = l.find(PRETEE)
+    if i < 0:
+        return []
+    q = FIN_SOURCES.split(l[i + len(PRETEE):], 1)[0]
+    return [x.strip() for x in q.split("/") if x.strip()]
+
+
+def pages_du_site(site, doc):
+    """Les adresses DU TÉMOIN servies par ce site — [] si `site` n'est pas un hôte.
+
+    ⛔ TOUTES les pages du site sont rendues, et c'est la décision qui porte l'excuse : le
+       `if vivantes` de `verdict()` refuse dès qu'UNE SEULE d'entre elles rend du texte.
+    ⚠️ RÉSIDU DIT : un site dont une page est un mur et une autre lisible n'est donc PAS
+       excusé, alors que « aucune ne la porte » n'y est pas établi non plus — la citation
+       pourrait être sur le mur. On refuse : le défaut va vers le refus, jamais vers l'excuse."""
+    s = plie(site).strip(" .,;")
+    if not HOTE.match(s):
+        return []
+    out = []
+    for u in sorted(doc):
+        h = plie(re.sub(r"^https?://", "", u).split("/")[0]).split(":")[0]
+        if h == s or h.endswith("." + s):
+            out.append(u)
+    return out
+
+
+def motifs_bloquants(texte, synth, doc):
+    """Les motifs BLOQUANTS, chacun avec LES PAGES DU TÉMOIN qu'il met en cause.
+
+    Rend [(libellé, [url, …]), …] — un motif est une ligne porteuse d'un marqueur PLUS ses
+    lignes de continuation, et ses pages viennent des adresses qu'il nomme (③ : elles doivent
+    être dans le témoin) ET des sites qu'il prête, résolus aux pages du témoin.
+
+    ⚠️ Et c'est la continuation qui fait refuser ㉓ et ㉚ toute seule : elles écrivent
+    « ; elle est sur <adresse> », c'est-à-dire une page où la citation A ÉTÉ TROUVÉE. Cette
+    page entre donc dans l'ensemble sondé, elle répond avec du texte, et `vivantes` refuse —
+    une vraie mauvaise attribution ne s'excuse pas d'elle-même."""
+    motifs, cour = [], None
+    for ligne in texte.splitlines():
+        if ligne == synth or not ligne.strip():
+            cour = None
+            continue
+        if cour is not None and CONTINUATION.match(ligne):
+            motifs[cour][1].append(ligne)
+            continue
+        if any(b in ligne for b in BLOQUANTS):
+            motifs.append((ligne, [ligne]))
+            cour = len(motifs) - 1
+        else:
+            cour = None
+    out = []
+    for lib, lignes in motifs:
+        pages = []
+        for l in lignes:
+            for a in (x.rstrip(".,;:)»'\"") for x in ADRESSE.findall(l)):
+                if a in doc and a not in pages:        # ③ l'adresse doit être DANS le témoin
+                    pages.append(a)
+            for s in sites_nommes(l):
+                for a in pages_du_site(s, doc):
+                    if a not in pages:
+                        pages.append(a)
+        out.append((lib, pages))
+    return out
+
+
 
 def nfc(s):
     return unicodedata.normalize("NFC", s)
@@ -192,10 +290,19 @@ def chemin_faisceau():
 try:
     sys.path.insert(0, os.path.join(RACINE, "outils", "scripts"))
     from balayer_adresses import utiles as _utiles, PLANCHER_LISIBLE, classe as _classe
+    # ⚠️ 31/12/2026 — LE DÉTECTEUR PARTAGÉ, PARCE QUE CETTE SONDE DÉCODE UN CORPS ELLE AUSSI.
+    #    Le recensement du matin n'avait corrigé que CINQ sondeurs : son prédicat ne lisait
+    #    « curl » que dans les arguments d'un appel, et ce fichier construit sa commande par
+    #    AFFECTATION (`cmd = [...]` puis `subprocess.run(cmd + [u])`), donc il lui était
+    #    invisible. Sans `--compressed`, `utiles()` comptait des caractères de remplacement —
+    #    c'est-à-dire que le PLANCHER rendait le verdict inverse, dans la fonction même qui
+    #    le porte.
+    from aspirer import compresse
 except Exception as _e:
     print("⚠️ tolerance_page_morte.py : balayer_adresses non importé (%s) — aucune page ne sera "
           "dite MUETTE" % type(_e).__name__, file=sys.stderr)
     _utiles, PLANCHER_LISIBLE, _classe = None, 3000, None
+    compresse = lambda _b: ""
 
 
 # ── 28/11/2026 — CE QUI EXCUSE N'EST PAS UN CODE, C'EST UN VERDICT ───────────────────────
@@ -254,7 +361,7 @@ def car_utiles(u, faisceau):
     0 octet à vingt minutes d'intervalle. Deux faits tirés de deux sondes se contrediraient."""
     if _utiles is None:
         return None, False
-    cmd = ["curl", "-sL", "--max-time", str(MAX_TIME), "-A", UA,
+    cmd = ["curl", "-sL", "--compressed", "--max-time", str(MAX_TIME), "-A", UA,
            "-w", "\n%{http_code}\t%{content_type}"]
     if faisceau and os.path.exists(faisceau):
         cmd += ["--cacert", faisceau]
@@ -267,6 +374,11 @@ def car_utiles(u, faisceau):
     ctype = (q[1] if len(q) > 1 else "").strip()
     brut = r.stdout[:i]
     vide = r.returncode == 0 and code[:1] == "2" and not brut
+    # ⛔ UN CORPS QUI N'EST PAS DU TEXTE N'EST PAS MESURÉ : on rend None, c'est-à-dire
+    #    « on ne sait pas », donc la page est traitée comme VIVANTE, donc le refus est
+    #    MAINTENU. Jamais 0, qui dirait « page vide » et excuserait (31/12/2026).
+    if compresse(brut):
+        return None, vide
     return _utiles(brut, ctype, code, r.returncode), vide
 
 
@@ -318,14 +430,19 @@ def verdict(sortie, docx, faisceau=None, sonde=None, mesure=None):
     urls = []
     if entrees is None:
         # ── profil « lignes bloquantes » : la synthèse donne un COMPTE et n'énumère rien.
-        bloq = [(l, v) for (l, v) in lignes_adr if any(b in l for b in BLOQUANTS)]
-        if len(bloq) != n:
-            return False, ("%d motif(s) bloquant(s) annoncé(s) mais %d ligne(s) bloquante(s) "
-                           "nommant une page du témoin — un refus qui n'est pas ENTIÈREMENT "
-                           "imputable à des pages ne s'excuse pas (marqueurs lus : %s)"
-                           % (n, len(bloq), ", ".join(BLOQUANTS)))
-        for _l, v in bloq:
-            urls += [a for a in v if a not in urls]
+        # ⚠️ 31/12/2026 — LE MOTIF, PAS LA LIGNE : voir `motifs_bloquants`. La page qu'un motif
+        #    accuse est souvent sur sa CONTINUATION, et parfois nommée comme un SITE et non
+        #    comme une adresse. `lignes_adr` reste la base du profil « appariement » des 5 bis,
+        #    qui n'est pas touché : leurs motifs tiennent sur une seule ligne.
+        mot = motifs_bloquants(texte, synth, doc)
+        avec = [(l, p) for (l, p) in mot if p]
+        if len(avec) != n:
+            return False, ("%d motif(s) bloquant(s) annoncé(s) mais %d motif(s) nommant une page "
+                           "du témoin sur %d marqueur(s) relevé(s) — un refus qui n'est pas "
+                           "ENTIÈREMENT imputable à des pages ne s'excuse pas (marqueurs lus : %s)"
+                           % (n, len(avec), len(mot), ", ".join(BLOQUANTS)))
+        for _l, p in avec:
+            urls += [a for a in p if a not in urls]
     else:
         # ── profil « appariement » : chaque motif énuméré doit avoir SA ligne.
         if len(entrees) != n:
@@ -375,9 +492,17 @@ def verdict(sortie, docx, faisceau=None, sonde=None, mesure=None):
         #    appellent curl sans --cacert (mesuré sur leur source). Une page que le harnais lit
         #    en 200 et que le contrôle n'a pas lue peut donc être un défaut de PILE TLS du
         #    contrôle, pas du document. On ne tranche pas à sa place : on nomme les deux.
-        return False, ("%s a répondu (HTTP %s · verdict %s) quand le contrôle ne l'a pas lue — le "
-                       "refus n'est PAS une panne de la page : document, ou pile TLS du contrôle "
-                       "(faisceau, 18/10/2026) [%s]"
+        # ⚠️ 31/12/2026 — IL DISAIT « quand le contrôle ne l'a pas lue », CE QU'IL N'A PAS
+        #    MESURÉ. Dans le profil des lignes bloquantes, le motif est « citation ABSENTE » :
+        #    le contrôle A LU la page, il n'y a pas trouvé la citation. Mesuré le 31/12 sur
+        #    `placement-financier_18_passeD`, où la page rendait 16 988 caractères utiles au
+        #    contrôle lui-même. C'est la règle du 23/11 — un garde a le droit de refuser, pas
+        #    d'inventer la raison de son refus.
+        return False, ("%s RÉPOND AVEC DU TEXTE (HTTP %s · verdict %s) — le refus n'est donc PAS "
+                       "imputable à cette page. Reste un fait du DOCUMENT, une pile TLS du "
+                       "contrôle (faisceau, 18/10/2026), ou une page lue à un MAUVAIS MOMENT : "
+                       "on ne tranche pas entre les trois, et on n'affirme pas que le contrôle "
+                       "ne l'a pas lue [%s]"
                        % (vivantes[0][0], vivantes[0][1], vivantes[0][2], av))
     if illisibles:
         return True, ("page(s) MUETTE(S) mesurée(s) ici — elles RÉPONDENT SANS DONNER DE TEXTE, "
@@ -481,7 +606,7 @@ def autotest():
     essai("page-vivante",
           "⑦ PAGE SANS RÉPONSE, NON DÉCLARÉE (%s : code 000 après 3 essais) : ¶19\n"
           "REFUSÉ — 1 motif(s) : page sans réponse …\n" % VIVE,
-          [VIVE], False, "a répondu (HTTP 200 · verdict VIVANTE) quand le contrôle ne l'a pas lue")
+          [VIVE], False, "RÉPOND AVEC DU TEXTE (HTTP 200 · verdict VIVANTE)")
     # ③ deux motifs, une seule ligne imputable à une page : l'autre défaut est réel
     essai("deux-motifs-une-page",
           "① LIGATURE PERDUE (¶3) : « Noeud Nord… »\n"
@@ -531,7 +656,7 @@ def autotest():
     essai("non-mesurable-accuse",
           "⑦ PAGE SANS RÉPONSE, NON DÉCLARÉE (%s : code 000 après 3 essais) : ¶19\n"
           "REFUSÉ — 1 motif(s) : page sans réponse …\n" % VIVE,
-          [VIVE], False, "a répondu (HTTP 200 · verdict VIVANTE)", lambda u: (None, False))
+          [VIVE], False, "RÉPOND AVEC DU TEXTE (HTTP 200 · verdict VIVANTE)", lambda u: (None, False))
     # ⑬ LA FORME DE `controle_attributions.py` — elle n'énumère RIEN, donc profil « lignes
     #    bloquantes ». C'est le cas réel du 22/11 : `capsurvous.com` ne résout plus, et le témoin
     #    conforme d'ennéagramme n°6 bloquait TOUS les pushs du dépôt.
@@ -540,11 +665,11 @@ def autotest():
           "le cite comme vivant (㉞)\n"
           "VERDICT : 1 probleme(s) bloquant(s) (A + A2 + A3 + A4 + A5 + A6 + B + B-FR + B-N)\n"
           % MORTE, [MORTE], True, "injoignable")
-    # ⑭ et le comptage de ce profil mord : 2 annoncés, 1 seule ligne bloquante nommant une page.
+    # ⑭ et le comptage de ce profil mord : 2 annoncés, 1 seul motif bloquant nommant une page.
     essai("attributions-compte-faux",
           "      INTERDIT %s - HTTP 000, curl 6 : LE NOM DE DOMAINE NE RESOUT PAS (㉞)\n"
           "VERDICT : 2 probleme(s) bloquant(s) (A + A2 + A3)\n" % MORTE,
-          [MORTE], False, "2 motif(s) bloquant(s) annoncé(s) mais 1 ligne")
+          [MORTE], False, "2 motif(s) bloquant(s) annoncé(s) mais 1 motif(s) nommant une page")
     # ⑮ ACCEPTÉE — UNE LIGNE D'EXEMPTION N'EST PAS UN MOTIF. C'est le défaut mesuré du 28/11 sur
     #    le témoin ai-act du 16/10 : `TAILLE NON COMPARÉE` nomme une page du témoin sans accuser
     #    personne, portait le compte à 3 pour 2 motifs annoncés, et l'excuse était refusée.
@@ -575,7 +700,100 @@ def autotest():
     essai("attributions-page-hors-temoin",
           "      INTERDIT https://autre-chose.invalid/q - HTTP 000, curl 6 : NE RESOUT PAS (㉞)\n"
           "VERDICT : 1 probleme(s) bloquant(s) (A + A2)\n",
-          [MORTE], False, "1 motif(s) bloquant(s) annoncé(s) mais 0 ligne")
+          [MORTE], False, "1 motif(s) bloquant(s) annoncé(s) mais 0 motif(s) nommant une page")
+
+    # ── 31/12/2026 — LA CONTINUATION D'UN MOTIF, ET LE SITE QU'ELLE NOMME ─────────────────
+    HOTE_MORT = MORTE.split("//", 1)[1].split("/")[0]   # dérivé, jamais réécrit
+    # ㉕ LE CAS RÉEL DU 31/12/2026, forme ㉖ de `controle_attributions.py` : le MARQUEUR est sur
+    #    une ligne, le SITE sur sa continuation, et il n'y a d'adresse NULLE PART. Avant ce jour
+    #    la tolérance rendait « 2 motif(s) bloquant(s) annoncé(s) mais 0 ligne(s) bloquante(s)
+    #    nommant une page du témoin » sur `placement-financier_18_passeD`, dont les DEUX pages
+    #    d'agirc-arrco.fr rendaient alors 853 caractères utiles — sous le plancher de 3 000,
+    #    donc le cas FACADE que cette tolérance sait déjà mesurer. Elle refusait faute de
+    #    savoir QUELLES pages le motif accuse.
+    essai("attributions-site-sur-la-continuation",
+          "   ABSENTE DE LA SOURCE NOMMEE Points de retraite : comment sont-ils obtenus ?\n"
+          "             -> prêtée à %s (2 page(s) française(s) lue(s), aucune ne la porte) (㉖)\n"
+          "VERDICT : 1 probleme(s) bloquant(s) (A + A2 + B-FR)\n" % HOTE_MORT,
+          [MORTE, MORTE + "2"], True, "injoignable")
+    # ㉖ ACCEPTÉE — UN SOUS-DOMAINE EST SERVI PAR SON SITE, et c'est LE mécanisme du cas réel :
+    #    le témoin porte `www.agirc-arrco.fr/…` quand le contrôle écrit « prêtée à
+    #    agirc-arrco.fr ». Sans cette borne la correction ne résoudrait RIEN en production.
+    essai("sous-domaine-resolu",
+          "   ABSENTE DE LA SOURCE NOMMEE Une citation quelconque\n"
+          "             -> prêtée à %s (1 page(s) française(s) lue(s), aucune ne la porte) (㉖)\n"
+          "VERDICT : 1 probleme(s) bloquant(s) (A + B-FR)\n" % HOTE_MORT,
+          ["https://www.%s/p" % HOTE_MORT], True, "injoignable")
+    # ㉗ ACCEPTÉE — ET LA FRONTIÈRE DE LABEL EST TENUE : un SUFFIXE DE CHAÎNE n'est pas un
+    #    domaine parent. « arrco.fr » ne sert pas « www.agirc-arrco.fr ».
+    essai("suffixe-nest-pas-domaine",
+          "   ABSENTE DE LA SOURCE NOMMEE Une citation quelconque\n"
+          "             -> prêtée à %s (1 page(s) lue(s), aucune ne la porte) (㉖)\n"
+          "VERDICT : 1 probleme(s) bloquant(s) (A + B-FR)\n" % HOTE_MORT[7:],
+          [MORTE], False, "0 motif(s) nommant une page")
+    # ㉘ ACCEPTÉE — TOUTES LES PAGES DU SITE SONT SONDÉES, ET UNE SEULE VIVANTE REFUSE. C'est la
+    #    mesure du 31/12 au lendemain de la panne : les deux pages d'agirc-arrco.fr rendaient
+    #    16 988 et 10 878 caractères utiles, et le refus restant n'était PAS imputable à elles
+    #    — « 1,4386 € » n'est sur aucune des deux (0 jeton sur 1, mesuré).
+    #    ⚠️ RÉSIDU DIT : un site dont une page est un mur et l'autre lisible n'est donc PAS
+    #    excusé, alors que « aucune ne la porte » n'y est pas établi non plus — la citation
+    #    pourrait être sur le mur. On refuse : le défaut va vers le refus, jamais vers l'excuse.
+    essai("site-une-page-vivante-refuse",
+          "   ABSENTE DE LA SOURCE NOMMEE Valeur du point au 1er novembre 2025 : 1,4386 €\n"
+          "             -> prêtée à 127.0.0.1 (2 page(s) française(s) lue(s), aucune ne la "
+          "porte) (㉖)\n"
+          "VERDICT : 1 probleme(s) bloquant(s) (A + B-FR)\n",
+          [MUR, VIVE], False, "RÉPOND AVEC DU TEXTE")
+    # ㉙ ACCEPTÉE — UN NOM D'AUTORITÉ NE SE RÉSOUT PAS. « prêtée à AGIRC-ARRCO » ou « prêtée à
+    #    Tous » ne nomme aucun serveur : le motif reste SANS page, le compte rate, on refuse.
+    #    Sans elle, rien n'interdirait d'apparier un nom au premier site venu du témoin.
+    essai("nom-d-autorite-ne-se-resout-pas",
+          "   ABSENTE DE LA SOURCE NOMMEE Les montants constituent une estimation\n"
+          "             -> prêtée à Tous (1 page(s) française(s) lue(s), aucune ne la porte) (㉖)\n"
+          "VERDICT : 1 probleme(s) bloquant(s) (A + B-FR)\n",
+          [MORTE], False, "0 motif(s) nommant une page")
+    # ㉙ bis FABRIQUÉE, ET DITE TELLE — c'est elle, et elle seule, qui rend l'exigence du POINT
+    #    non décorative. ㉙ ci-dessus passe aussi SANS cette exigence, parce qu'aucun hôte du
+    #    témoin ne se termine par « .tous » : elle est satisfaite par la bonne raison en
+    #    production, mais pas par le MÉCANISME qu'on veut garder (05/11/2026). Ici le nom à UN
+    #    SEUL LABEL est précisément le dernier label de l'hôte du témoin : sans l'exigence du
+    #    point, « invalid » servirait toutes les pages en .invalid. Aucun document réel n'écrit
+    #    « prêtée à invalid » — la forme est fabriquée pour exercer la frontière, pas observée.
+    essai("label-unique-ne-se-resout-pas",
+          "   ABSENTE DE LA SOURCE NOMMEE Une citation quelconque\n"
+          "             -> prêtée à %s (1 page(s) française(s) lue(s), aucune ne la porte) (㉖)\n"
+          "VERDICT : 1 probleme(s) bloquant(s) (A + B-FR)\n" % HOTE_MORT.rsplit(".", 1)[1],
+          [MORTE], False, "0 motif(s) nommant une page")
+    # ㉚ ACCEPTÉE — LE SITE N'EST RÉSOLU QUE DERRIÈRE « prêtée à ». La famille ㉘ écrit
+    #    « INTERDIT <nom> - nommee comme source, sans adresse dans les Ressources » : c'est
+    #    précisément un nom qu'AUCUNE page ne sert, et le résoudre serait un contresens. Ici le
+    #    nom EST l'hôte dont le témoin porte une page morte — et il ne doit pas être résolu.
+    essai("site-hors-pretee-a-non-resolu",
+          "      INTERDIT %s - nommee comme source, sans adresse dans les Ressources\n"
+          "VERDICT : 1 probleme(s) bloquant(s) (A + A2)\n" % HOTE_MORT,
+          [MORTE], False, "0 motif(s) nommant une page")
+    # ㉛ ACCEPTÉE — UNE CONTINUATION NE SE RATTACHE QU'AU MOTIF QUI LA PRÉCÈDE. La sortie réelle
+    #    du témoin porte TROIS lignes « OK … -> prêtée à <site>, appariée » : si une ligne « -> »
+    #    valait motif par elle-même, ou se rattachait au marqueur suivant, ces trois-là
+    #    compteraient comme des motifs bloquants nommant une page, et l'excuse serait accordée
+    #    à un refus qui ne vient pas d'une page. Ici le seul motif réel n'a PAS de page.
+    essai("continuation-sans-marqueur",
+          "   OK      Une citation parfaitement appariée\n"
+          "             -> prêtée à %s, appariée (㉖)\n"
+          "      INTERDIT quelqu-un - nommee comme source, sans adresse dans les Ressources\n"
+          "VERDICT : 1 probleme(s) bloquant(s) (A + A2)\n" % HOTE_MORT,
+          [MORTE], False, "0 motif(s) nommant une page")
+    # ㉜ ACCEPTÉE — ㉓ ET ㉚ S'AUTO-REFUSENT, ET C'EST UNE PROPRIÉTÉ, PAS UN CAS PARTICULIER :
+    #    leur continuation écrit « ; elle est sur <adresse> », c'est-à-dire une page où la
+    #    citation A ÉTÉ TROUVÉE. Cette page entre donc dans l'ensemble sondé, elle répond avec
+    #    du texte, et `vivantes` refuse — même quand le site prêté est, lui, entièrement mort.
+    #    Une vraie mauvaise attribution ne s'excuse pas d'elle-même.
+    essai("mal-attribuee-s-auto-refuse",
+          "   MAL ATTRIBUEE Une phrase quelconque de la leçon\n"
+          "             -> prêtée à %s (2 page(s) lue(s), aucune ne la porte) ; elle est sur %s "
+          "(㉓)\n"
+          "VERDICT : 1 probleme(s) bloquant(s) (A + B)\n" % (HOTE_MORT, VIVE),
+          [MORTE, MORTE + "2", VIVE], False, "RÉPOND AVEC DU TEXTE")
 
     # ── 28/11/2026 — « MUET » : la DERNIÈRE façon mesurée de répondre sans donner de texte ──
     # ⑲ LE CAS RÉEL, LES DEUX PAGES ENSEMBLE. C'est la sortie EXACTE de `controle_ai_act.py` sur
@@ -685,6 +903,26 @@ def autotest():
     else:
         print("  ○ faisceau : brew ca-certificates absent de cette machine — borne inerte, le dépôt "
               "retombe sur le magasin système (prévu par ca_bundle.py)")
+
+    # ㉝ LE GABARIT DU CONTRÔLE EST LU DANS LE CONTRÔLE, JAMAIS SUPPOSÉ (15/10/2026 : on ne
+    #    recopie pas la logique qu'on garde). `sites_nommes` lit le littéral « -> prêtée à » :
+    #    si l'une des quatre familles cessait de l'écrire, l'appariement la raterait EN SILENCE
+    #    et le refus redeviendrait inexcusable sans que rien ne le dise. Les trois marqueurs
+    #    distincts doivent chacun co-occurrer avec ce littéral sur une ligne de la SOURCE — les
+    #    gabarits y tiennent sur une seule ligne physique, mesuré par `ast` le 31/12/2026.
+    vus += 1
+    _FAM = ("MAL ATTRIBUEE", "ABSENTE DE LA SOURCE NOMMEE", "PAS SUR LA SOURCE NOMMEE")
+    try:
+        _L = nfc(open(os.path.join(RACINE, "outils", "scripts", "controle_attributions.py"),
+                      encoding="utf-8").read()).splitlines()
+    except OSError:
+        _L = []
+    _sans = [m for m in _FAM if not any(m in l and "-> " + PRETEE in l for l in _L)]
+    if _sans or not _L:
+        print("  ✗ gabarit : controle_attributions.py n'écrit plus « -> %s» avec %s — c'est le "
+              "littéral que `sites_nommes` lit, et une dérive le ferait rater EN SILENCE"
+              % (PRETEE, ", ".join(_sans) or "(source illisible)"))
+        ko += 1
 
     srv.shutdown()
     for f in sorted(os.listdir(tmp)):

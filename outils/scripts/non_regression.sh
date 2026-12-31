@@ -499,6 +499,44 @@ bloc_perimetre () {
   return $PER_KO
 }
 
+bloc_corps_compresse () {
+  # 🆕 31/12/2026 — UN CORPS QUI N'EST PAS DU TEXTE NE SE COMPTE PAS EN CARACTÈRES.
+  # 🔴 Né d'un défaut de NOTRE PROPRE INSTRUMENT DE MESURE : journal-officiel.gouv.fr a
+  #    renvoyé du gzip alors que curl ne négociait rien, le decode "replace" a DÉTRUIT
+  #    l'octet magique (1f ef bf bd au lieu de 1f 8b, irrécupérable) et aspirer.py a annoncé
+  #    « HTTP 200 · 40273 car. utiles », AU-DESSUS du plancher de 3000, dont 17 640
+  #    caractères de remplacement.
+  # ⛔ LE PLANCHER RENDAIT LE VERDICT INVERSE : son rôle entier est de séparer « page lue »
+  #    de « page NON lue », et il disait « lue » sur des octets binaires. Avec --compressed
+  #    la même page rend 1154 car. utiles, donc SOUS le plancher, donc signalée comme un mur.
+  # ⛔ DÉTECTION POSITIVE sur l'octet magique : 1 des 32 pages aspirées du disque portait la
+  #    signature mangée, les 31 autres ZÉRO caractère de remplacement — bande vide de 1 à
+  #    17 639, donc zéro faux positif mesuré.
+  # ⚠️ RÉSIDU DIT : brotli n'a pas d'octet magique ; c'est le compte de caractères de
+  #    remplacement IMPRIMÉ qui le rend visible, et la borne ⑮ interdit d'en faire un seuil.
+  local OUT="$CUR/corps_compresse.txt" CMP_KO=0 LU_CMP
+  local ATTENDU_CMP=24   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Corps compressé d'aspirer.py (corps FABRIQUÉS, aucun réseau, aucun tiers, 0,2 s)"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/corps_compresse.py" --autotest > "$OUT" 2>&1; then
+    head -1 "$OUT"
+    # ⛔ « une alerte que personne ne lit n'existe pas » (27/10) : le recensement NON BLOQUANT
+    #    des autres sondeurs est REMONTÉ ici, pas laissé dans son fichier temporaire.
+    grep -E 'ⓘ|✓ aucun autre sondeur' "$OUT" | head -2
+    LU_CMP=$(sed -n 's/^[[:space:]]*[0-9]\{1,\}\/\([0-9]\{1,\}\) bornes du corps compresse.*/\1/p' "$OUT")
+    if [ "${LU_CMP:-0}" != "$ATTENDU_CMP" ]; then
+      echo "  ✗ ${LU_CMP:-0} borne(s) jouée(s), $ATTENDU_CMP attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_CMP à jour en disant pourquoi."
+      CMP_KO=1
+    fi
+  else
+    grep -E '✗' "$OUT" | head -10
+    echo "  ✗ LE GARDE DU CORPS COMPRESSÉ NE TIENT PLUS — aspirer.py peut de nouveau compter"
+    echo "    des octets binaires comme des caractères utiles."
+    CMP_KO=1
+  fi
+  return $CMP_KO
+}
+
 bloc_trace () {
   # 🆕 26/12/2026 — CE QU'UNE TENTATIVE DE `claude -p` A RÉELLEMENT FAIT.
   # 🔴 Né d'un diagnostic qui a démenti l'hypothèse sur laquelle j'avais DÉJÀ agi : les
@@ -1987,7 +2025,10 @@ fi
 #    🟢 La décision est prise AU HARNAIS, pas dans les contrôles : en production, ⑦ doit continuer
 #    à refuser une page muette non déclarée. Ce qui est faux, c'est de lire ce refus comme la
 #    RÉGRESSION D'UN DÉPÔT. Le duo n'est donc pas joué — et le harnais le DIT, il ne le tait pas.
-#    Les neuf bornes tournent sur un serveur HTTP local et un hôte .invalid (RFC 2606, qui ne
+#    Les bornes tournent sur un serveur HTTP local et un hôte .invalid (RFC 2606, qui ne
+#    ⚠️ 31/12/2026 — et le compte n'est PLUS écrit ici : il valait « neuf » pour 24 bornes
+#       depuis le 28/11, c'est-à-dire un littéral qui périme à chaque borne ajoutée. Le seul
+#       compte qui décide est ATTENDU_TOL ci-dessous, et il est comparé au DÉNOMINATEUR.
 #    résout jamais PAR NORME) : aucun tiers, donc cette garde-là ne peut pas périmer à son tour.
 if [ -x "$NR/tolerance_page_morte.py" ]; then
   echo "▶ Auto-tests de la tolérance « page non lue » du bloc 5 bis (serveur local, aucun tiers)"
@@ -1996,7 +2037,7 @@ if [ -x "$NR/tolerance_page_morte.py" ]; then
     tail -1 "$TPM_OUT"
     # même garde qu'ATTENDU_LIENS et ATTENDU_MARQ : un lot amputé passerait au vert, et c'est
     # L'EXCUSE qui décide si le refus d'un témoin bloque le push de tout le dépôt.
-    ATTENDU_TOL=24
+    ATTENDU_TOL=34
     LU_TOL=$(sed -n 's/.* [0-9]\{1,\}\/\([0-9]\{1,\}\) bornes de tolerance_page_morte.*/\1/p' "$TPM_OUT")
     if [ "$LU_TOL" != "$ATTENDU_TOL" ]; then
       echo "  ✗ ${LU_TOL:-0} borne(s) de tolérance jouée(s), $ATTENDU_TOL attendue(s) — un lot amputé"
@@ -2588,6 +2629,7 @@ bloc_delegation || exit 1
 bloc_compteurs || exit 1
 bloc_source_bo || exit 1
 bloc_perimetre || exit 1
+bloc_corps_compresse || exit 1
 bloc_publication_appels || exit 1
 bloc_trace || exit 1
 bloc_categories || exit 1

@@ -41,6 +41,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import ca_bundle
     CA = ca_bundle.args_curl()      # ⚠️ 26/10/2026, voir ca/README.md : chaîne complète, rien n'est désactivé
+    # 🆕 31/12/2026 — le détecteur de corps non textuel est IMPORTÉ, jamais recopié :
+    #    quatre copies de la table d'octets magiques dériveraient en silence.
+    from aspirer import compresse
 except Exception as _e:
     # ⛔ ET LE REPLI SE DIT, PARCE QU'IL ÉTAIT INDISCERNABLE D'UN ÉTAT CASSÉ. `args_curl()` NE
     #    LÈVE PAS — `chemin()` rattrape OSError et rend None, d'où [] —, donc cet except
@@ -48,7 +51,10 @@ except Exception as _e:
     #    rendait ces deux états indiscernables du repli légitime d'une machine sans brew.
     print("⚠️ controle_psychopathologie.py : ca_bundle non importé (%s) — sondes SANS faisceau de certificats"
           % type(_e).__name__, file=sys.stderr)
+    print("   … et SANS détecteur de corps compressé : un corps non décodé sera lu "
+          "comme une page vide", file=sys.stderr)
     CA = []
+    compresse = lambda _b: ""
 p = sys.argv[1]
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 z = zipfile.ZipFile(p); x = z.read("word/document.xml").decode("utf-8")
@@ -116,7 +122,12 @@ ETIQ_HAS = re.compile(r'<div class="sub-title">\s*<span class="titleLabelCaps">(
 RBPP_HAS = "Recommandation de bonne pratique"
 _n_pdf = _n_exempt = _n_etiq = 0
 for u in [u for u in urls if "has-sante.fr/jcms/" in u]:
-    r = subprocess.run(["curl", "-s", "-L", "--max-time", "30"] + CA + ["-A", UA, u], capture_output=True); page = r.stdout.decode("utf-8", "ignore")
+    r = subprocess.run(["curl", "-s", "-L", "--compressed", "--max-time", "30"] + CA + ["-A", UA, u], capture_output=True)
+    _e2 = compresse(r.stdout)
+    if _e2:
+        print("     %s : corps %s NON DÉCODÉ (%d octets) — page NON LUE, rien ne sera conclu "
+              "d'elle" % (u, _e2, len(r.stdout)), file=sys.stderr)
+    page = "" if _e2 else r.stdout.decode("utf-8", "ignore")
     pdfs = sorted(set(re.findall(r'https?://www\.has-sante\.fr/upload/docs/application/pdf/[^"\']+\.pdf', page)))
     pdfs = [d for d in pdfs if not re.search(r"(?i)focus_on|_en\.pdf|english", d)]
     if not pdfs:
@@ -173,7 +184,12 @@ ansm = [u for u in urls if "ansm.sante.fr" in u]
 if ansm and i_ex:
     corpus = ""
     for u in ansm:
-        r = subprocess.run(["curl", "-s", "-L", "--max-time", "30"] + CA + ["-A", UA, u], capture_output=True); h = r.stdout.decode("utf-8", "ignore")
+        r = subprocess.run(["curl", "-s", "-L", "--compressed", "--max-time", "30"] + CA + ["-A", UA, u], capture_output=True)
+        _e3 = compresse(r.stdout)
+        if _e3:
+            print("     %s : corps %s NON DÉCODÉ (%d octets) — page NON LUE, rien ne sera conclu "
+                  "d'elle" % (u, _e3, len(r.stdout)), file=sys.stderr)
+        h = "" if _e3 else r.stdout.decode("utf-8", "ignore")
         corpus += " " + norm(html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", h, flags=re.S | re.I))))
     k_ex = x.find(ps[i_ex[0]])
     cellules = " ".join(html.unescape("".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", c))) for c in re.findall(r"<w:tc>.*?</w:tc>", x[:k_ex], re.S))

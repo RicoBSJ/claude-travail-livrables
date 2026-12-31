@@ -90,6 +90,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import ca_bundle
     CA = ca_bundle.args_curl()
+    # 🆕 31/12/2026 — le détecteur de corps non textuel est IMPORTÉ, jamais recopié :
+    #    quatre copies de la table d'octets magiques dériveraient en silence.
+    from aspirer import compresse
 except Exception as _e:
     # ⛔ ET LE REPLI SE DIT, PARCE QU'IL ÉTAIT INDISCERNABLE D'UN ÉTAT CASSÉ. `args_curl()` NE
     #    LÈVE PAS — `chemin()` rattrape OSError et rend None, d'où [] —, donc cet except
@@ -97,7 +100,10 @@ except Exception as _e:
     #    rendait ces deux états indiscernables du repli légitime d'une machine sans brew.
     print("⚠️ controle_attributions.py : ca_bundle non importé (%s) — sondes SANS faisceau de certificats"
           % type(_e).__name__, file=sys.stderr)
+    print("   … et SANS détecteur de corps compressé : un corps non décodé sera lu "
+          "comme une page vide", file=sys.stderr)
     CA = []
+    compresse = lambda _b: ""
 
 DOCX = sys.argv[1]
 EXTRACT = "/Users/utilisateur/kDrive/Claude_Travail/outils/scripts/extract_docx.py"
@@ -565,7 +571,7 @@ for u in urls:
         #    corps n'est pas la page — la citation y est forcement « absente », et le verdict est faux.
         #    Sur hypnose n°13, deux citations exactes ont ete declarees absentes de PMC pendant une
         #    salve de 429 ; la meme commande dix minutes plus tard les trouvait. Hors 2xx : page non lue.
-        rep = subprocess.run(["curl", "-s", "-L", "--max-time", "30", "-o", "/tmp/.controle_page", "-w", "%{http_code}"] + CA + ["-A",
+        rep = subprocess.run(["curl", "-s", "-L", "--compressed", "--max-time", "30", "-o", "/tmp/.controle_page", "-w", "%{http_code}"] + CA + ["-A",
                               "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
                               " (KHTML, like Gecko) Chrome/126 Safari/537.36", u],
                              capture_output=True, text=True)
@@ -584,6 +590,12 @@ for u in urls:
         non_textuels.append(u)
         print("     %s : PDF (%d octets) — NON ANALYSE par ce test, verification a la main"
               % (u, len(brut)))
+        continue
+    _enc = compresse(brut)
+    if _enc:
+        non_textuels.append(u)
+        print("     %s : corps %s NON DECODE (%d octets) — NON ANALYSE, la page n'a pas ete lue"
+              % (u, _enc, len(brut)))
         continue
     raw = brut.decode("utf-8", "replace")
     r = re.sub(r"<(script|style).*?</\1>", "", raw, flags=re.S)

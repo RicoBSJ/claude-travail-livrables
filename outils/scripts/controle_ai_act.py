@@ -55,6 +55,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import ca_bundle
     CA = ca_bundle.args_curl()      # ⚠️ 26/10/2026, voir ca/README.md : chaîne complète, rien n'est désactivé
+    # 🆕 31/12/2026 — le détecteur de corps non textuel est IMPORTÉ, jamais recopié :
+    #    quatre copies de la table d'octets magiques dériveraient en silence.
+    from aspirer import compresse
 except Exception as _e:
     # ⛔ ET LE REPLI SE DIT, PARCE QU'IL ÉTAIT INDISCERNABLE D'UN ÉTAT CASSÉ. `args_curl()` NE
     #    LÈVE PAS — `chemin()` rattrape OSError et rend None, d'où [] —, donc cet except
@@ -62,7 +65,10 @@ except Exception as _e:
     #    rendait ces deux états indiscernables du repli légitime d'une machine sans brew.
     print("⚠️ controle_ai_act.py : ca_bundle non importé (%s) — sondes SANS faisceau de certificats"
           % type(_e).__name__, file=sys.stderr)
+    print("   … et SANS détecteur de corps compressé : un corps non décodé sera lu "
+          "comme une page vide", file=sys.stderr)
     CA = []
+    compresse = lambda _b: ""
 p = sys.argv[1]
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 z = zipfile.ZipFile(p); x = z.read("word/document.xml").decode("utf-8")
@@ -95,8 +101,12 @@ def norm(s):
 cache, cbrut = {}, {}
 def brut(u):
     if u not in cbrut:
-        r = subprocess.run(["curl", "-s", "-L", "--max-time", "30"] + CA + ["-A", UA, u], capture_output=True)
-        cbrut[u] = r.stdout.decode("utf-8", "ignore")
+        r = subprocess.run(["curl", "-s", "-L", "--compressed", "--max-time", "30"] + CA + ["-A", UA, u], capture_output=True)
+        _e2 = compresse(r.stdout)
+        if _e2:
+            print("     %s : corps %s NON DÉCODÉ (%d octets) — page NON LUE, rien ne sera "
+                  "conclu d'elle" % (u, _e2, len(r.stdout)), file=sys.stderr)
+        cbrut[u] = "" if _e2 else r.stdout.decode("utf-8", "ignore")
     return cbrut[u]
 def page(u):
     if u in cache: return cache[u]

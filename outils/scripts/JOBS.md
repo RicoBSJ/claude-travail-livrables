@@ -13609,3 +13609,310 @@ un fait de **son autorisation**, pas quelque chose qu'un contrôle peut lire.
 ⚠️ **La page du ministère est hors de portée vivante** : `handicap.gouv.fr/serafin-ph` rend **93
 caractères utiles** (mur JS), et son dernier instantané archivé (**09/08/2026**, 20 226 car.) est un
 historique des études ENC/EDC qui ne dit **rien** du périmètre.
+
+---
+
+## 31/12/2026 — le corps compressé, ou comment notre propre plancher de lisibilité a rendu le verdict inverse
+
+### ① L'incident, et il est né d'une sonde ordinaire
+
+La loi de financement de la sécurité sociale pour 2027 devait être vérifiée au *Journal officiel*. Légifrance refusant **tout l'hôte** (HTTP 403, racine comprise), j'ai sondé `journal-officiel.gouv.fr`. `aspirer.py` a répondu :
+
+```
+  ✓ https://www.journal-officiel.gouv.fr/
+     HTTP 200 · 82506 octets bruts · 40273 car. utiles
+```
+
+**40 273 caractères utiles, donc très au-dessus du plancher de 3 000, donc « page lue ».** Et la lecture de son `.txt` rendait de la bouillie binaire.
+
+### ② Le diagnostic — le corps était du gzip, et c'est NOUS qui l'avons détruit
+
+Les premiers octets du `.brut` : `1f ef bf bd 08 00 00 00 00 00 04 03`. L'en-tête gzip est `1f 8b 08 00 …` — **l'octet `8b` était devenu `ef bf bd`, c'est-à-dire U+FFFD, le caractère de remplacement**. `aspirer.py` écrit son `.brut` après `brut.decode("utf-8", "replace")` : le corps compressé a donc été décodé comme du texte, son octet magique écrasé, et la corruption est **irrécupérable** — `gzip.decompress` rend `BadGzipFile`, `zlib.decompress` une `error`, le deflate brut une `error`.
+
+Deux causes, l'une derrière l'autre :
+
+- `curl` était appelé **sans `--compressed`**, donc il n'annonçait aucun `Accept-Encoding` et ne décodait rien. Le serveur a compressé quand même.
+- et le `decode(…, "replace")` a transformé ce binaire en **17 640 caractères de remplacement**, que `aplati()` a comptés comme des caractères utiles.
+
+### ③ Pourquoi cela compte plus qu'un chiffre faux
+
+**Le plancher de 3 000 caractères utiles existe pour séparer « page lue » de « page NON lue »** — c'est la règle du 12/10/2026, qui dit qu'une page muette rend indiscernables une citation absente et une citation non lue. Ici il a rendu le verdict **inverse** : il a déclaré lue une page dont pas un octet n'avait été décodé. Et la même page, négociation faite, rend **1 154 caractères utiles**, c'est-à-dire **sous** le plancher, donc correctement signalée comme un mur.
+
+C'est la classe de défaut que ce dépôt paie en boucle — **un garde satisfait par un état cassé** : le `$SEMENCE` non vide du runner, les deux photos `git status` vides de `supprimer_job.sh`, le `c9` d'`audit_vault.py` sur un dossier qui n'est pas un dépôt, le `✅` posé sur un mur. La différence, cette fois, est que **le garde abîmé était l'instrument de mesure lui-même**.
+
+### ④ L'ampleur, mesurée dans les deux dimensions
+
+**Les pages sur le disque** : des **32 `.brut`** encore présents dans les cinq dossiers d'aspiration, **1** porte la signature mangée ; les **31 autres portent ZÉRO** caractère de remplacement. La bande est donc **vide de 1 à 17 639** — n'importe quel seuil choisi dedans rend les mêmes verdicts, et le faux positif mesuré est **zéro**. ⚠️ Portée dite : les aspirations des jobs vivent dans des dossiers temporaires et ne survivent pas ; l'historique est hors de portée, et je ne prétends pas le mesurer.
+
+**Les sondeurs du dépôt** : **5** appellent `curl` **en décodant le corps**, et **AUCUN** ne passait `--compressed` —
+
+| sondeur | corrigé ? |
+|---|---|
+| `aspirer.py` | **OUI** — et cela corrige du même coup tous ceux qui l'**importent** plutôt que d'appeler `curl` eux-mêmes (`balayer_adresses.py`, `controle_noms_propres.py`) |
+| `controle_attributions.py` | non — **recensé et nommé** |
+| `controle_ai_act.py` | non — **recensé et nommé** |
+| `controle_astrologie_karmique.py` | non — **recensé et nommé** |
+| `controle_psychopathologie.py` | non — **recensé et nommé** |
+
+⛔ **Les quatre restants sont recensés NON BLOQUANTS et nommés à chaque passage du harnais**, sur le modèle des orphelins de premier niveau de `categories_hook.py` (11/11) : les rendre bloquants refuserait tous les pushs du dépôt pour quatre fichiers que l'ordre ne visait pas. ⚠️ **Et ce qu'ils risquent est dit** : un corps compressé y produit un « NON LUE » ou un appariement contre de la bouillie, c'est-à-dire **une source valide écartée en silence** — le défaut du 18/10, par une troisième porte.
+
+### ⑤ Le correctif, en deux moitiés
+
+**La cause** : `curl --compressed`. **Le détecteur** : une **détection POSITIVE sur l'octet magique** (gzip, bzip2, zstd, zlib `78 9c` et `78 da`, zip) qui écrit les octets **BRUTS** — décompressables à la main — et **AUCUN `.txt`**, de sorte que rien ne puisse être apparié contre une lecture qui n'a pas eu lieu. Plus le **compte de caractères de remplacement imprimé** quand il est non nul.
+
+⛔ **Pourquoi les deux et pas seulement la première** : `--compressed` ne couvre que les serveurs qui répondent à la négociation. Un serveur qui sert un corps gzip **sans** l'annoncer — un `.gz` servi en `text/html` — reproduit exactement le défaut, et sans détecteur il le reproduit **en silence**.
+
+⚠️ **Résidu dit : brotli n'a PAS d'octet magique.** Un corps `br` non négocié échappe à la table. C'est le compte de caractères de remplacement, **imprimé et non bloquant**, qui le rend visible — et la borne ⑮ **interdit** d'en faire un seuil, parce qu'un Latin-1 servi en UTF-8 en porte légitimement quelques-uns et qu'**aucune mesure du dépôt ne borne cette densité**.
+
+### ⑥ Validé dans les trois sens, sur un serveur LOCAL
+
+Aucun tiers — donc le témoin ne peut pas pourrir sur la panne d'un site, ce qui a bloqué tous les pushs les 15, 22 et 23/10, le 04/11 et le 22/11.
+
+| cas servi | version d'AVANT | version CORRIGÉE |
+|---|---|---|
+| gzip **annoncé** | `✓ 118 car. utiles` · 47 U+FFFD — **3 % de la page, annoncée lue** | `✓ 3 603 car. utiles` · **0 U+FFFD** |
+| gzip **NON annoncé** | `✓ 118 car. utiles` — **un vert sur de la bouillie** | `✗ 125 octets de gzip NON DÉCODÉS · NON LUE`, aucun `.txt`, `.brut` **décompressable (4 735 o)** |
+| texte clair | `✓ 3 603 car. utiles` | **identique** — aucune régression |
+
+Et sur le cas **réel** : `40 273 car. utiles · 17 640 U+FFFD · AU-DESSUS du plancher` → **`1 154 car. utiles · 0 U+FFFD · ⚠ SOUS 3000 : façade, ou page rendue en JS`**.
+
+### ⑦ Le témoin — `non_regression/corps_compresse.py`, 22 bornes
+
+Aucun réseau, aucun tiers, corps **fabriqués en mémoire**, **0,2 s**. `MAGIES` est **lue par `ast`**, l'expression de détection est **EXTRAITE** du fichier puis évaluée, et `--compressed` est lu par `ast` **en aplatissant les `BinOp`**. Câblé au mode défaut du harnais, `ATTENDU_CMP=22` lisant le **dénominateur**, et le recensement non bloquant **remonté** dans la sortie du bloc — *une alerte que personne ne lit n'existe pas* (27/10). Couvert par le motif de répertoire de `SURVEILLES` sans rien à ajouter (11/11).
+
+**Six bornes doivent être ACCEPTÉES**, dont ⑬ (un corps commençant par `x` n'est pas accusé : l'octet `0x78` **seul** ne suffit pas), ⑭ (un corps **vide** n'accuse rien) et ⑮, la décisive (un corps portant des caractères de remplacement n'est **pas** refusé).
+
+⚠️ **Borne de bout en bout STRUCTURELLE, et c'est dit** : « aucun `.txt` n'est écrit » est vérifié en lisant la branche de refus par `ast`, un vrai bout en bout demandant un serveur local et un port. Les trois sens **ont** été mesurés à la main, c'est le tableau du ⑥.
+
+### ⑧ Neuf sabotages, neuf refus — et quatre défauts à moi
+
+Chacun prouve d'abord qu'il a modifié le fichier (sha256 avant → après) et restaure au **sha256 identique**. **⑯, ⑰, ⑱, ⑳ et ㉒ tombent SEULES**, donc aucune n'est redondante (12/11).
+
+| sabotage | bornes tombées |
+|---|---|
+| `--compressed` retiré | ③ ④ |
+| `gzip` retiré de `MAGIES` | ① ⑥ |
+| comparaison de préfixe → égalité | ⑥ ⑦ ⑧ ⑨ ⑩ ⑪ |
+| `return` retiré de la branche de refus | **⑰ seule** |
+| la branche de refus écrit un `.txt` | **⑱ seule** |
+| compte de remplacement retiré | **⑳ seule** |
+| branche PDF **vraiment** déplacée après la table | **⑯ seule** |
+| une borne retirée du lot | auto-test seul **exit 0** en lisant « 21/21 », harnais **exit 1** sur `ATTENDU_CMP` |
+| dérive du libellé imprimé | **㉒ seule**, `lu=''` |
+
+🔴 **① Mon `eval` passait `brut` dans les LOCAUX.** Une expression **génératrice crée sa propre portée et ne voit que les globaux** : `NameError` sur **dix** bornes d'un coup. Dit par le témoin, pas par ma relecture.
+
+🔴 **② Mes numéros ㉑ et ㉒ étaient écrits `\u2474` et `\u2475`**, soit **⑴ ⑵**. La borne s'imprimait sous un nom qui n'est pas le sien — et le repérer a demandé de lire la sortie, pas le code.
+
+🔴 **③ Mon `\1` de `sed` est redevenu l'OCTET DE CONTRÔLE 0x01**, écrit par un heredoc Python non brut : **le `sed` que je venais d'écrire DANS le harnais était cassé**, et le harnais aurait refusé un lot vert. **C'est exactement le défaut consigné le 26/12 pour `trace_tours.py`, repayé à l'identique cinq jours plus tard** — et c'est la borne ㉒, celle qui **lit** le `sed` dans le harnais au lieu de le recopier, qui l'a dit.
+
+🔴 **④ Et mon sabotage S7 n'a rien prouvé au premier jet** : il changeait `b"%PDF"` en `b"%PDFX"`, or `SRC.find("%PDF")` rend le **même décalage** — le lot restait **vert à 22/22** et j'allais consigner que la borne ⑯ est décorative. Refait en **déplaçant réellement** la branche PDF après la table, elle tombe **seule**. *Un sabotage qui n'implémente pas la sémantique qu'il annonce ressemble à une borne qui ne mord pas* (05/11).
+
+🔴 **⑤ Et mon premier recensement d'ampleur a rendu ZÉRO sondeur** sur un fichier dont je venais de lire l'appel `curl` : mon `ast` n'appariait que `ast.List`, or la commande du dépôt s'écrit `["curl", …] + CA + ["-A", UA, u]`, un `BinOp`. *Un prédicat qui ne reconnaît qu'une forme de ce qu'il cherche est aveugle aux autres* (11/11) — et j'ai failli écrire qu'aucun sondeur n'appelle curl.
+
+### ⑨ Ce que cela coûte, et ce qui n'est pas fait
+
+📊 `CLAUDE.md` passe de **290 662 à 296 682 octets (+6 020)**. La mesure du 26/12 donne **r = +0,87** entre le poids des consignes auto-chargées et le coût au tour, sur les **sept** jobs : ce geste de consignation se paie donc partout, et *alléger rend plus que relever*.
+
+📌 **Non fait, non ordonné** : les **quatre autres sondeurs** restent sans `--compressed`. Deux lignes chacun, le même correctif, et le recensement les nomme à chaque passage du harnais jusqu'à ce qu'ils soient faits.
+
+📌 **Non fait** : le recensement du 0x01 ne porte que sur `non_regression.sh`. Un balayage de **tous** les scripts à la recherche d'octets de contrôle introduits par un heredoc dirait si le défaut ③ a d'autres instances — je ne l'ai pas fait et je ne prétends pas que ce soit la seule.
+
+### ⑩ Les quatre autres sondeurs, corrigés le même jour — et le risque n'était pas le même partout
+
+La consignation du ⑨ laissait les quatre en l'état. Ils sont corrigés dans la foulée, et **la mesure a changé le dessin du correctif** : les quatre ne subissaient pas le même défaut.
+
+| sondeur | décodage | ce qu'un corps compressé y produisait |
+|---|---|---|
+| `controle_attributions.py` | `.decode("utf-8", "replace")` | **le plancher inversé**, exactement comme `aspirer.py` : la bouillie de remplacement était comptée en caractères utiles |
+| `controle_ai_act.py` · `controle_astrologie_karmique.py` · `controle_psychopathologie.py` (2 sites) | `.decode("utf-8", "ignore")` | une chaîne **courte**, donc le plancher disait juste — mais le verdict devenait **« citation ABSENTE »**, c'est-à-dire **un refus bloquant sur un document conforme** |
+
+⛔ **Le second cas est le plus coûteux, et c'est le défaut du 18/10 par une troisième porte** : une source valide écartée en silence. Les lire comme « le même défaut » aurait fait écrire le même commentaire partout, alors que ce qu'ils risquent est opposé — un faux « lu » d'un côté, un faux « absente » de l'autre.
+
+**Une seule table, pas quatre.** `MAGIES` et la détection sont **hissées au niveau module d'`aspirer.py`** sous la forme `compresse(brut)`, et les quatre l'**importent** après leur réparation de `sys.path` — à l'intérieur du même `try` que `ca_bundle`, dont le repli **parle** désormais aussi du détecteur. ⛔ Quatre copies d'une table de six octets magiques **dériveraient en silence** : c'est la classe que le dépôt paie déjà avec le plancher de 3 000 porté par cinq fichiers, et la borne ㉒ garde qu'il n'y en a **qu'une définition dans tout `outils/scripts/`**.
+
+**Le recensement devient BLOQUANT** (règle du 11/11 : à 0 orphelin, le laisser non bloquant garantissait qu'il repourrisse) et il exige désormais **deux** choses d'un sondeur qui décode un corps : `--compressed` **et** le détecteur partagé. ⛔ Il ne déroge pas au 14/10 — il ne juge aucun **contenu**. ⚠️ **Prix dit : un sondeur NEUF qui décode un corps sans l'un des deux REFUSE le push.**
+
+**Le témoin passe de 22 à 24 bornes** : ㉑ le recensement bloquant, ㉒ l'unicité de la table, ㉓ — **structurelle, jamais une liste de quatre noms** — « tout fichier qui APPELLE `compresse()` doit l'IMPORTER d'`aspirer` », sans quoi il lève `NameError` à l'exécution. Et deux bornes ont dû être **réécrites** parce que le hissage les avait retournées : ⑤ extrait désormais le **corps de `compresse()`** au lieu de la ligne `enc = next(…)`, et ⑯ juge l'ordre des branches **sur la source de `aspire()`** et non sur le fichier — au niveau du fichier, la table est maintenant **avant** la branche PDF, donc la borne d'ordre y était fausse par construction.
+
+**Douze sabotages, douze refus, HUIT bornes tombent seules** : ⑯ ⑰ ⑱ ⑳ ㉑ ㉒ ㉓ ㉔.
+
+🔴 **Et deux défauts de plus à moi, trouvés par les sabotages.**
+
+**⑤ Mon ancre d'insertion ne prenait pas le commentaire de fin de ligne.** La ligne réelle est `CA = ca_bundle.args_curl()      # ⚠️ 26/10/2026, voir ca/README.md : chaîne complète, rien n'est désactivé` ; mon ancre s'arrêtait au code, donc l'insertion a glissé le commentaire — **qui parle du faisceau de certificats** — à la fin de ma ligne `from aspirer import compresse`, dans **trois** fichiers. Un lecteur y aurait lu que l'import du détecteur est ce qui préserve la chaîne de certificats. Remis sur sa ligne, et c'est **l'échec d'un sabotage** qui l'a révélé, pas ma relecture.
+
+**⑥ Deux de mes douze sabotages ne se sont pas appliqués au premier jet** — l'un sur une ancre à **2 occurrences** (`open(fbrut, "wb").write(brut)` existe dans la branche PDF **et** dans celle du refus), l'autre à **0** à cause du commentaire ci-dessus. *Un sabotage qui n'a pas tourné ressemble à un sabotage qui ne mord pas* (26/10) — et le pilote l'a **dit** au lieu de rendre un vert. Refaits avec des ancres précises, ⑱ et ㉓ tombent **seules**.
+
+🟢 **Vérifié en vrai, pas seulement au témoin** : `controle_attributions.py` tourne de bout en bout sur la veille SERAFIN-PH du 30/12 — **exit 0, 0 bloquant**, branche PDF intacte (2 PDF signalés), Légifrance correctement rendu « PAGE NON LUE (0 octet) » puisqu'il répond 403. Et `isolation_import.py` passe de **7 à 8 scripts important un voisin, 0 sans réparation**.
+
+⚠️ **Et la nouvelle branche n'a tiré nulle part, ce qui est attendu et dit** : avec `--compressed`, plus rien n'arrive compressé. Elle est **préventive** — elle ne mord que sur un serveur qui compresse sans l'annoncer — et elle n'est pas vendue comme une correction.
+
+---
+
+## 31/12/2026 — l'appariement de la tolérance : un motif tient sur DEUX lignes, et la page est sur la seconde
+
+### ① Ce qui a été refusé, et pourquoi le message était vrai et inutile
+
+Le `--complet` du 31/12 à 01:28 sortait en **1** sur un seul `✗` : le témoin **conforme**
+`2026-10-10_lecon-placement-financier_18_passeD.docx`, `VERDICT : 2 probleme(s) bloquant(s)`.
+La tolérance, consultée par le bloc des témoins conformes depuis le 28/11, répondait :
+
+    2 motif(s) bloquant(s) annoncé(s) mais 0 ligne(s) bloquante(s) nommant une page du témoin
+    — un refus qui n'est pas ENTIÈREMENT imputable à des pages ne s'excuse pas
+
+La phrase est **littéralement vraie et sans intérêt** : aucune ligne bloquante ne nommait une
+adresse, en effet. Les deux motifs étaient ceux-ci :
+
+       ABSENTE DE LA SOURCE NOMMEE Points de retraite : comment sont-ils obtenus ?
+                 -> prêtée à agirc-arrco.fr (2 page(s) française(s) lue(s), aucune ne la porte) (㉖)
+       ABSENTE DE LA SOURCE NOMMEE Valeur du point Agirc-Arrco au 1er novembre 2025 : 1,4386 €
+                 -> prêtée à agirc-arrco.fr (2 page(s) française(s) lue(s), aucune ne la porte) (㉖)
+
+Le **marqueur** est sur une ligne, la **source** sur la ligne suivante — et cette source est un
+**SITE**, pas une adresse. `lignes_adr` ne retenant qu'une ligne portant une adresse présente dans
+les `word/_rels` du témoin, la ligne du marqueur n'y entrait pas (aucune adresse) et la ligne de la
+source non plus (aucun marqueur). Le compte valait donc **0 pour 2 annoncés**, et l'excuse était
+refusée **faute de savoir quelles pages le motif accuse**. Or la même sortie, deux écrans plus
+haut, portait la réponse :
+
+     https://www.agirc-arrco.fr/…/points-de-retraite-comment-sont-ils-obtenus/ : 853 car. utiles
+       / 22060 octets bruts  <-- SOUS 3000 : facade, ou page rendue en JS ? regarde le brut
+
+**853 caractères utiles, c'est-à-dire exactement le cas `FACADE` que cette tolérance mesure depuis
+le 28/11.** Le contrôle disait lui-même que la page n'était pas lisible ; la tolérance ne savait
+pas relier les deux.
+
+### ② Le recensement, et il est plus large que l'incident
+
+Recensement par `ast` des **14 `print` de `controle_attributions.py` porteurs d'un marqueur
+bloquant** (31/12/2026) — et non un échantillon :
+
+| ligne | marqueur | ce que la CONTINUATION nomme | atteignable avant ce jour ? |
+|---|---|---|---|
+| L1184 | `MAL ATTRIBUEE` (㉚ reprise nue) | site **et** adresse | **non** |
+| L1199 | `MAL ATTRIBUEE` (㉓) | site **et** adresse | **non** |
+| L1326 | `ABSENTE DE LA SOURCE NOMMEE` (㉖) | site, parfois une adresse | **non** — l'incident |
+| L1416 | `PAS SUR LA SOURCE NOMMEE` (㉙) | site seul | non, et doublement |
+| L1209 | `ABSENTE` | rien | non, **et c'est juste** |
+| L365 · L367 · L516 · L520 · L524 · L538 · L674 · L677 · L1599 | `INTERDIT`, en-tête de section | l'adresse est **sur la ligne** | oui |
+
+⛔ **Donc ce n'était PAS un trou de la famille ㉖ : les QUATRE familles « prêtée à » étaient
+inatteignables**, pour la même cause mécanique — le marqueur et la page vivent sur deux lignes
+différentes. J'avais d'abord écrit que ㉓ et ㉚ « nomment toujours une URL, donc elles qualifient
+déjà » : **faux**, cette URL est sur la continuation, qui ne porte aucun marqueur.
+
+⛔ **Et `PAS SUR LA SOURCE NOMMEE` n'est toujours PAS dans `BLOQUANTS`, décision bornée** : l'y
+ajouter élargirait l'excuse sans qu'aucun cas ne le mesure, et le sens d'échec du comptage est le
+**REFUS**. Un document portant un ㉙ ne s'excusera donc pas — ce qui est l'état d'avant, et le bon
+sens d'erreur.
+
+### ③ Ce qui est corrigé, et les deux bornes qui portent tout
+
+① **Un motif est une ligne porteuse d'un marqueur PLUS ses lignes de continuation** (`-> `), et ses
+pages viennent des adresses qu'il nomme — condition ③ inchangée : elles doivent être dans le
+témoin — **et** des sites qu'il prête, résolus aux pages du témoin.
+
+② **Un site se résout à TOUTES les pages du témoin qu'il sert**, et c'est la décision qui porte
+l'excuse : le `if vivantes` existant refuse dès qu'**une seule** d'entre elles rend du texte.
+Aucune règle de décision nouvelle n'est introduite — seulement une façon de savoir **quelles**
+pages un motif accuse.
+
+⚠️ **RÉSIDU DIT** : un site dont une page est un mur et l'autre lisible n'est donc **pas** excusé,
+alors que « aucune ne la porte » n'y est pas établi non plus — la citation pourrait être sur le
+mur. On refuse ; le défaut va vers le refus, jamais vers l'excuse.
+
+⛔ **La portée est tenue au profil « lignes bloquantes »** (`entrees is None`). Les trois contrôles
+5 bis gardent `lignes_adr` et leur appariement glouton intact : leurs motifs tiennent sur **une**
+ligne, et joindre les continuations y aurait changé les jetons partagés, donc les appariements.
+
+⛔ **Le site n'est résolu que derrière « prêtée à »** : la famille ㉘ écrit « INTERDIT `<nom>` -
+nommee comme source, sans adresse dans les Ressources », c'est-à-dire précisément un nom
+qu'**aucune page ne sert**. Le résoudre serait un contresens.
+
+⛔ **Un nom d'autorité ne se résout pas** — « prêtée à AGIRC-ARRCO », « prêtée à Tous » : le motif
+reste **sans page**, donc le compte rate, donc on refuse.
+
+### ④ Le message n'affirmait pas ce qu'il avait mesuré
+
+Il disait « *a répondu (HTTP 200 · verdict VIVANTE) **quand le contrôle ne l'a pas lue*** ». Dans ce
+profil, le motif est « citation ABSENTE » : le contrôle **a lu** la page — **16 988 caractères
+utiles**, mesurés par lui-même le 31/12 — il n'y a simplement pas trouvé la citation. C'est la
+règle du 23/11 : *un garde a le droit de refuser, pas d'inventer la raison de son refus*. Il dit
+désormais ce qu'il a mesuré — la page **répond avec du texte** — et nomme les trois lectures
+possibles (document, pile TLS du contrôle, page lue à un **mauvais moment**) sans trancher.
+
+### ⑤ Et le diagnostic de la veille était faux sur la CAUSE
+
+J'avais rapporté « agirc-arrco.fr **est devenu** un mur JS » et « le témoin a **pourri** ». Rejoué
+le 31/12 au matin, le contrôle rend **16 988** et **10 878 caractères utiles** pour les deux pages,
+et **l'un des deux refus a disparu de lui-même** : `VERDICT : 1 probleme(s) bloquant(s)` au lieu de
+2, la citation « Points de retraite : comment sont-ils obtenus ? » étant désormais `OK … appariée`.
+
+⛔ **Ce n'était donc pas une pourriture, c'était un mur TRANSITOIRE** — la règle du 25/10 que je
+venais de citer le jour même : *un classement d'erreur réseau peut être transitoire, il se
+re-mesure au moment de corriger*. Je ne l'ai pas appliquée à mon propre diagnostic.
+
+🔴 **Et le refus qui RESTE est réel, il faut le dire** : « Valeur du point Agirc-Arrco au 1er
+novembre 2025 : 1,4386 € » est absente des **deux** pages — `chercher.py` rend **④ ABSENT, 0 jeton
+sur 1** pour `1,4386`, et la page porte le **prix d'achat** (20,1877 € en 2025 et 2026), non la
+valeur de service. La tolérance corrigée **refuse** ce refus, et c'est le bon verdict : les deux
+pages répondent avec du texte.
+
+### ⑥ Les bornes, et les deux sabotages qui n'ont rien prouvé au premier jet
+
+**Témoin : 24 → 34 bornes**, aucun réseau sortant hors du serveur local et de l'hôte `.invalid`
+(RFC 2606, qui ne résout jamais **par norme**) — donc ce lot ne peut pas périmer sur la panne d'un
+site. **Huit bornes doivent être ACCEPTÉES**, dont ㉖ (**un sous-domaine est servi par son site** —
+c'est LE mécanisme du cas réel, le témoin portant `www.agirc-arrco.fr/…` quand le contrôle écrit
+« prêtée à agirc-arrco.fr » ; sans elle la correction ne résoudrait **rien** en production), ㉗ (la
+**frontière de label** : « arrco.fr » ne sert pas « www.agirc-arrco.fr »), ㉘ (**une seule page
+vivante refuse**), ㉛ (une continuation ne se rattache qu'au motif **au-dessus** — la sortie réelle
+porte TROIS lignes « OK … -> prêtée à `<site>`, appariée ») et ㉜ (**㉓ et ㉚ s'auto-refusent**,
+parce que leur continuation nomme une page où la citation **a été trouvée**, qui répond donc avec
+du texte). **㉝ lit le gabarit DANS `controle_attributions.py`** : les trois marqueurs distincts
+doivent chacun co-occurrer avec le littéral `-> prêtée à ` sur une ligne de la source — une dérive
+de ce littéral ferait rater l'appariement **en silence**.
+
+🧪 **Neuf sabotages, neuf refus**, chacun prouvant d'abord qu'il a modifié le fichier (sha256 avant
+→ après) et restauré au **sha256 identique** — et **CINQ tombent SEULES** : ㉙bis (point non exigé)
+· ㉗ (frontière de label) · ㉚ (sites hors « prêtée à ») · ㉛ (toute ligne `->` devient un motif) ·
+㉝ (gabarit dérivé **dans le contrôle réel**). Donc aucune n'est redondante (règle du 12/11). Le
+lot amputé rend un auto-test **exit 0 en lisant « 33/33 »** et un harnais **exit 1** sur
+`ATTENDU_TOL`.
+
+🔴 **ET DEUX DE MES NEUF N'ONT RIEN PROUVÉ AU PREMIER JET, les deux pour la même cause déjà écrite
+ici.** ① Mon sabotage « HOTE élargi » laissait le lot **vert à 33/33** : ma borne ㉙ emploie
+« prêtée à Tous », et **aucun hôte du témoin ne se termine par `.tous`** — elle était donc
+satisfaite par la **bonne raison en production et pas par le mécanisme qu'elle annonce**. D'où la
+borne **㉙bis, FABRIQUÉE et dite telle** : le nom à un seul label y est le **dernier label de
+l'hôte du témoin**, et sans l'exigence du point « invalid » servirait toutes les pages en
+`.invalid`. ② Mon sabotage « sites hors prêtée à » **n'implémentait pas sa sémantique** : il
+faisait du préfixe entier de la ligne un nom de source, que `HOTE` rejette parce qu'il porte des
+espaces. Refait en **balayant la ligne entière pour des jetons en forme d'hôte** — la vraie
+variante non bornée — il fait tomber ㉚ **seule**. *Un sabotage qui n'implémente pas la sémantique
+qu'il annonce ressemble à une borne qui ne mord pas* (05/11), et j'allais consigner que ㉙ et ㉚
+sont décoratives.
+
+⚠️ **Et le bloc du harnais annonçait « neuf bornes » pour 24 depuis le 28/11** : un littéral qui
+périme à chaque borne ajoutée. Il est retiré — le seul compte qui décide est `ATTENDU_TOL`, qui est
+comparé au **dénominateur**.
+
+### ⑦ Et la sonde de la tolérance décodait un corps sans négocier la compression
+
+🔴 **Le recensement du matin n'avait corrigé que CINQ sondeurs ; il y en a SEPT.** Son prédicat ne
+lisait « curl » que dans les **arguments d'un appel**, et deux fichiers construisent leur commande
+par **AFFECTATION** — `cmd = ["curl", …]` puis `subprocess.run(cmd + [u])` : la gauche du `BinOp`
+est un `Name`, donc « curl » n'y est jamais vu. Les deux manqués sont
+**`tolerance_page_morte.py`** et **`balayer_adresses.py`**, c'est-à-dire précisément **la paire qui
+calcule le plancher** : `utiles()` fait `brut.decode("utf-8", "replace")`, le mécanisme exact du
+plancher inversé.
+
+🟢 `car_utiles` de la tolérance passe désormais `--compressed` et appelle le **détecteur partagé** :
+un corps non textuel rend **None** — « on ne sait pas » — donc la page est traitée comme VIVANTE et
+le refus est **maintenu**. Jamais 0, qui dirait « page vide » et **excuserait**.
+
+⚠️ **CE QUI RESTE, ET CE N'EST PAS FAIT** : `balayer_adresses.py` n'a toujours pas `--compressed`,
+et le prédicat du recensement est toujours aveugle à la forme par affectation — donc le
+`--compressed` que la tolérance vient de recevoir **n'est gardé par rien**. Corriger le prédicat
+rendrait la borne ㉑ de `corps_compresse.py` **bloquante sur `balayer_adresses.py`**, donc les deux
+gestes vont ensemble. Décision du propriétaire.

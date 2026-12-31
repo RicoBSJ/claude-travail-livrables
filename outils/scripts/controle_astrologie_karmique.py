@@ -39,6 +39,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import ca_bundle
     CA = ca_bundle.args_curl()      # ⚠️ 26/10/2026, voir ca/README.md : chaîne complète, rien n'est désactivé
+    # 🆕 31/12/2026 — le détecteur de corps non textuel est IMPORTÉ, jamais recopié :
+    #    quatre copies de la table d'octets magiques dériveraient en silence.
+    from aspirer import compresse
 except Exception as _e:
     # ⛔ ET LE REPLI SE DIT, PARCE QU'IL ÉTAIT INDISCERNABLE D'UN ÉTAT CASSÉ. `args_curl()` NE
     #    LÈVE PAS — `chemin()` rattrape OSError et rend None, d'où [] —, donc cet except
@@ -46,7 +49,10 @@ except Exception as _e:
     #    rendait ces deux états indiscernables du repli légitime d'une machine sans brew.
     print("⚠️ controle_astrologie_karmique.py : ca_bundle non importé (%s) — sondes SANS faisceau de certificats"
           % type(_e).__name__, file=sys.stderr)
+    print("   … et SANS détecteur de corps compressé : un corps non décodé sera lu "
+          "comme une page vide", file=sys.stderr)
     CA = []
+    compresse = lambda _b: ""
 p = sys.argv[1]
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 SIGNES = {"Bélier":0, "Taureau":30, "Gémeaux":60, "Cancer":90, "Lion":120, "Vierge":150, "Balance":180,
@@ -100,9 +106,14 @@ pages = {}; codes = {}
 def page(u):
     if u in pages: return pages[u]
     for _ in range(3):
-        r = subprocess.run(["curl", "-s", "-L", "--max-time", "40"] + CA + ["-A", UA, "-w", "\n%{http_code}", u],
+        r = subprocess.run(["curl", "-s", "-L", "--compressed", "--max-time", "40"] + CA + ["-A", UA, "-w", "\n%{http_code}", u],
                            capture_output=True)
         s_ = r.stdout.decode("utf-8", "ignore"); c_ = s_.rsplit("\n", 1)[-1].strip()
+        _e2 = compresse(r.stdout)
+        if _e2:
+            print("     %s : corps %s NON DÉCODÉ (%d octets) — page NON LUE (HTTP %s), rien ne "
+                  "sera conclu d'elle" % (u, _e2, len(r.stdout), c_ or "?"), file=sys.stderr)
+            s_ = "\n" + c_          # le code HTTP est conservé, le CORPS seul est vidé
         t = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", s_.rsplit("\n", 1)[0])
         pages[u] = re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]+>", " ", t)))
         codes[u] = c_
