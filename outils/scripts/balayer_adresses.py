@@ -89,9 +89,12 @@ TYPES_TEXTE = ("text/html", "text/plain", "application/xhtml", "text/xml", "appl
 
 try:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from aspirer import aplati          # LA MÊME mesure qu'aspirer.py, pas une seconde copie
+    # ⛔ `compresse` est IMPORTÉ, jamais recopié : une seconde table de six octets magiques
+    #    dériverait en silence, classe déjà payée par le plancher de 3 000 porté par cinq
+    #    fichiers. Le témoin non_regression/corps_compresse.py garde qu'il n'y en a qu'une.
+    from aspirer import aplati, compresse   # LA MÊME mesure qu'aspirer.py, pas une seconde copie
 except Exception:
-    aplati = None
+    aplati = compresse = None
 
 
 def utiles(brut, ctype, code, rc):
@@ -103,6 +106,11 @@ def utiles(brut, ctype, code, rc):
         return None                                      # bornes ① ② ④
     if brut[:4] == b"%PDF":
         return None                                      # borne ③ — un PDF n'est pas du texte
+    # ⛔ APRÈS la branche PDF, et c'est l'ordre qui compte : un PDF commence par `%PDF`, pas
+    #    par un octet magique de conteneur, mais l'inverse ferait dépendre le verdict de la
+    #    table. DÉTECTION POSITIVE : un corps vide ou du texte ordinaire n'accuse rien.
+    if compresse(brut):
+        return None                                      # borne ③ bis — gzip NON négocié (31/12/2026)
     if ctype and not any(ctype.strip().lower().startswith(t) for t in TYPES_TEXTE):
         return None                                      # borne ③ — ni une image, ni un zip
     return len(unicodedata.normalize("NFC", aplati(brut.decode("utf-8", "replace"))))
@@ -320,7 +328,11 @@ def sonde(u, ca):
     # vit dans kDrive, et le 27/10/2026 kDrive a dématérialisé un objet de `.git` puis déposé
     # une copie de conflit dedans. On n'y fait pas transiter des centaines de mégaoctets.
     tmp = os.path.join(tempfile.gettempdir(), "balayage_corps_%d.bin" % os.getpid())
-    cmd = ["curl", "-s", "-o", tmp, "-w", "%{http_code}\t%{content_type}", "-L",
+    # ⛔ `--compressed` : sans lui un serveur peut renvoyer du gzip que `utiles()` compterait
+    #    en caractères de REMPLACEMENT — le 31/12/2026, journal-officiel.gouv.fr a ainsi été
+    #    annoncé à 40 273 car. utiles, AU-DESSUS du plancher, pour 1 154 réels.
+    cmd = ["curl", "-s", "--compressed", "-o", tmp,
+           "-w", "%{http_code}\t%{content_type}", "-L",
            "--max-time", str(MAX_TIME), "-A", UA]
     if ca and os.path.exists(ca):
         cmd += ["--cacert", ca]
@@ -668,6 +680,10 @@ def autotest():
         (HTM, "application/pdf", "200", 0, None),                   # ③ reconnu au type seul
         (b"\x89PNG\r\n\x1a\n", "image/png", "200", 0, None),      # ③ ni texte ni page
         (b"", "text/html", "200", 0, None),    # ④ rien reçu n'est PAS une page vide
+        (b"\x1f\x8b\x08" + b"\x00" * 40, "text/html", "200", 0, None),   # ③ bis gzip NON négocié
+        (b"x" + b"mot " * 2000, "text/html", "200", 0, "au-dessus"),  # ACCEPTÉE : `x` seul
+        #                        n'est PAS zlib — sans cette borne, rien n'empêche d'élargir
+        #                        la table à l'octet 0x78 seul et de taire des pages entières.
     ]
     for brut, ctype, code, rc, attendu in utiles_cas:
         n = utiles(brut, ctype, code, rc)

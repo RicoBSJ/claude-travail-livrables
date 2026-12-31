@@ -65,25 +65,95 @@ def borne(n, ok, quoi, detail=""):
         ko.append("%s %s%s" % (n, quoi, (" — %s" % d) if d else ""))
 
 # ───────── ce qui est LU dans aspirer.py, jamais recopié ─────────
-def elements(n):
-    """aplatit List, Tuple ET BinOp de listes — la forme réelle de la commande du dépôt"""
+def elements(n, tbl=None, prof=0):
+    """aplatit List, Tuple, BinOp ET LES NOMS AFFECTÉS à une liste.
+    `tbl` : nom -> [(ligne, valeur)] de la portée courante. Sans elle, la forme
+    `cmd = ["curl", …]` puis `run(cmd + [u])` rend ZÉRO — le défaut du 31/12/2026."""
     out = []
+    if prof > 4:
+        return out
     if isinstance(n, (ast.List, ast.Tuple)):
-        for e in n.elts: out += elements(e)
+        for e in n.elts: out += elements(e, tbl, prof + 1)
     elif isinstance(n, ast.BinOp):
-        out += elements(n.left) + elements(n.right)
+        out += elements(n.left, tbl, prof + 1) + elements(n.right, tbl, prof + 1)
     elif isinstance(n, ast.Constant) and isinstance(n.value, str):
         out.append(n.value)
+    elif isinstance(n, ast.Name) and tbl:
+        # ⛔ la DERNIÈRE affectation AVANT la ligne de l'usage : un `cmd` réaffecté plus
+        #    bas ne décrit pas CET appel-ci.
+        c = [(l, v) for l, v in tbl.get(n.id, []) if l <= getattr(n, "lineno", 10 ** 9)]
+        if c:
+            out += elements(max(c, key=lambda x: x[0])[1], tbl, prof + 1)
+    elif isinstance(n, ast.Attribute):
+        out.append("<%s>" % ast.unparse(n))      # os.devnull : LISIBLE sans être évalué
     return out
 
-def args_curl(src):
-    """rend les listes d'arguments de tout appel qui passe 'curl', BinOp comprises"""
-    lots = []
-    for node in ast.walk(ast.parse(src)):
-        if isinstance(node, ast.Call):
-            for a in list(node.args) + [k.value for k in node.keywords]:
-                v = elements(a)
-                if "curl" in v: lots.append(v)
+def _affectations(corps):
+    t = {}
+    for st in corps:
+        if isinstance(st, ast.Assign) and isinstance(st.value, (ast.List, ast.Tuple, ast.BinOp)):
+            for tg in st.targets:
+                if isinstance(tg, ast.Name):
+                    t.setdefault(tg.id, []).append((st.lineno, st.value))
+    return t
+
+def _collecte(node, tbl, out):
+    """descend en maintenant la portée : une FONCTION a la SIENNE."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        loc = dict(tbl); loc.update(_affectations(node.body))
+        for ch in node.body: _collecte(ch, loc, out)
+        return
+    if isinstance(node, ast.Call) and lanceur(node):
+        out.append((node, tbl))
+    for ch in ast.iter_child_nodes(node):
+        _collecte(ch, tbl, out)
+
+# ⛔ UN SONDEUR EST UN FICHIER QUI *LANCE* CURL, PAS UN FICHIER QUI ÉCRIT LE MOT.
+#    Sans cette restriction, ce témoin S'ACCUSE LUI-MÊME : ses bornes fabriquées CITENT des
+#    commandes curl pour en parler, et le recensement les lisait comme des sondes — la
+#    coquille citée qui s'immunise elle-même (27/10), ici à l'envers. Mesuré le 31/12/2026 :
+#    il rendait 14 appels pour 9 réels et refusait le push sur corps_compresse.py.
+LANCEURS = ("run", "Popen", "check_output", "check_call", "call", "popen", "system")
+
+def lanceur(node):
+    """-> True quand CET appel exécute un processus (subprocess.run, run, Popen…)."""
+    f = node.func
+    nom = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", "")
+    return nom in LANCEURS
+
+def corps_jete(v):
+    """-> True quand la commande envoie le corps à la poubelle : `-o` suivi de devnull.
+    ⛔ POSITIONNEL, jamais « devnull apparaît quelque part » : un appel qui NOMME
+       /dev/null ailleurs lit quand même son corps."""
+    for i, e in enumerate(v[:-1]):
+        if e == "-o" and ("devnull" in v[i + 1] or v[i + 1] == "/dev/null"):
+            return True
+    return False
+
+def args_curl(src, lire_seulement=False):
+    """rend les listes d'arguments de tout appel qui passe 'curl' — BinOp ET noms affectés.
+    ⛔ La table des affectations est PAR PORTÉE : deux fonctions d'un même fichier portent
+       un `cmd` homonyme, et une table de module leur attribuerait la MÊME commande, la
+       dernière écrite. Défaut commis à la main le 31/12/2026 EN MESURANT L'AMPLEUR : il
+       donnait à `car_utiles` la commande de l'autre fonction, donc il aurait accusé un
+       fichier CONFORME.
+    `lire_seulement` écarte les appels qui jettent le corps (`-o os.devnull`) : ils ne
+       décodent rien, donc la compression ne les concerne pas — 1 appel sur 9 au dépôt."""
+    out = []
+    a = ast.parse(src)
+    mod = _affectations(a.body)
+    for ch in a.body:
+        _collecte(ch, mod, out)
+    lots, vus = [], set()
+    for node, tbl in out:
+        if id(node) in vus:
+            continue
+        for x in list(node.args) + [k.value for k in node.keywords]:
+            v = elements(x, tbl)
+            if "curl" in v:
+                vus.add(id(node))
+                if not (lire_seulement and corps_jete(v)):
+                    lots.append(v)
     return lots
 
 def magies(src):
@@ -200,7 +270,7 @@ for p in sorted(SCRIPTS.glob("*.py")) + sorted(SCRIPTS.glob("non_regression/*.py
         continue
     try:
         s = p.read_text(encoding="utf-8")
-        lots = args_curl(s)
+        lots = args_curl(s, lire_seulement=True)
     except (SyntaxError, OSError):
         continue
     if not (lots and ".decode(" in s):
@@ -257,6 +327,73 @@ def appelle_sans_importer():
 borne("\u3253", lambda: appelle_sans_importer() == [],
       "un sondeur APPELLE compresse() sans l'IMPORTER d'aspirer — NameError a l'execution",
       lambda: ", ".join(appelle_sans_importer()))
+
+# ───────── le PRÉDICAT lui-même : quatre bornes FABRIQUÉES, dites telles ─────────
+# ⛔ Elles ne portent sur AUCUN fichier du dépôt : un prédicat se prouve sur des formes
+#    qu'on écrit, pas sur celles qui existent aujourd'hui — sinon il est vert sur rien.
+_AFF = (
+    "import subprocess\n"
+    "def sonde(u):\n"
+    "    cmd = ['curl', '-s', '--compressed', '-o', 'f', u]\n"
+    "    return subprocess.run(cmd + [u])\n")
+borne("\u3255", lambda: any("curl" in v for v in args_curl(_AFF)),
+      "la forme par AFFECTATION (cmd = [...] puis run(cmd + [u])) reste INVISIBLE — "
+      "le defaut du 31/12/2026",
+      lambda: "lots : %r" % (args_curl(_AFF),))
+
+_DEUX = (
+    "import subprocess, os\n"
+    "def lit(u):\n"
+    "    cmd = ['curl', '-sL', '--compressed', u]\n"
+    "    return subprocess.run(cmd)\n"
+    "def jette(u):\n"
+    "    cmd = ['curl', '-s', '-o', os.devnull, u]\n"
+    "    return subprocess.run(cmd)\n")
+def _par_portee():
+    L = args_curl(_DEUX)
+    return len(L) == 2 and sum("--compressed" in v for v in L) == 1
+# ⚠️ ELLE N'EST PAS SÉPARABLE, ET C'EST DIT (règle du 12/11) : deux mécanismes la
+#    satisfont — la table PAR PORTÉE et le filtre « affectation ANTÉRIEURE à l'usage » —
+#    et chacun suffit seul sur ce témoin. Mesuré sur le dépôt le 31/12/2026 : ZÉRO fonction
+#    réaffecte un nom de commande (le filtre de ligne ne corrige donc rien aujourd'hui) et
+#    NEUF fichiers partagent un nom entre deux fonctions, dont le `cmd` de
+#    `tolerance_page_morte.py` (`car_utiles` et `code_http`) — c'est la PORTÉE qui y décide.
+#    Elle garde donc la CONJONCTION, pas la portée seule, et les trois sabotages le DISENT :
+#    « antériorité retirée, portée gardée » laisse le lot VERT · « portée retirée, table de
+#    module RÉCURSIVE » le laisse VERT aussi, et le prédicat reste juste sur le cas réel de
+#    `tolerance_page_morte.py` · seul « la résolution des Name désarmée » la fait tomber,
+#    avec ㉕ et ㉗. ⚠️ Et mon premier sabotage de la portée n'a rien prouvé : il retirait le
+#    `loc.update` SANS rendre la table de module récursive, donc il supprimait la résolution
+#    entière au lieu de ne retirer que la portée — un sabotage qui n'implémente pas la
+#    sémantique qu'il annonce ressemble à une borne qui ne mord pas (05/11).
+borne("\u3256", _par_portee,
+      "deux `cmd` homonymes rendent la MEME commande — ni la portee ni l'anteriorite ne "
+      "tiennent, donc un fichier conforme serait accuse",
+      lambda: "lots : %r" % (args_curl(_DEUX),))
+
+borne("\u3257", lambda: len(args_curl(_DEUX, lire_seulement=True)) == 1
+                         and "--compressed" in args_curl(_DEUX, lire_seulement=True)[0],
+      "l'appel qui JETTE son corps (-o os.devnull) n'est pas ecarte — il ne decode rien, "
+      "donc la compression ne le concerne pas",
+      lambda: "lots : %r" % (args_curl(_DEUX, lire_seulement=True),))
+
+# ACCEPTÉE : `devnull` ailleurs que derrière `-o` ne fait PAS jeter le corps — sans cette
+# borne, l'exemption se lirait « le mot devnull quelque part » et tairait de vrais sondeurs.
+borne("\u3258", lambda: not corps_jete(["curl", "--data", "/dev/null", "-o", "f", "u"])
+                         and corps_jete(["curl", "-o", "<os.devnull>", "u"]),
+      "l'exemption du corps jete n'est pas POSITIONNELLE",
+      lambda: "data=%s devnull=%s" % (corps_jete(["curl", "--data", "/dev/null", "-o", "f", "u"]),
+                                      corps_jete(["curl", "-o", "<os.devnull>", "u"])))
+
+# ACCEPTÉE, et c'est la borne qui porte la restriction aux lanceurs : une liste ["curl", …]
+# qui n'est passée à AUCUN lanceur n'est PAS une sonde. Sans elle, ce fichier — et tout
+# témoin qui cite une commande — serait accusé par le garde qu'il porte.
+_CITE = ("def parle():\n"
+         "    exemple = ['curl', '-s', 'https://exemple.fr']\n"
+         "    return len(exemple)\n")
+borne("\u3259", lambda: args_curl(_CITE) == [],
+      "une commande curl CITEE sans etre lancee est comptee comme une sonde",
+      lambda: "lots : %r" % (args_curl(_CITE),))
 
 FORMAT = "%d/%d bornes du corps compresse — un corps qui n'est pas du texte ne se compte pas en caracteres"
 

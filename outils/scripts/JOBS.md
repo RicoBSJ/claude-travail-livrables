@@ -14036,3 +14036,160 @@ l'octet de contrôle 0x01 le 26/12 puis le 31/12.
 tournait encore** : mon `nohup … &` détache, donc le code rendu est celui du lanceur. `pgrep` montrait
 le harnais vivant. C'est exactement le piège du 26/12 (« exit code 0 » lu sur un `echo` final), et
 cette fois je l'ai vérifié avant de le rapporter.
+
+## 31/12/2026 — le prédicat qui ne voyait pas la forme qu'il cherchait, et le septième sondeur
+
+### ① Ce qui restait ouvert, et pourquoi les deux gestes ne pouvaient pas être séparés
+
+La consignation du matin le disait elle-même : *« `balayer_adresses.py` n'a toujours pas
+`--compressed`, et le prédicat reste aveugle — donc ce `--compressed`-ci n'est gardé par
+rien, et corriger le prédicat rendrait ㉑ bloquante sur `balayer_adresses.py` : les deux
+gestes vont ensemble. »* C'est exactement ce qui a été fait, dans le même geste.
+
+Le prédicat de ㉑ recensait les sondeurs en lisant `curl` **dans les arguments d'un
+appel**, en aplatissant les `BinOp` — ce qui couvre `["curl", …] + CA + ["-A", UA, u]`,
+la forme d'`aspirer.py`. Il ne couvrait **pas** la forme par **affectation** :
+
+```python
+cmd = ["curl", "-s", "-o", tmp, "-w", "%{http_code}\t%{content_type}", "-L", …]
+r = subprocess.run(cmd + [u], capture_output=True)
+```
+
+L'argument de `run` est alors un `BinOp` dont la gauche est un `Name` : l'aplatissement
+rendait `[u]`, où `curl` ne figure pas. **Le garde écrit pour `balayer_adresses.py` ne
+voyait pas `balayer_adresses.py`.**
+
+### ② Le septième sondeur, et ce qu'il risquait
+
+`balayer_adresses.py` est **le seul outil qui relise les adresses d'un livrable que
+personne n'a touché**, et son `utiles()` **calcule le plancher de lisibilité** :
+
+```python
+return len(unicodedata.normalize("NFC", aplati(brut.decode("utf-8", "replace"))))
+```
+
+C'est le `"replace"` d'`aspirer.py`, donc **le même plancher inversé** : un corps gzip non
+négocié y serait compté en caractères de remplacement, et une page murée passerait pour
+lue. Trois gestes, posés dans cet ordre :
+
+1. `from aspirer import aplati, compresse` — le détecteur est **importé**, jamais recopié ;
+   le repli devient `aplati = compresse = None`.
+2. `cmd = ["curl", "-s", "--compressed", "-o", tmp, …]`.
+3. dans `utiles()`, **après** la branche `%PDF` et pas avant — l'ordre est la borne ㉖ de
+   `corps_compresse.py` — : `if compresse(brut): return None`, c'est-à-dire **« non
+   mesurée »**, le même verdict qu'un PDF ou qu'une image. Jamais `0`, qui dirait « page
+   vide » : `None` et `0` sont les deux choses que cette fonction existe pour séparer.
+
+Deux cas d'auto-test, dont **un qui doit être ACCEPTÉ** : un corps gzip servi en
+`text/html` rend `None` · et un corps commençant par `x` suivi de texte reste **mesuré**,
+parce que l'octet `0x78` **seul** n'est pas zlib — sans cette borne, rien n'empêche
+d'élargir la table demain et de taire des pages entières. **116 → 118 bornes**, exit 0.
+
+### ③ Le prédicat corrigé, et la borne qui n'était pas un raffinement
+
+Quatre capacités, chacune avec sa borne **fabriquée** — un prédicat se prouve sur des
+formes qu'on écrit, pas sur celles qui existent aujourd'hui, sinon il est vert sur rien :
+
+| borne | ce qu'elle garde |
+|---|---|
+| ㉕ | un `ast.Name` se **résout** à la liste qui lui est affectée |
+| ㉖ | la table des affectations est **par PORTÉE** |
+| ㉗ | un appel qui **jette** son corps (`-o os.devnull`) est écarté du recensement |
+| ㉘ | **ACCEPTÉE** — `devnull` ailleurs que derrière `-o` ne fait pas jeter le corps |
+| ㉙ | **ACCEPTÉE** — une commande curl **citée** sans être **lancée** n'est pas une sonde |
+
+🔴 **Et ㉙ n'est pas un raffinement : sans elle, le témoin s'accusait LUI-MÊME.** Ses
+bornes fabriquées **citent** des commandes curl pour en parler, et le recensement — qui
+appariait *tout* appel dont un argument contient `curl` — les lisait comme des sondes :
+**14 appels pour 10 réels**, et `✗ ㉑ … corps_compresse.py (--compressed)`, c'est-à-dire
+**un refus de push sur le témoin lui-même**. C'est la coquille citée qui s'immunise
+elle-même (27/10) **à l'envers** : ici la citation ne se protège pas, elle s'accuse. Le
+remède est structurel — un sondeur est un fichier qui **LANCE** curl —, et le dépôt
+n'emploie qu'**un** lanceur (`subprocess.run`, 71 occurrences), la table en couvrant sept.
+
+### ④ Les bornes, mesurées sur le dépôt
+
+| grandeur | mesure |
+|---|---|
+| appels curl **lancés** | **10** (aspirer 1 · balayer 1 · ai-act 1 · astro 1 · attributions 1 · psychopathologie 2 · sonde CPF 1 · tolerance 2) |
+| appels qui **jettent** leur corps | **1** — `tolerance_page_morte.py`, `-o os.devnull` |
+| lecteurs **sans** `--compressed`, après correction | **0** |
+| fonctions qui **réaffectent** un nom de commande | **0** |
+| fichiers partageant un nom entre deux fonctions | **9**, dont le `cmd` de `tolerance_page_morte.py` |
+
+⛔ **L'exemption ③ est mesurée nécessaire, pas raisonnée** : sans elle, le garde accuse
+`tolerance_page_morte.py`, dont le second appel écrit dans `os.devnull` et ne décode
+**rien** — le sabotage S5 le nomme. Un garde qui accuse un fichier conforme est le défaut
+le plus cher de ce dépôt.
+
+⚠️ **Et ㉖ N'EST PAS SÉPARABLE, il faut le dire (règle du 12/11).** Deux mécanismes la
+satisfont — la **portée** et l'**antériorité** (« la dernière affectation avant la ligne de
+l'usage ») — et **chacun suffit seul**, y compris sur le cas réel :
+
+- « antériorité retirée, portée gardée » → lot **VERT** ;
+- « portée retirée, table de module **récursive** » → lot **VERT**, et le prédicat rend
+  toujours le bon verdict sur `tolerance_page_morte.py` ;
+- « résolution des `Name` désarmée » → ㉕ ㉖ ㉗ tombent ensemble.
+
+Elle garde donc la **conjonction**. Je ne sais pas construire de témoin honnête où la
+portée décide seule : tout code où elle seule sauve lève `UnboundLocalError`.
+
+### ⑤ Validation dans les deux sens, et les sabotages
+
+| sens | verdict |
+|---|---|
+| prédicat corrigé + **ancien** `balayer_adresses.py` | **exit 1** — `✗ ㉑ … balayer_adresses.py (--compressed et le detecteur partage)` |
+| les deux corrigés | **29/29, exit 0**, `✓ aucun autre sondeur ne decode un corps sans --compressed` |
+| harnais, mode défaut | **exit 0, zéro ✗**, 118/118 et 29/29, 52 scripts lancés, 0 orphelin |
+| `--consignes` | **exit 0**, 406 noms techniques, 0 coquille |
+
+**Dix sabotages, dix refus**, chacun prouvant d'abord qu'il a modifié le fichier (sha256
+avant → après) et restauré au **sha256 identique** :
+
+| sabotage | bornes qui mordent |
+|---|---|
+| `--compressed` retiré de `balayer_adresses.py` | **㉑ seule** |
+| import de `compresse` retiré, l'appel resté | **㉓ seule** |
+| résolution des `Name` désarmée | ㉕ ㉖ ㉗ |
+| `lire_seulement` ignoré | ㉑ (il **nomme** `tolerance_page_morte`) et ㉗ |
+| `corps_jete` rendu non positionnel | **㉘** et ㉗ |
+| `lanceur()` toujours vrai | **㉙** et ㉑ (qui nomme `corps_compresse.py`) |
+| branche `compresse(brut)` retirée d'`utiles()` | le cas d'auto-test de `balayer_adresses` |
+| lot amputé | auto-test **exit 0** en lisant « 28/28 », harnais **exit 1** sur `ATTENDU_CMP` |
+
+### ⑥ Mes défauts, aucun trouvé par la relecture
+
+🔴 **① Mon recensement d'ampleur était faux dans les DEUX sens.** Sa table nom → valeur
+était au niveau **module** : elle attribuait à `car_utiles` la commande de l'autre
+fonction de `tolerance_page_morte.py`, donc elle **accusait un fichier conforme** — et
+elle mélangeait aussi les URL de témoins au lot de `balayer_adresses.py`. C'est ce faux
+résultat qui m'a fait écrire la portée dans le prédicat.
+
+🔴 **② Et mon « 9 appels » était une erreur d'arithmétique sur ma propre table de
+recensement** : il y en a **10**. C'est le défaut du 02/12 (« 8 courts + 3 longs » pour
+7 + 4) repayé à l'identique, et c'est le garde qui l'a dit, pas moi.
+
+🔴 **③ Deux de mes sabotages n'implémentaient pas la sémantique qu'ils annonçaient.**
+« Table par module » retirait le `loc.update` **sans** rendre la table de module
+récursive : il supprimait la résolution **entière**, donc il faisait tomber ㉕ ㉖ ㉗
+ensemble et **j'allais consigner que ㉖ est décorative**. Refait à la vraie sémantique,
+il laisse le lot **vert** — et c'est cette mesure-là, pas mon raisonnement, qui a dit que
+les deux mécanismes se couvrent. *Un sabotage qui n'implémente pas la sémantique qu'il
+annonce ressemble à une borne qui ne mord pas* (05/11).
+
+⚠️ **Et la durée annoncée du bloc était périmée par ma propre correction** : le
+recensement parse désormais chaque fichier avec une résolution par portée, donc le lot
+passe de **0,2 s à 0,95 s** (0,97 · 0,94 · 0,94, mesurées). Corrigé au harnais et ici.
+
+### ⑦ Ce qui reste hors de portée, et c'est dit
+
+- **brotli n'a pas d'octet magique** : un corps `br` non négocié échappe à la table. C'est
+  le **compte de caractères de remplacement imprimé** qui le rend visible, sans bloquer.
+- Le recensement est un recensement d'**appels** : un `curl` lancé par un shell (`os.system`
+  d'une chaîne, un `.sh`) reste invisible — **0 occurrence** au dépôt aujourd'hui.
+- `corps_jete` ne reconnaît que `-o` suivi de `devnull` ou `/dev/null` : un `--output`
+  long, ou une redirection shell, ne serait pas exempté — donc **accusé**, et le défaut va
+  vers le refus.
+
+**POUR ANNULER** : remettre `elements(n)` sans `tbl`, retirer les cinq bornes, et retirer
+`--compressed` et l'import de `compresse` de `balayer_adresses.py`. Rien d'autre.

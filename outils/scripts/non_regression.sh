@@ -515,8 +515,8 @@ bloc_corps_compresse () {
   # ⚠️ RÉSIDU DIT : brotli n'a pas d'octet magique ; c'est le compte de caractères de
   #    remplacement IMPRIMÉ qui le rend visible, et la borne ⑮ interdit d'en faire un seuil.
   local OUT="$CUR/corps_compresse.txt" CMP_KO=0 LU_CMP
-  local ATTENDU_CMP=24   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
-  echo "▶ Corps compressé d'aspirer.py (corps FABRIQUÉS, aucun réseau, aucun tiers, 0,2 s)"
+  local ATTENDU_CMP=29   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Corps compressé d'aspirer.py (corps FABRIQUÉS, aucun réseau, aucun tiers, 0,95 s)"
   if env -i $PY "$ROOT/outils/scripts/non_regression/corps_compresse.py" --autotest > "$OUT" 2>&1; then
     head -1 "$OUT"
     # ⛔ « une alerte que personne ne lit n'existe pas » (27/10) : le recensement NON BLOQUANT
@@ -2084,7 +2084,7 @@ if [ -x "$ROOT/outils/scripts/balayer_adresses.py" ]; then
     # 🆕 20/11/2026, même jour : 90 -> 96 avec le JOURNAL AU FIL DES SONDES. Né de deux morts
     # silencieuses du balayage (200 puis 300 sondes sur 1 378, aucune exception au log) : le .tsv
     # ne s'écrivait QU'À LA FIN, donc 26 min de réseau étaient perdues en entier.
-    ATTENDU_BAL=116
+    ATTENDU_BAL=118
     LU_BAL=$(sed -n 's/.* \([0-9]\{1,\}\)\/\([0-9]\{1,\}\) bornes de balayer_adresses.*/\2/p' "$BAL_OUT")
     if [ "$LU_BAL" != "$ATTENDU_BAL" ]; then
       echo "  ✗ ${LU_BAL:-0} borne(s) de classification jouée(s), $ATTENDU_BAL attendue(s) — un lot"
