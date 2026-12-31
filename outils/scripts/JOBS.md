@@ -13916,3 +13916,123 @@ et le prédicat du recensement est toujours aveugle à la forme par affectation 
 `--compressed` que la tolérance vient de recevoir **n'est gardé par rien**. Corriger le prédicat
 rendrait la borne ㉑ de `corps_compresse.py` **bloquante sur `balayer_adresses.py`**, donc les deux
 gestes vont ensemble. Décision du propriétaire.
+
+
+---
+
+## 31/12/2026 — la valeur du point Agirc-Arrco : l'attribution était exacte, c'est la page qui a bougé
+
+### ① Ce que j'avais rapporté, et qui était faux sur le fond
+
+Le `--complet` du 31/12 refusait tous les pushs du dépôt sur le témoin CONFORME
+`temoins_attributions_conformes/2026-10-10_lecon-placement-financier_18_passeD.docx`, motif ㉖ de
+B-FR : `ABSENTE DE LA SOURCE NOMMEE Valeur du point Agirc-Arrco au 1er novembre 2025 : 1,4386 €`.
+
+J'ai rapporté au propriétaire que **« le refus qui reste est réel »**, que « 1,4386 € » est absente
+des deux pages agirc-arrco.fr, et que *« le marqueur du 10/10/2026 montre que c'est la correction
+elle-même qui a posé cette attribution, en remplaçant une lacune déclarée par un "qui écrit" que la
+page ne soutient pas »*. J'ai proposé comme remède de **corriger l'attribution**.
+
+🔴 **Les deux premières phrases sont vraies ; la troisième est FAUSSE, et c'est elle qui portait le
+remède.** L'attribution du 10/10/2026 était **exacte**.
+
+### ② La mesure qui l'a dit, et elle coûtait deux commandes
+
+L'API de disponibilité de l'Internet Archive rend un instantané de cette page daté du
+**10/10/2026 à 15:09:28** — le jour même de la leçon, produite à 8h03. Aspiré sous sa forme `id_`
+(**16 980 car. utiles**) et interrogé par `chercher.py` :
+
+| citation du ¶44 | instantané du 10/10/2026 | page vivante du 31/12/2026 |
+|---|---|---|
+| `Valeur du point Agirc-Arrco au 1er novembre 2025 : 1,4386 €` | **① LITTÉRAL** | ④ absente |
+| `Historique des valeurs du point` | **① LITTÉRAL** | ④ absente |
+| `Paramètres 2026` | 1 occurrence | 0 |
+
+La page vivante, elle, rend **16 988 car. utiles** et annonce **« Dernière mise à jour : 16 décembre
+2026 »**. Son bloc *Documents* dit désormais **« Historique valeurs du point Agirc-Arrco »** et
+**« Paramètres 2027 »** ; les deux libellés cités par la leçon n'y sont plus. Et le chiffre a migré :
+les liens *« Valeur du point Agirc-Arrco »* et *« Historique valeurs du point Agirc-Arrco »* pointent
+tous deux sur `storage/2024/10/Compilation_valeurs_de_point_novembre_2026.pdf`, là où l'instantané du
+10/10 pointait `..._novembre_2025.pdf`.
+
+### ③ Et la valeur elle-même a changé
+
+Le PDF, téléchargé avec le faisceau de certificats et lu par `pdf-parse` (**60 pages**), donne la
+table d'historique des valeurs de service :
+
+```
+A compter du 1er novembre 2026   1,4587 €   1,40%
+A compter du 1er novembre 2025   1,4386 €   0,00%
+A compter du 1er novembre 2024   1,4386 €   1,60%
+```
+
+Donc **1,4386 € est resté en vigueur du 1er novembre 2024 au 31 octobre 2026**, et le point vaut
+**1,4587 € depuis le 1er novembre 2026**. Une leçon qui apprend à estimer sa retraite et qui donne
+1,4386 € comme *la* valeur conduit son lecteur **1,40 % en dessous**.
+
+⛔ **Ce n'est donc pas une attribution fausse qui était à corriger, c'est une valeur périmée et une
+page qui a bougé sous une citation juste.** Le remède que j'avais proposé — retirer ou repointer
+l'attribution — aurait **falsifié un document conforme**.
+
+### ④ Ce qui a été fait au `.docx`
+
+Sauvegarde au scratchpad d'abord. Édits par position, **de la fin vers le début**, aucun hyperlien
+touché (9 avant, 9 après), garde par **soustraction** passée avant toute écriture.
+
+- **¶44 réécrit** : valeur en vigueur d'abord, valeur antérieure datée ensuite, et seuls les libellés
+  que la page porte **encore** sont cités — `« Valeur du point Agirc-Arrco »`,
+  `« Points de retraite : comment sont-ils obtenus ? »`, `« Plafond de la sécurité sociale 2026 »`,
+  les trois mesurés **① LITTÉRAL** sur la page vivante.
+- **Dix-huitième marqueur**, dernier run du ¶, hors hyperlien, rien après lui : il dit que
+  l'attribution était exacte, nomme l'instantané, la réécriture de la page et le changement de valeur.
+  Il ne nomme **pas** la section du journal (règle du 04/11) et ne porte **aucune** taille (31/10).
+- **Troisième section datée du journal**, avant `<w:sectPr>`, qui conserve le libellé d'origine mot
+  pour mot et porte les mesures, l'URL du PDF en clair.
+
+**Mesuré après :** `controle_attributions` passe de **1 bloquant à 0**, les quatre libellés du ¶44
+tous `appariée (㉖)`. La passe D rend un verdict **identique à l'octet** — 7 valeurs, 5 écartées par
+marqueur, seule réserve `« 37,5 »` — donc ce que ce témoin `_passeD` garde est **intact**. Le `.docx`
+passe de **24 019 à 24 971 octets** (+3,96 %, un gain : aucun `AMPUTÉ` possible).
+
+⚠️ **Et un second édit a suivi le premier, sur mesure** : ma première rédaction du journal citait les
+deux lignes du PDF **entre guillemets**, ce qui a rendu **actif** le B-FR du journal et produit
+**trois** `JOURNAL A RELIRE` permanents disant *« graphie du littéral, ou mesure fausse »* sur une
+mesure juste — le contrôle ne sait lire ni un PDF ni un instantané qui n'est pas une page citée. Les
+guillemets retirés, le contenu conservé en prose, il en reste **un** : la citation du libellé
+d'origine, inhérente au journal. *Une alerte que personne ne lit n'existe pas* (27/10) vaut aussi
+pour les alertes qu'on fabrique soi-même en consignant.
+
+### ⑤ Le témoin est refigé, et le prix est dit
+
+La copie figée est **byte-identique** au livrable par construction : elle a été refaite depuis le
+document corrigé (`b32f01652d53c2f4`, 24 971 o, les deux). Elle sort en **0**.
+
+⚠️ **Mais c'est la première occurrence en production de la classe que `tolerance_page_morte.py` dit
+expressément ne pas savoir excuser depuis le 28/11** — *« elle ferme "la page ne répond plus", pas
+"la page a BOUGÉ" »*. Un témoin conforme dont la conformité dépend d'une page vivante **est à refaire
+à chaque dérive de cette page**, et aucun garde ne peut payer ça à notre place : excuser « la page ne
+dit plus X » serait circulaire, puisque c'est exactement ce que le motif ㉖ existe pour attraper.
+
+### ⑥ Mes défauts du jour
+
+🔴 **① Le diagnostic rapporté au propriétaire était faux sur la cause**, et il portait le remède.
+J'avais lu le marqueur du 10/10 — qui concède que la valeur était « à UN CLIC » — comme l'aveu d'une
+sur-attribution, sans jamais demander à l'archive ce que la page disait **ce jour-là**. C'est la règle
+du 25/10 (*« un classement d'erreur réseau peut être transitoire : il se re-mesure au moment de
+corriger »*) étendue au contenu : **une attribution aussi se re-mesure à sa date, pas à aujourd'hui**.
+La mesure coûtait un appel à l'API de disponibilité.
+
+🔴 **② `open(F, "w")` a TRONQUÉ `CLAUDE.md` À ZÉRO OCTET avant de lever.** Mon littéral portait
+`\ud83d\udfe2` — une paire de substituts que Python ne recombine pas — et l'`UnicodeEncodeError` est
+levée **à l'écriture**, c'est-à-dire **après** la troncature du mode `"w"`. Le fichier est passé de
+305 902 octets à **0**, et seul le `diff -q` de mon propre garde l'a dit. Restauré depuis la
+sauvegarde au **sha256 identique** (`1a0f1746800981dc239a`), puis réécrit en **encodant d'abord**
+(`x.encode("utf-8")` puis `open(F, "wb")`). **Un texte se valide avant d'ouvrir le fichier en
+écriture : le mode `"w"` détruit avant de vérifier.** Et c'est la seconde fois en six jours qu'un
+échappement consommé par la mauvaise couche me coûte une mesure — après le `\1` de `sed` devenu
+l'octet de contrôle 0x01 le 26/12 puis le 31/12.
+
+🔴 **③ Et une notification de tâche de fond m'a annoncé « exit code 0 » pour un `--complet` qui
+tournait encore** : mon `nohup … &` détache, donc le code rendu est celui du lanceur. `pgrep` montrait
+le harnais vivant. C'est exactement le piège du 26/12 (« exit code 0 » lu sur un `echo` final), et
+cette fois je l'ai vérifié avant de le rapporter.
