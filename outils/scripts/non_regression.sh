@@ -670,12 +670,16 @@ bloc_integrite () {
   return $INT_KO
 }
 
-# ---- LA DÉCLARATION DE DÉPENDANCES DE en_cours/package.json TIENT-ELLE ? (18/12/2026) --------
+# ---- LA DÉCLARATION DE DÉPENDANCES DE package.json TIENT-ELLE ? (18/12/2026) -----------------
 # POURQUOI. Ce fichier est SUIVI par git, il a changé le 15/12 à 08:10:31 (docx ^9.15.3 →
 #    ^9.16.2) et il est resté TROIS JOURS non commité sans que rien ne le dise : il
 #    n'appartenait à AUCUNE catégorie du hook. Cinquième occurrence de la classe, après
 #    CLAUDE.md (27/10), rattrapage_jobs.sh (06/11), non_regression/ (11/11), les livrables
 #    (12/11). Il a été trouvé en NETTOYANT en_cours/, pas par un contrôle.
+# 🟢 01/01/2027 — la racine npm (package.json, package-lock.json, node_modules/) a QUITTÉ
+#    en_cours/ pour la racine du dépôt : ce dossier avait DEUX rôles, atelier jetable ET
+#    racine npm des sept jobs, donc « nettoie en_cours/ » pris à la lettre cassait six jobs.
+#    La logique de ce bloc est INCHANGÉE ; seuls les chemins du contrôle ont suivi.
 # ⛔ CE QUI N'ÉTAIT PAS LE DÉFAUT, ET LA BORNE ② L'ÉPINGLE : `^9.15.3` COUVRE 9.16.2 (caret =
 #    >=9.15.3 <10.0.0). La déclaration n'a JAMAIS été incohérente avec le disque, et j'avais
 #    écrit l'inverse le 18/12 sans le mesurer. Le défaut est le CÂBLAGE, pas le contenu.
@@ -720,7 +724,7 @@ bloc_dependances () {
   grep -E '^  (⛔|⚠️ |ⓘ |✓ )' "$DVOUT" | head -12
   tail -1 "$DVOUT"
   if [ "$DVCODE" != "0" ]; then
-    echo "  ✗ LA DÉCLARATION DE DÉPENDANCES NE TIENT PAS — en_cours/package.json ne parse plus,"
+    echo "  ✗ LA DÉCLARATION DE DÉPENDANCES NE TIENT PAS — package.json ne parse plus,"
     echo "    ne déclare plus un module qu'un prompt appelle par require(), ou porte une plage"
     echo "    que la version installée ne satisfait pas. Six jobs en dépendent, en headless."
     DEP_KO=1
@@ -942,7 +946,7 @@ if [ "$MODE" = "--integrite" ]; then
   exit $INT_MODE_KO
 fi
 
-# ── mode --dependances : ce que le hook lance quand un push ne porte QUE en_cours/package.json
+# ── mode --dependances : ce que le hook lance quand un push ne porte QUE package.json
 #    0,8 s mesuré, là où le mode normal coûte ~190 s — et une montée de version est un push
 #    d'une ligne. ⛔ Le mode APPELLE bloc_dependances, il ne recopie rien (règle du 15/10) : le
 #    témoin ET le verdict réel y passent, donc ce que le hook lance est ce que le chemin commun

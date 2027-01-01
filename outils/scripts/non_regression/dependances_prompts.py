@@ -3,7 +3,7 @@
 """
 TÉMOIN FIGÉ DE `controle_dependances.py`  (18/12/2026)
 
-La déclaration de dépendances d'`en_cours/package.json` est-elle gardée, et le fichier est-il
+La déclaration de dépendances de `package.json` est-elle gardée, et le fichier est-il
 DÉCLENCHÉ par le hook ? Il est SUIVI par git, il a changé le 15/12 à 08:10:31, il est resté
 trois jours non commité, et il n'appartenait à AUCUNE catégorie : un push qui ne touchait que
 lui ne déclenchait RIEN. Même classe que CLAUDE.md (27/10), rattrapage_jobs.sh (06/11), le
@@ -32,7 +32,8 @@ HUIT BORNES DOIVENT ÊTRE ACCEPTÉES, et chacune interdit un élargissement :
   ⑫ `require('./gen')` non plus.
   ⑱ `node_modules` ABSENT ne refuse PAS — mais il le DIT : un clone neuf n'en a pas, et un
      garde satisfait par un état cassé est le défaut qui revient le plus ici.
-  ㉒ la catégorie du hook est ANCRÉE : elle ne doit pas attraper les `en_cours/*.js` jetables.
+  ㉒ la catégorie du hook est ANCRÉE : elle ne doit attraper ni les `en_cours/*.js` jetables,
+     ni les DEUX `package.json` SUIVIS de `livrables/projets/appli-ia/` (01/01/2027).
 """
 import io
 import json
@@ -120,23 +121,26 @@ def faux_depot(deps, prompts, installes=None, brut=None, sans_nm=False, verrou=F
     """Fabrique un dépôt jetable. installes = {nom: version} ; brut remplace le package.json
     par un texte tel quel (pour le cas « ne parse pas »)."""
     d = pathlib.Path(tempfile.mkdtemp(prefix="dep_"))
+    # 🟢 01/01/2027 — la racine npm est à la RACINE, `en_cours/` n'est plus qu'un atelier
+    #    jetable : on le crée quand même, les sept prompts y faisant `cd` avant de lancer
+    #    leur script, et Node remontant de là jusqu'aux `node_modules` de la racine.
     (d / "en_cours").mkdir()
     if brut is not None:
-        (d / "en_cours" / "package.json").write_text(brut, encoding="utf-8")
+        (d / "package.json").write_text(brut, encoding="utf-8")
     else:
-        (d / "en_cours" / "package.json").write_text(
-            json.dumps({"name": "en_cours", "dependencies": deps}), encoding="utf-8")
+        (d / "package.json").write_text(
+            json.dumps({"name": "claude-travail", "dependencies": deps}), encoding="utf-8")
     (d / "jobs_config.json").write_text(json.dumps(
         {"jobs": [{"id": "job-%d" % i, "prompt": p} for i, p in enumerate(prompts)]}),
         encoding="utf-8")
     if not sans_nm:
         for nom, v in (installes or {}).items():
-            sub = d / "en_cours" / "node_modules" / nom
+            sub = d / "node_modules" / nom
             sub.mkdir(parents=True)
             (sub / "package.json").write_text(json.dumps({"version": v}), encoding="utf-8")
-        (d / "en_cours" / "node_modules").mkdir(exist_ok=True)
+        (d / "node_modules").mkdir(exist_ok=True)
     if verrou:
-        (d / "en_cours" / "package-lock.json").write_text("{}", encoding="utf-8")
+        (d / "package-lock.json").write_text("{}", encoding="utf-8")
     return d
 
 
@@ -181,7 +185,7 @@ _c6, _s6 = joue(deps={}, prompts=[], brut='{"dependencies": {oops}}')
 borne("㉑ un package.json qui NE PARSE PAS refuse et le dit (six jobs en dépendent)",
       lambda: _c6 == 1 and "NE PARSE PAS" in _s6)
 
-_c7, _s7 = joue(deps={}, prompts=[], brut='{"name": "en_cours"}')
+_c7, _s7 = joue(deps={}, prompts=[], brut='{"name": "claude-travail"}')
 borne("㉒ un package.json SANS dependencies refuse",
       lambda: _c7 == 1 and "PAS DE dependencies" in _s7)
 
@@ -196,13 +200,20 @@ def _cat():
     return m.group(1) if m else None
 
 
-borne("㉓ le hook déclare une catégorie qui APPARIE en_cours/package.json",
-      lambda: _cat() is not None and re.search(_cat(), "en_cours/package.json") is not None)
-borne("㉔ ACCEPTÉE : la catégorie est ANCRÉE — elle n'attrape pas les en_cours/*.js jetables",
+borne("㉓ le hook déclare une catégorie qui APPARIE package.json (la racine npm, 01/01/2027)",
+      lambda: _cat() is not None and re.search(_cat(), "package.json") is not None)
+# ⛔ ㉔ A GAGNÉ DEUX VOISINS LE 01/01/2027, ET CE SONT LES DÉCISIFS : depuis que le paquet est à
+#    la RACINE, un motif non ancré attraperait `livrables/projets/appli-ia/package.json` et son
+#    `frontend/`, qui sont DEUX package.json SUIVIS par git, étrangers à la racine npm — donc un
+#    push de ce projet conservé lancerait le contrôle de dépendances. Les anciens voisins
+#    (`en_cours/*.js`, `node_modules/`) restent : l'ancrage est nécessaire pour QUATRE raisons.
+borne("㉔ ACCEPTÉE : la catégorie est ANCRÉE — ni les en_cours/*.js, ni node_modules/, ni les\n       DEUX package.json SUIVIS de livrables/projets/appli-ia/",
       lambda: _cat() is not None
       and re.search(_cat(), "en_cours/gen_veille_x.js") is None
-      and re.search(_cat(), "en_cours/node_modules/docx/package.json") is None
-      and re.search(_cat(), "autre/en_cours/package.json") is None)
+      and re.search(_cat(), "node_modules/docx/package.json") is None
+      and re.search(_cat(), "livrables/projets/appli-ia/package.json") is None
+      and re.search(_cat(), "livrables/projets/appli-ia/frontend/package.json") is None
+      and re.search(_cat(), "autre/package.json") is None)
 borne("㉕ le hook pose un drapeau pour cette catégorie ET lance le mode là où il le teste",
       lambda: re.search(r'grep -Eq "\$DEPENDANCES" && dependances=1', HK) is not None
       and re.search(r'"\$dependances" = "1"(?:.*\n){0,8}?.*--dependances', HK) is not None)
@@ -225,7 +236,7 @@ borne("㉘ le contrôle est dans SURVEILLES : il est exécuté par le harnais (r
 #    comparait à `len(jouees)` AU MOMENT DE LA BORNE, c'est-à-dire au compte des bornes déjà
 #    enregistrées — il accusait un sed JUSTE, qui rendait bien le dénominateur. Avant
 #    d'accuser un outil, relire son invocation (25/10), y compris la sienne.
-FORMAT = ("  %d/%d bornes dependances prompts — la declaration de en_cours/package.json est"
+FORMAT = ("  %d/%d bornes dependances prompts — la declaration de package.json est"
           " gardee, et le fichier est declenche par le hook")
 _msed = re.search(r'LU_DEP=\$\(sed -n "([^"]+)" "\$DEP_OUT"\)', SH)
 
@@ -241,7 +252,8 @@ def _sed_ok():
 borne("㉙ le sed du harnais, LU dans non_regression.sh, lit le DÉNOMINATEUR de mon libellé",
       _sed_ok)
 borne("㉚ RACINE du contrôle tombe sur la racine du dépôt (quatre bugs payés sur ce point)",
-      lambda: (RACINE / "jobs_config.json").exists() and (RACINE / "en_cours").exists())
+      lambda: (RACINE / "jobs_config.json").exists() and (RACINE / "en_cours").exists()
+      and (RACINE / "package.json").exists())   # la racine npm y est depuis le 01/01/2027
 
 
 # ⛔ DERNIÈRE BORNE, et sa position est la raison de son existence : `len(jouees)` n'est le

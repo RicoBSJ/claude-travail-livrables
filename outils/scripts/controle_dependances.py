@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-LA DÉCLARATION DE DÉPENDANCES DE `en_cours/package.json` TIENT-ELLE ?  (18/12/2026)
+LA DÉCLARATION DE DÉPENDANCES DE `package.json` TIENT-ELLE ?  (18/12/2026)
 
-POURQUOI CE CONTRÔLE EXISTE. `en_cours/package.json` est SUIVI par git, il a été modifié le
+🟢 01/01/2027 — LA RACINE NPM A QUITTÉ `en_cours/` POUR LA RACINE DU DÉPÔT. Ce dossier avait
+   DEUX rôles — atelier jetable ET racine npm des sept jobs — donc un ordre « nettoie
+   en_cours/ » exécuté à la lettre cassait six jobs. Les trois constantes ci-dessous ont
+   suivi ; la logique du contrôle est INCHANGÉE. Voir `en_cours/README.md`.
+
+POURQUOI CE CONTRÔLE EXISTE. `package.json` — alors `en_cours/package.json`, déplacé le
+01/01/2027 — est SUIVI par git, il a été modifié le
 15/12/2026 à 08:10:31 (`docx` ^9.15.3 → ^9.16.2) et il est resté trois jours non commité sans
 que rien ne le dise : il n'appartenait à AUCUNE catégorie du hook, donc un push qui ne touchait
 que lui ne déclenchait RIEN. Même classe que `CLAUDE.md` sans catégorie (27/10), `rattrapage_
@@ -25,8 +31,9 @@ CE QU'IL VÉRIFIE, ET LA PORTÉE DE CHAQUE MOTIF EST MESURÉE, PAS SUPPOSÉE :
    premier jour, et cela déroge en apparence à la règle du 14/10 : ce motif ne juge AUCUN
    contenu, il juge si le fichier est UTILISABLE — même famille que le bloc `0 nonies`
    (26/10), `corps_tronque.py` (04/11) et `controle_integrite_livrables.py` (11/11). Mesuré :
-   SIX des SEPT prompts AFFIRMENT que `docx` est « installée dans en_cours/node_modules »
-   comme un fait (seul `muse-veille` dit de vérifier avant d'installer), donc un
+   SIX des SEPT prompts AFFIRMENT que `docx` est installée comme un fait (seul `muse-veille`
+   dit de vérifier avant d'installer) — ils disaient « dans en_cours/node_modules » jusqu'au
+   01/01/2027, ils disent « dans node_modules/ à la racine du dépôt » depuis —, donc un
    `package.json` cassé tue six jobs en headless, sous plafond, sans diagnostic.
 
  ② Tout module appelé par un `require()` D'UN PROMPT est DÉCLARÉ.  ⛔ BLOQUANT. Un
@@ -34,7 +41,8 @@ CE QU'IL VÉRIFIE, ET LA PORTÉE DE CHAQUE MOTIF EST MESURÉE, PAS SUPPOSÉE :
    aucun vocabulaire à inventer. Mesuré le 18/12 : `docx` dans 4 prompts, 0 écart.
    ⚠️ CE QUE CE MOTIF NE VOIT PAS, ET C'EST MESURÉ, PAS UNE PRUDENCE : `pptxgenjs` et
    `pdf-parse` ne sont nommés qu'en PROSE (« pptxgenjs et docx sont installés dans
-   en_cours/node_modules », « Pour pdf-parse, utiliser la version 1.1.1 »), donc les retirer
+   node_modules/ à la racine du dépôt », « Pour pdf-parse, utiliser la version 1.1.1 »),
+   donc les retirer
    de `dependencies` ne serait PAS attrapé. Un recensement en prose a été essayé puis
    ABANDONNÉ SUR MESURE : dans une fenêtre de 140 caractères autour de `node_modules`, un
    motif de nom de paquet npm rend `docx` et `pptxgenjs` mais AUSSI 13 non-modules — « ans »,
@@ -73,9 +81,14 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
 assert (RACINE / "jobs_config.json").exists(), (
     "RACINE ne pointe pas sur la racine du dépôt : %s" % RACINE)
 
-PAQUET = pathlib.Path("en_cours/package.json")
-VERROU = pathlib.Path("en_cours/package-lock.json")
-MODULES = pathlib.Path("en_cours/node_modules")
+# 🟢 01/01/2027 — À LA RACINE DU DÉPÔT, plus dans `en_cours/` : ce dossier est redevenu un
+#    atelier purement jetable. ⛔ Et un script d'`en_cours/` voit quand même les modules,
+#    c'est MESURÉ : Node remonte les `node_modules` parents, donc `require("docx")` depuis
+#    `en_cours/gen.js` résout vers `<racine>/node_modules/docx` — AUCUN des sept prompts
+#    n'a eu à réécrire sa résolution de modules.
+PAQUET = pathlib.Path("package.json")
+VERROU = pathlib.Path("package-lock.json")
+MODULES = pathlib.Path("node_modules")
 
 # ──8<── TRANCHE EXTRAITE telle quelle par non_regression/dependances_prompts.py ──8<──
 # Modules standard de Node : un `require('fs')` n'est pas une dépendance npm.
@@ -149,7 +162,7 @@ def satisfait(plage, version):
 def verdict(racine=None):
     r = pathlib.Path(racine) if racine else RACINE
     pb = []
-    print("DÉPENDANCES DE en_cours/package.json — déclaration, prompts, disque")
+    print("DÉPENDANCES DE package.json — déclaration, prompts, disque")
 
     # ① le fichier parse et porte un dependencies
     f = r / PAQUET

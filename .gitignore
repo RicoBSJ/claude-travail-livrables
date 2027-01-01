@@ -1,8 +1,8 @@
 # Logs d'exécution des jobs planifiés (launchd)
 outils/scripts/logs/
 
-# Dépendances Node des scripts temporaires
-en_cours/node_modules/
+# Dépendances Node — la racine npm du dépôt est à la RACINE depuis le 01/01/2027,
+# en_cours/ n'est plus qu'un atelier jetable (voir en_cours/README.md)
 node_modules/
 
 # Fichiers macOS
@@ -13,9 +13,12 @@ node_modules/
 ~$*
 **/~$*
 
-# Fichiers temporaires de génération
+# Fichiers temporaires de génération (en_cours/ est l'atelier jetable)
 en_cours/*.js
-en_cours/package-lock.json
+
+# Verrou npm de la racine — ANCRÉ : livrables/projets/appli-ia/ porte deux
+# package-lock.json SUIVIS, qu'un motif non ancré rendrait ambigus
+/package-lock.json
 
 # Secret d'authentification headless (jeton longue durée) — JAMAIS commité
 outils/scripts/claude_auth.env

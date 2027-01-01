@@ -14193,3 +14193,164 @@ passe de **0,2 s à 0,95 s** (0,97 · 0,94 · 0,94, mesurées). Corrigé au harn
 
 **POUR ANNULER** : remettre `elements(n)` sans `tbl`, retirer les cinq bornes, et retirer
 `--compressed` et l'import de `compresse` de `balayer_adresses.py`. Rien d'autre.
+
+
+## 01/01/2027 — `en_cours/` avait deux rôles, et « nettoie-le » en cassait six
+
+### ① Ce qui a déclenché l'ordre, et ce n'était pas un incident
+
+Un ordre « nettoie `en_cours/` ». Le dossier ne portait **aucun** fichier non suivi, **aucun** script
+jetable : le ménage avait déjà été fait en cours de séance. Ce qu'il portait était `package.json`
+(**suivi par git**), `package-lock.json` (gitignoré) et **65 Mo de `node_modules/`** — c'est-à-dire la
+**racine npm des sept jobs**, dont six **AFFIRMENT** la présence de `docx` comme un fait au lieu de la
+vérifier. Un « nettoie » exécuté à la lettre aurait donc tué six jobs en headless, sous plafond, sans
+diagnostic — exactement le risque consigné le 18/12 quand ce `package.json` a reçu son contrôle.
+
+⛔ **Le défaut n'était donc pas un fichier oublié : c'était que le dossier portait DEUX rôles que rien
+dans son nom ne distinguait**, atelier jetable et racine de dépendances. La remarque d'avocat du diable
+qui a clos le nettoyage est devenue l'ordre suivant.
+
+### ② Le recensement : deux rôles nettement séparés dans le code
+
+**Treize fichiers vivants** nomment `en_cours` (hors les deux consignations et **trois livrables
+publiés**, qu'on ne touche pas — ce sont des faits historiques) :
+
+| rôle | fichiers |
+|---|---|
+| **ATELIER** (reste) | `.gitignore:17` (`en_cours/*.js`) · `run_job.sh:593` (hors auto-push) · `non_regression_runner.sh:299,323` (`en_cours/script-jetable.js` ne doit pas être publié) · `categories_hook.py:93,449` — **deux bornes ACCEPTÉES** qui exigent que `en_cours/jetable.py` et `en_cours/jetable.md` soient **hors** de toute catégorie |
+| **RACINE NPM** (déplacé) | `.gitignore:5,18` · `hooks/pre-push` (5 occ, dont `DEPENDANCES`) · `controle_dependances.py` (8) · `non_regression/dependances_prompts.py` (18, **31 bornes**) · `non_regression.sh` (4) · **les 7 prompts** |
+
+### ③ Le chemin cible a été choisi SUR MESURE, et la mesure a écarté le chemin élégant
+
+Trois conceptions, chacune mesurée avant d'être proposée :
+
+| | prompts touchés | `en_cours/` nettoyable | risque prod |
+|---|---|---|---|
+| **racine du dépôt** | **0** | ✅ | **nul** |
+| `outils/node/` + `NODE_PATH` | **7** | ✅ | **élevé** |
+| `en_cours/jetables/` | 7 | ❌ (`node_modules` y reste) | moyen |
+
+🟢 **CE QUI TRANCHE EST LA RÉSOLUTION DE MODULES DE NODE, ET ELLE A ÉTÉ MESURÉE, PAS SUPPOSÉE** :
+`require('docx')` depuis `racine/atelier/gen.js` résout vers `racine/node_modules/docx` — Node remonte
+les `node_modules` des dossiers **parents**. Donc le `cd .../en_cours && node <script>.js` que les sept
+prompts prescrivent **continue de fonctionner sans être réécrit**. Hors de la chaîne parente, sans
+`NODE_PATH`, la même ligne rend `throw err` ; avec `NODE_PATH`, elle résout — mécanisme **déprécié**,
+mesuré fonctionnel sur **node v24.15.0**. ⛔ `outils/node/` était conceptuellement plus propre
+(l'outillage vit dans `outils/`, hors auto-push) **et exigeait de réécrire la résolution de modules de
+sept jobs en production** : on ne paie pas ce prix pour une élégance de rangement.
+
+⚠️ **ET MES DEUX `exit=` DE CETTE MESURE VALAIENT 0 DANS LES DEUX CAS, parce que je tuyautais dans
+`head`** — qui rend **son** code. Le premier cas avait bel et bien échoué (`throw err` visible), mais
+mon chiffre ne le mesurait pas : c'est la règle du 15/10 (« un garde qui ne fait pas sortir en 1 est
+décoratif ») et celle du 31/10 (« jamais un code de sortie tuyauté »), repayées dans la commande même
+qui devait établir le mécanisme.
+
+### ④ Deux mesures de sûreté, avant tout geste
+
+⛔ **Aucun job ne devait tourner** : le 01/01/2027 est un **vendredi**, et `ai-act-veille` part à
+**9h03**. Vérifié — `ps` rend aucun `run_job`/`claude -p`, les **sept** labels launchd sont à `-`, et
+le créneau s'était terminé à **09:15:22** (exit 0, **63 % de 7,00 $**, publié). Prochain créneau :
+**samedi 02/01 8h03**, muse. Le champ était libre.
+
+⛔ **Le motif ancré devait rester sûr** : `git ls-files` rend **deux autres `package.json` SUIVIS**,
+`livrables/projets/appli-ia/package.json` et son `frontend/` — projet **conservé** (job supprimé le
+04/10). Un motif non ancré les attraperait, donc un push de ce projet lancerait le contrôle de
+dépendances. `^package\.json$` ne les attrape pas, et la borne ㉔ les essaie désormais.
+
+⛔ **Aucun balayage récursif ne part de la racine** : tous partent de `livrables/`, `sources/veille/`
+ou de la liste blanche, donc 65 Mo de `node_modules` à la racine **n'entrent dans aucun contrôle**.
+
+### ⑤ Les gestes
+
+`git mv en_cours/package.json package.json` (l'historique suit), `mv` pour les deux gitignorés, puis :
+
+- **`.gitignore`** — la ligne `en_cours/node_modules/` était **redondante** avec `node_modules/`, qui la
+  suivait immédiatement : retirée. `en_cours/package-lock.json` devient **`/package-lock.json`**,
+  **ANCRÉ**, parce que les deux `package-lock.json` d'`appli-ia` sont suivis et qu'un motif nu les
+  rendrait ambigus. `en_cours/*.js` **inchangé** : c'est le rôle atelier.
+- **`controle_dependances.py`** — les trois `pathlib.Path` relatifs, combinés par `r / PAQUET`, donc une
+  chaîne suffit. Les deux **citations de prompt** du fichier ont suivi, et le récit fondateur garde sa
+  vérité historique (« alors `en_cours/package.json`, déplacé le 01/01/2027 »).
+- **`hooks/pre-push`** — `DEPENDANCES='^en_cours/package\.json$'` → `'^package\.json$'`.
+- **`dependances_prompts.py`** — le fabricateur `tempfile` pose la racine npm à la **racine** du faux
+  dépôt et crée quand même `en_cours/` ; ㉓ et ㉔ suivent ; ㉚ exige en plus `package.json` à la racine.
+- **`non_regression.sh`** — quatre textes ; le `sed` est ancré sur `bornes dependances prompts.*`, donc
+  la queue du libellé peut changer sans l'affecter (vérifié avant de toucher).
+- **Six prompts sur sept** — `en_cours/node_modules` → `node_modules/ à la racine du dépôt`
+  (**6 occurrences**). `imac-veille` est **identique à l'octet** : il ne nommait pas l'emplacement.
+  ⚠️ **`muse-veille` est le seul qui INSTALLE** (« vérifie que `node_modules` existe avant
+  d'installer ») : sans correction, son créneau du samedi aurait trouvé `en_cours/node_modules` absent
+  et y aurait réinstallé 65 Mo, **reconstituant le mélange que ce chantier supprime**. Son prompt dit
+  désormais de vérifier **à la racine** et de n'installer **jamais** dans `en_cours/`.
+  ⛔ Le `cd .../en_cours && node <script>.js` des sept est **INCHANGÉ** : il reste juste, et c'est mesuré.
+
+🟢 **Garde par SOUSTRACTION dans les quatre fichiers, posé AVANT l'écriture**, dans l'espace du **JSON**
+pour `jobs_config.json` (règle du 02/12) : défaire exactement rend l'état d'avant **au sha256
+identique**, et le fichier reste à **64 lignes** — il n'a donc pas été reformaté.
+
+### ⑥ Le défaut que j'ai CRÉÉ, et corrigé dans le même geste
+
+Après le déplacement, `en_cours/` n'avait plus **aucun** fichier suivi. Un dossier vide n'est pas porté
+par git : **un clone neuf ne l'aurait pas eu**, et les sept `cd .../en_cours` auraient échoué avant même
+d'écrire leur script. 🟢 `en_cours/README.md` est donc **suivi**, et il porte la doctrine du dossier —
+ce qu'il contient, ce qu'il ne contient plus, pourquoi la racine plutôt que `outils/node/`, et
+l'interdiction d'y lancer `npm install`. ⛔ Il reste **hors de toute catégorie** du hook, conformément
+aux bornes ⑤ et ㊻ **ACCEPTÉES** de `categories_hook.py` : un push qui ne touche que lui ne doit
+déclencher aucun contrôle.
+
+### ⑦ 🔴 Ma première validation « dans les deux sens » n'a rien mesuré — cinquième occurrence
+
+J'ai lancé l'**ancien** `controle_dependances.py` **depuis le scratchpad**, où je venais de sauvegarder
+`jobs_config.json` **et** `en_cours/package.json`. Son `RACINE`, calculé par `__file__`, y tombait donc
+**juste**, son assertion de périmètre — celle-là même qui existe parce que quatre bugs ont été payés sur
+ce point — **passait**, et il a rendu **exit 0** en lisant **ma sauvegarde** au lieu du dépôt.
+
+⛔ **C'est le défaut du 21/11 à l'identique** : *« mon balayage lançait les deux versions depuis le
+scratchpad, donc leur `RACINE` pointait à côté et il rendait 0 ligne des deux côtés — un vert sur
+rien »*. Et comme ce jour-là, **c'est l'impossibilité du chiffre qui l'a dit, pas ma relecture** : la
+sortie annonçait « package-lock.json **présent** » alors que `en_cours/` était **vide**.
+
+🟢 Refait en remettant l'ancien contrôle **EN PLACE dans le dépôt**, puis restauré au **sha256
+identique** : ancien → **exit 1**, `⛔ ABSENT : en_cours/package.json` · neuf → **exit 0**, trois
+déclarations confrontées au disque.
+
+### ⑧ La mesure qui valide le chantier n'est pas un garde, c'est un `.docx`
+
+Un script jetable **réel** écrit dans `en_cours/`, lancé **exactement comme les prompts le
+prescrivent** :
+
+```
+cd /Users/utilisateur/kDrive/Claude_Travail/en_cours && /usr/local/bin/node gen_temoin_separation.js
+  OK docx écrit : 9609 octets
+  résolution    : /Users/utilisateur/kDrive/Claude_Travail/node_modules/docx/dist/index.cjs
+```
+
+`pptxgenjs` et `pdf-parse` — nommés en **prose** par `rbpp-pipeline`, donc hors de portée du motif ② du
+contrôle — se résolvent aussi. Le script témoin a été **retiré** d'`en_cours/`, comme les prompts le
+prescrivent à leur dernière étape.
+
+### ⑨ Verdicts
+
+| | |
+|---|---|
+| `controle_dependances.py` | **exit 0** · 3/3 déclarations confrontées · `docx` 9.16.2, `pdf-parse` 1.1.1, `pptxgenjs` 4.0.1 |
+| `dependances_prompts.py` | **31/31**, exit 0, zéro ✗ — dénominateur inchangé, `ATTENDU_DEP=31` reste juste |
+| les 7 gardes de prompt | `delegation_interdite` · `compteurs_au_log` · `source_bo` · `perimetre_serafin` · `lettres_article5` (15/15) · `faits_imac` (19/19) · `coherence_skill` — **tous exit 0, zéro ✗** |
+| `categories_hook.py` | **49/49** · catégories **10** · témoins **34 dont 0 orphelin** · premier niveau **35 dont 0 sans catégorie** · livrables publiés **844 dont 0 sans catégorie** |
+| harnais mode défaut | **exit 0, zéro ✗**, 52 scripts RÉELLEMENT lancés, 0 orphelin |
+| `--consignes` · `--desarmement` · `--dependances` · `--integrite` | **exit 0** les quatre, zéro ✗ |
+
+### ⑩ Ce que le chantier ne règle pas, et c'est dit
+
+⚠️ **Un `package.json` à la racine est visible par tout Node du dépôt.** `livrables/projets/appli-ia/`
+a le sien, donc Node s'y arrête pour ses dépendances déclarées — mais pour une dépendance **non**
+déclarée chez lui, il remonterait jusqu'à la racine et y trouverait `docx`. C'est un adoucissement
+d'isolation, mineur, et ce projet est **conservé, pas développé**.
+
+⚠️ **Le nom du paquet a changé** : `"name": "en_cours"` n'avait plus de sens à la racine, il devient
+`"claude-travail"`. Le contrôle ne lit que `dependencies`, donc ce champ n'est gardé par rien —
+c'est un changement de contenu que la séparation n'exigeait pas strictement.
+
+⚠️ **Et l'historique git porte l'ancien chemin** : une plage de commits antérieure au 01/01/2027 qui
+touche `en_cours/package.json` ne déclenche **plus** la catégorie `DEPENDANCES`. Sans conséquence —
+ces commits sont déjà publiés — mais c'est la contrepartie d'un motif ancré sur le chemin du jour.
