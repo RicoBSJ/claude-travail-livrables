@@ -14746,6 +14746,43 @@ disque au moment d'écrire est périmée à la seconde où on écrit.** On mesur
 **commit**, jamais d'un jour. La présente correction fait grandir `JOBS.md` une fois de plus —
 c'est exactement pourquoi.
 
+🔴 **ET CETTE RÈGLE-LÀ EST CIRCULAIRE, CORRIGÉE LE 02/01/2027 : « les DEUX commits qui encadrent
+le geste » N'EXISTENT PAS AU MOMENT D'ÉCRIRE.** Le commit d'avant existe ; celui d'après est
+précisément celui que la consignation va produire. Le paragraphe ci-dessus est conservé tel
+quel — une formulation fautive reste visible — et il décrivait une procédure **inapplicable
+telle quelle**, pas seulement un chiffre faux. ⚠️ **Et ce n'est pas une subtilité : c'est la
+raison pour laquelle les trois tailles étaient fausses au premier jet, et la « correction »
+reproduisait la cause qu'elle nommait.**
+
+⛔ **LA FORME NON CIRCULAIRE TIENT EN DEUX PLACES, ET LA SECONDE EST CELLE QU'IL FAUT RETENIR** :
+
+**① Dans le fichier, on n'écrit que ce que l'écrire ne change pas.** Deux grandeurs le
+permettent : la **taille AVANT** le geste, qui est le blob d'un commit **déjà existant** ; et le
+**net retiré par la passe de descente**, mesuré entre la fin de la descente et le début de la
+consignation. Cette seconde grandeur décrit **le geste**, pas le fichier, donc écrire la
+consignation ne la déplace pas — et elle doit être **nommée comme telle**, jamais « taille du
+fichier après », qui est l'ambiguïté d'où vient tout l'incident.
+
+**② La taille PUBLIÉE va dans le MESSAGE DE COMMIT, parce que le message n'appartient pas au
+blob.** Au moment d'écrire le message, le contenu final est **déjà dans l'index** : `git
+cat-file -s :<fichier>` rend **exactement** la taille que le commit va publier, **avant que ce
+commit existe**. 🧪 **Mesuré, pas raisonné** : arbre propre au commit `33c9f57`,
+`git cat-file -s :CLAUDE.md` rend **221 177**, identique à `git cat-file -s HEAD:CLAUDE.md`.
+Il n'y a donc **aucune circularité** pour un chiffre qui vit dans le message.
+
+**③ Et si un chiffre de taille finale doit malgré tout vivre DANS le fichier** — parce qu'une
+borne opérationnelle se lit là et non dans `git log` — alors il ne peut nommer qu'un commit
+**antérieur**, et son **résidu est à DIRE, jamais à poursuivre**. 📊 Mesuré ici : le bilan
+affirme **220 606 o** pour `CLAUDE.md`, le commit `33c9f57` en publie **221 177**, soit
+**+571 o** — la correction elle-même. Poursuivre ce résidu est une boucle sans point fixe :
+chaque écriture du chiffre juste le rend faux.
+
+⚠️ **Ce que cette règle NE résout pas, et c'est dit** : elle déplace le chiffre, elle ne
+supprime pas le fait qu'une consignation pèse. Le poids écrit pour corriger l'allègement du
+01/01 est de **+571 o dans `CLAUDE.md`** au commit `33c9f57`, et la présente correction en
+ajoute encore — sur les sept jobs, à ~3,3 % de cache-read par tour, cela reste **sous le
+millième**, mais ce n'est pas zéro, et l'annoncer comme neutre serait refaire l'erreur du 01/01.
+
 **Pourquoi la somme GRANDIT** : une descente n'est pas un déplacement. Le récit part
 intégralement dans `JOBS.md` **et** une borne condensée est écrite dans `CLAUDE.md` —
 les deux coexistent, c'est le prix de « rien n'est supprimé ».
