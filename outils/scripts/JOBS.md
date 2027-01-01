@@ -14354,3 +14354,173 @@ c'est un changement de contenu que la séparation n'exigeait pas strictement.
 ⚠️ **Et l'historique git porte l'ancien chemin** : une plage de commits antérieure au 01/01/2027 qui
 touche `en_cours/package.json` ne déclenche **plus** la catégorie `DEPENDANCES`. Sans conséquence —
 ces commits sont déjà publiés — mais c'est la contrepartie d'un motif ancré sur le chemin du jour.
+
+
+---
+
+## 01/01/2027 — le message porteur des compteurs
+
+### ① Ce qui s'est passé
+
+Le créneau `ai-act-veille` du vendredi 1er janvier 2027 à 09:03 a rendu `exit 0`,
+`terminal_reason=completed`, **4,3957 $ sur un plafond de 7,00 $ (63 %)**, et il a publié
+son livrable lui-même (commit `6b2a0d9`). Son log porte **deux lignes de diagnostic et
+rien d'autre** : ni `🔗 Liens`, ni `👤 Noms propres`.
+
+Le bloc versé aux sept prompts le 27/12 prescrit pourtant ces deux lignes, et il nomme
+son destinataire sans ambiguïté : *« le **DERNIER MESSAGE que tu écris**, celui que
+`claude -p` rend et que `run_job.sh` recopie dans son log »*. Le garde
+`non_regression/compteurs_au_log.py` était **vert**, puisqu'il exige le littéral du
+prompt. `controle_livrable_du_job.py` (㊳ bis) disait, lui, que le décompte manquait.
+
+### ② Ce que le transcript dit, et il dément la conclusion facile
+
+Le run **a honoré la consigne.** Son **avant-dernier** message porte :
+
+```
+🔗 Liens : 7 testés · 6 retenus · 1 écarté (codes : 1 × 403 — conseil.europa.eu)
+👤 Noms propres : 0 interrogés · 0 non retrouvés · 0 page(s) non lue(s)
+```
+
+Ce qui l'a chassé du log est une **notification de tâche de fond** (`task-id buv12bxto`)
+arrivée **après** le récapitulatif : elle a forcé un dixième message d'une phrase — *« Push
+confirmé (exit 0). Rien à faire — le job est terminé. »*, 58 octets — qui est devenu le
+`result` du JSON. Or `run_job.sh` n'écrit dans son log que `d.get('result')`, c'est-à-dire
+le **dernier** message.
+
+⛔ **Le défaut n'était donc ni dans la consigne, ni dans le prompt, ni dans le job : il
+était dans la lecture.** Et il n'était pas visible d'un log, puisqu'un log qui ne porte pas
+les compteurs est indiscernable d'un run qui ne les a pas écrits.
+
+### ③ L'ampleur, mesurée et non supposée
+
+Des transcripts du dépôt, **cinq** portent les deux compteurs :
+
+| session | job | position du porteur | dernier message | état |
+|---|---|---|---|---|
+| `b65b586c` | `neuropsychologie` 15/12 | 0 | 0 | ✓ le log les a |
+| `91f4025f` | `rbpp-pipeline` 28/12 | 7 | 7 | ✓ le log les a |
+| `c012377b` | `controle-livrables` 27/12 20:20 | 12 | **17** | ✗ perdus (écart 5) |
+| `98058cd8` | `neuropsychologie` 29/12 | 7 | **8** | ✗ perdus (écart 1) |
+| `9979568a` | `ai-act` 01/01 | 8 | **9** | ✗ perdus (écart 1) |
+
+**Trois sur cinq : le cas majoritaire, pas une bordure.** Et la perte la plus coûteuse est
+celle de `controle-livrables`, dont la ligne dit « 85 testés · 61 lus · 24 non lus (codes :
+403×20 · timeout/28×2 · 202×2 · 503×1) » — le décompte le plus riche du corpus.
+
+⚠️ **Les trois messages qui chassent le récapitulatif sont des confirmations d'une phrase**
+— 55, 58 et 64 octets — contre **1 047** et **1 275** octets pour les deux récapitulatifs
+conservés. Cette régularité **décrit** le corpus ; elle ne sert **pas** de discriminant. On
+retient le dernier message **qui porte** les compteurs, jamais le plus long : un seuil de
+taille serait un proxy fragile là où une propriété sémantique est disponible.
+
+### ④ Le correctif, et ses bornes
+
+`trace_tours.py` gagne `--compteurs` : il remonte les messages de l'assistant **depuis la
+fin** et rend les lignes appariées du **premier porteur rencontré**, que `run_job.sh`
+recopie sous un préfixe `[compteurs]`.
+
+- ⛔ **Conjonction des deux labels, et elle n'est PAS prouvée nécessaire.** Sur le corpus,
+  **zéro** message ne porte un seul des deux labels : « les deux » et « l'un des deux »
+  rendent les mêmes verdicts. C'est une décision de **direction d'erreur**, dite comme
+  telle (règle du 12/11) — exiger les deux fait qu'une prose écrivant un seul label ne
+  peut pas être prise pour un récapitulatif et recopiée. Le défaut va vers le **silence**,
+  où ㊳ bis continue de parler, jamais vers un **décompte fabriqué servi à un garde**.
+- ⛔ **On ne recopie que les LIGNES appariées**, jamais le message : la règle de ce script
+  est qu'aucun contenu n'entre dans le log, et un compteur est de l'instrumentation (㊲).
+- ⛔ **Un label coupé par un saut de ligne rend `None`, jamais une liste vide.** Le `\s*`
+  des deux motifs franchit le saut, donc un message peut apparier sans qu'aucune de ses
+  **lignes** n'apparie — c'est la forme que produit une note rendue par runs, puisque
+  `extract_docx.py` joint chaque `<w:t>` par un saut de ligne. Ce n'est pas une hypothèse.
+- ⛔ **Les deux causes d'absence sont distinguées** : « pas de transcript » et « transcript
+  sans porteur » demandent des gestes opposés, et *un garde a le droit de ne rien rendre,
+  pas d'inventer la raison de son refus* (règle du 23/11).
+- ⛔ **On AJOUTE, on ne substitue pas.** Le `result` reste écrit tel quel, parce que les
+  **trois fail-fast** de `run_job.sh` y cherchent leurs motifs dans la fenêtre de **cette**
+  tentative (`tail -n +$((LOG_MARK + 1))`).
+
+⚠️ **RÉSIDU DIT, ET IL EST DE MA MAIN** : la ligne relevée entre dans cette fenêtre de
+balayage, exactement comme le `result` y entre **déjà, par conception**. Mesuré sur les
+**10** lignes récupérables du corpus : **zéro** apparie l'un des trois motifs
+(authentification, limite d'usage, budget). **Non prouvé impossible, seulement non
+observé** — et la direction d'un faux appariement serait grave, ces trois fail-fast
+cassant la boucle de tentatives.
+
+⚠️ **Second résidu : relever la ligne ne garantit pas que ㊳ bis sache la LIRE.** Celle de
+`controle-livrables` écrit « 61 **lus** · 24 **non lus** » là où son motif exige
+« retenus » et « écartés ». Le log la porte désormais ; le garde ne la parsera pas.
+
+🟢 **Et la fenêtre de la borne ⑱ du témoin devient structurelle** (règle du 17/11) : elle
+portait **1 400 caractères en dur** pour un bloc de 1 030, donc deux écrans de commentaire
+l'auraient fait s'arrêter **dans** le bloc — affaiblie en silence plutôt que tombée.
+⚠️ **Préventif, et c'est dit : la marge mesurée était de 8 778 caractères**, donc aucun
+état du dépôt n'exerçait ce défaut.
+
+### ⑤ Validation
+
+**Dans les deux sens, le script EN PLACE dans le dépôt** (jamais depuis le scratchpad — le
+défaut payé cinq fois, la dernière le 01/01 au matin) :
+
+| | |
+|---|---|
+| ancien `trace_tours.py` + la commande exacte du `run_job.sh` neuf | trace imprimée, **0 ligne `[compteurs]`** — le drapeau est **inoffensif** sans le code |
+| neuf | les deux compteurs du créneau réel relevés, au caractère |
+| transcript sans porteur | « aucun message du transcript ne porte les deux compteurs prescrits » |
+| transcript introuvable | « les compteurs ne sont pas mesurables, rien n'est conclu de leur absence » |
+
+**Témoin : 20 → 29 bornes, aucun réseau, aucun tiers, 0,2 s mesurées** (0,29 · 0,19 · 0,19),
+transcripts **fabriqués**, les deux fonctions **extraites** de la tranche `──8<──` et
+exécutées. Harnais mode défaut **exit 0, zéro ✗**, `29/29`, 52 scripts réellement lancés,
+0 orphelin ; les cinq modes courts **exit 0, zéro ✗**.
+
+**Huit sabotages, huit refus**, chacun prouvant d'abord qu'il a modifié le fichier (sha256
+avant → après) et restauré au **sha256 identique** :
+
+| sabotage | bornes tombées |
+|---|---|
+| on ne regarde que le dernier message (**l'état d'AVANT**) | **㉑ seule** |
+| `reversed` retiré (sens de parcours) | **㉖ seule** |
+| `all` → `any` (conjonction) | **㉓ seule** |
+| `or None` retiré | **㉙ seule** |
+| `--compteurs` retiré de l'appel de `run_job.sh` | **㉗ seule** |
+| message d'absence rédigé au libellé prescrit | **㉘ seule** |
+| on recopie le message entier | ㉑ ㉒ ㉔ ㉖ ㉙ |
+| lot amputé d'une borne | auto-test **exit 0** lisant « 28/28 », harnais **exit 1** sur `ATTENDU_TR` |
+
+**Six bornes tombent seules** : aucune n'est redondante (règle du 12/11).
+
+### ⑥ Mes trois défauts, aucun trouvé par la relecture
+
+**① Ma borne ㉘ était satisfaite par son propre critère de sélection.** Elle choisissait les
+lignes d'absence **par leur libellé** (« rien n'est recopié »), donc réécrire le message
+avec le libellé prescrit le faisait **sortir de sa sélection** et la borne passait à vide :
+le sabotage S5 laissait le lot **vert à 29/29**, et j'allais consigner que la protection
+tenait. C'est **un garde satisfait par l'état cassé** — la classe déjà payée par le
+`$SEMENCE` non vide du runner, les deux photos vides de `supprimer_job.sh`, le `✅` sur un
+mur et le `c9` d'`audit_vault`. La branche est désormais délimitée **structurellement**, et
+**tout ce qu'elle imprime** est jugé, quel que soit son libellé.
+
+**② Et ce délimiteur était faux au premier jet.** « 8 espaces + `else:` » est une
+**sous-chaîne** de « 12 espaces + `else:` » : `index()` le trouvait **à l'intérieur** de la
+ligne du `else` intérieur, donc le découpage s'arrêtait là et ne voyait qu'**un seul**
+`print`. La borne **refusait un contrôle conforme**, et c'est l'assertion qui l'a dit, pas
+ma relecture. Le saut de ligne est maintenant **dans** le délimiteur.
+
+**③ J'avais étiqueté ㉑ « DÉCISIVE » pour le sens de parcours : c'est faux.** Avec un seul
+porteur, un balayage par l'avant rend la **même** réponse, et le sabotage S1 ne l'a **pas**
+fait tomber. C'est ㉖ — deux porteurs — qui porte le sens de parcours ; ㉑ prouve seulement
+qu'on regarde **au-delà du dernier message**. *Mesurer la contribution de chaque borne
+séparément, sinon on garde la décorative et on croit qu'elle travaille* (12/11), appliqué à
+une étiquette que j'avais écrite avant de la mesurer.
+
+### ⑦ Ce que ce geste coûte, et il faut le dire
+
+La consignation de ce correctif ajoute **6 096 octets à `CLAUDE.md`**, c'est-à-dire à la
+grandeur que le diagnostic du 26/12 désigne comme la cause probable du coût au tour
+(`CLAUDE.md` ↔ $/tour, **r = +0,87**, n=11). **J'aggrave la cause probable dans le geste
+même où je corrige autre chose**, exactement comme le 26/12 — et le dire est la seule chose
+qui distingue ce constat d'une récidive silencieuse.
+
+**POUR ANNULER : retirer `--compteurs` de l'appel dans `run_job.sh`, rien d'autre.** Le
+drapeau est inoffensif sans le code, et c'est **mesuré** : l'ancien script, lancé avec lui,
+imprime sa trace et zéro ligne `[compteurs]`.

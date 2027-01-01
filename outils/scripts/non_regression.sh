@@ -547,8 +547,15 @@ bloc_trace () {
   #    — et TROIS compactions. Rien de grand n'était entré.
   # ⛔ Le transcript existait depuis toujours dans ~/.claude/projects/ ; rien ne le lisait.
   local OUT="$CUR/trace_tours.txt" TR_KO=0 LU
-  local ATTENDU_TR=20   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
-  echo "▶ Trace des tours d'un run (transcripts FABRIQUÉS, aucun réseau, 0,2 s)"
+  # 🆕 01/01/2027 — ET ELLE RELÈVE LES COMPTEURS DANS LE MESSAGE QUI LES PORTE.
+  #    `run_job.sh` ne recopiait dans son log que le `result` du JSON, c'est-à-dire le
+  #    DERNIER message : le créneau ai-act du 01/01 a écrit ses deux compteurs, puis une
+  #    notification de tâche de fond a forcé un message d'une phrase qui les a chassés.
+  #    Mesuré sur les transcripts : 5 portent les compteurs, 2 dans leur dernier message,
+  #    TROIS avant — le log les perdait dans 3 cas sur 5, et `compteurs_au_log.py` était
+  #    VERT, puisqu'il n'exige que le littéral du prompt, jamais l'arrivée au log.
+  local ATTENDU_TR=29   # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Trace des tours d'un run (transcripts FABRIQUÉS, aucun réseau, 0,2 s mesurées)"
   if env -i $PY "$ROOT/outils/scripts/non_regression/trace_tours.py" > "$OUT" 2>&1; then
     tail -1 "$OUT"
     LU=$(sed -n 's/^[[:space:]]*[0-9]\{1,\}\/\([0-9]\{1,\}\) bornes trace des tours.*/\1/p' "$OUT")

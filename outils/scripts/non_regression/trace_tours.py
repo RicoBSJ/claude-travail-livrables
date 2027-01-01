@@ -104,11 +104,101 @@ RJ_CODE = code_seul(RJ)
 borne("⑰ run_job.sh APPELLE vraiment le script, commentaires retires — une fonction "
       "juste jamais appelee n'ecrit dans aucun log",
       'trace_tours.py" "$SESSION"' in RJ_CODE)
-bloc = RJ[RJ.index("TRACE DES TOURS"):RJ.index("TRACE DES TOURS") + 1400] if "TRACE DES TOURS" in RJ else ""
+# ⛔ FENETRE STRUCTURELLE, PAS UN COMPTE DE CARACTERES (regle du 17/11/2026) : la borne
+#    ⑱ portait une fenetre de 1 400 caracteres en dur, et le bloc de trace mesure 1 030
+#    caracteres — deux ecrans de commentaire ajoutes l'auraient fait s'arreter DANS le
+#    bloc, donc affaiblie en silence au lieu de tomber. Elle s'arrete desormais a la
+#    ligne qui suit le bloc, quelle que soit la longueur des commentaires.
+_i = RJ.index("TRACE DES TOURS") if "TRACE DES TOURS" in RJ else -1
+_j = RJ.index('  APPELS="$(cat', _i) if _i >= 0 and '  APPELS="$(cat' in RJ[_i:] else -1
+bloc = RJ[_i:_j] if _i >= 0 and _j > _i else ""
 borne("⑱ la trace NE TOUCHE PAS au code de sortie du job (ACCEPTEE)",
       bloc != "" and "EXIT=" not in bloc)
 borne("⑲ l'identifiant de session est extrait du JSON final, sinon la trace le DIT",
       "session_id" in RJ and "non mesurés (identifiant de session" in RJ)
+
+# ─── LES COMPTEURS PRESCRITS (01/01/2027) ───────────────────────────────────────────
+# 🔴 `run_job.sh` n'ecrit dans son log que le `result` du JSON, c'est-a-dire le DERNIER
+#    message. Mesure sur les transcripts du depot : 5 portent les deux compteurs, 2 dans
+#    leur dernier message, TROIS avant (ecarts 1, 1 et 5) — le log les perdait dans 3
+#    cas sur 5. ⛔ Les deux fonctions sont EXTRAITES de la tranche, jamais recopiees.
+msg_assist, lig_cpt = G["messages_assistant"], G["lignes_compteurs"]
+
+def tr_msgs(textes):
+    """Un transcript fabrique ou chaque element est un message d'assistant textuel."""
+    return [json.dumps({"type": "assistant", "message": {"role": "assistant",
+            "content": [{"type": "text", "text": t}]}}) + "\n" for t in textes]
+
+_CPT = "\U0001f517 Liens : 7 testes \u00b7 6 retenus \u00b7 1 ecarte"
+_NOM = "\U0001f464 Noms propres : 0 interroges \u00b7 0 non retrouves"
+_RECAP = "Recapitulatif du job\n\n%s\n%s\n\nfin du recapitulatif" % (_CPT, _NOM)
+_FIN = "Push confirme (exit 0). Rien a faire — le job est termine."
+
+# ⚠️ ㉑ PROUVE QU'ON REGARDE AU-DELA DU DERNIER MESSAGE — c'est le cas REEL du creneau
+#    ai-act du 01/01 —, et elle ne prouve PAS le sens de parcours : avec un seul porteur,
+#    un balayage par l'avant rend la meme reponse. C'est ㉖ qui porte le sens, et c'est le
+#    sabotage S1 qui l'a dit, pas ma relecture (regle du 12/11/2026).
+borne("\u3251 le porteur est retenu meme quand un message de fin le suit — le cas REEL "
+      "du creneau ai-act du 01/01",
+      lig_cpt(msg_assist(tr_msgs([_RECAP, _FIN]))) == [_CPT, _NOM])
+borne("\u3252 quand le dernier message EST le porteur, il est retenu aussi (ACCEPTEE)",
+      lig_cpt(msg_assist(tr_msgs(["bla", _RECAP]))) == [_CPT, _NOM])
+borne("\u3253 un message qui ne porte QU'UN des deux labels n'est pas un porteur "
+      "(ACCEPTEE — direction d'erreur : le silence, jamais un decompte fabrique)",
+      lig_cpt(msg_assist(tr_msgs(["voir plus bas : %s" % _CPT]))) is None)
+borne("\u3254 on ne recopie QUE les lignes appariees, jamais la prose du message",
+      all("Recapitulatif" not in l and "fin du recapitulatif" not in l
+          for l in (lig_cpt(msg_assist(tr_msgs([_RECAP]))) or [])))
+borne("\u3255 aucun porteur rend None, JAMAIS une liste vide (ACCEPTEE)",
+      lig_cpt(msg_assist(tr_msgs(["rien du tout", "toujours rien"]))) is None)
+borne("\u3256 le DERNIER porteur gagne quand il y en a deux (une correction tardive "
+      "prime sur un premier decompte)",
+      lig_cpt(msg_assist(tr_msgs([_RECAP.replace("7 testes", "2 testes"), _RECAP])))
+      == [_CPT, _NOM])
+borne("\u3257 run_job.sh passe vraiment --compteurs, COMMENTAIRES RETIRES — son "
+      "commentaire en parle, un test textuel serait satisfait par sa documentation",
+      '--appels "$APPELS_F" --compteurs' in RJ_CODE)
+# ⛔ UN LABEL COUPE PAR UN SAUT DE LIGNE REND None, JAMAIS UNE LISTE VIDE : les deux
+#    motifs emploient \s*, qui franchit le saut de ligne, donc un message ecrivant
+#    « \U0001f517 » et « Liens : » sur deux lignes APPARIE le message entier sans
+#    apparier aucune de ses lignes. C'est la forme que produit une note rendue par
+#    runs (extract_docx.py joint chaque <w:t> par un saut de ligne), donc ce n'est pas
+#    une hypothese : sans le « or None », l'appelant recevrait [] et ne dirait rien.
+borne("\u3259 un label coupe par un saut de ligne rend None et l'absence est DITE, "
+      "jamais une liste vide (le \\s* des deux motifs franchit le saut de ligne)",
+      lig_cpt(msg_assist(tr_msgs(["\U0001f517\nLiens : 3 testes\n\U0001f464\nNoms propres : 0"])))
+      is None)
+
+# ⛔ LE MOTIF DE ㊳ bis EST *LU DANS LE CONTROLE*, JAMAIS RECOPIE : le message d'absence
+#    ne doit pas etre pris pour un decompte par le garde qui constate l'absence — c'est
+#    le defaut du 17/10/2026 (« run: new TextRun ») retourne.
+_CLJ = (ICI.parent / "controle_livrable_du_job.py").read_text(encoding="utf-8")
+_g = {"re": re}
+for _nom in ("INTER", "FIN", "LIENS"):
+    _l = [x for x in _CLJ.splitlines() if x.startswith(_nom + " ")]
+    _ = _l
+_deb = _CLJ.index("INTER = r")
+_motif_src = _CLJ[_deb:_CLJ.index("\n\n", _CLJ.index("LIENS = re.compile"))]
+exec(compile(_motif_src, "clj", "exec"), _g)
+_CTRL = (ICI.parent / "trace_tours.py").read_text(encoding="utf-8")
+# 🔴 ET LA PREMIERE FORME DE CETTE BORNE NE PROUVAIT RIEN, C'EST LE SABOTAGE QUI L'A DIT :
+#    elle selectionnait les lignes d'absence PAR LEUR LIBELLE (« rien n'est recopié »),
+#    donc reecrire le message avec le libelle prescrit le faisait SORTIR de sa selection
+#    et la borne passait a vide — un garde satisfait par l'etat casse, la classe que ce
+#    depot paie en boucle. La branche est desormais delimitee STRUCTURELLEMENT, et tout
+#    ce qu'elle imprime est juge, quel que soit son libelle.
+_d = _CTRL.index("        if c is None:")
+# ⚠️ LE SAUT DE LIGNE EST DANS LE DELIMITEUR, ET IL EST NECESSAIRE : « 8 espaces + else: »
+#    est une SOUS-CHAINE de « 12 espaces + else: », donc sans lui le decoupage s'arretait
+#    au else INTERIEUR de la branche et n'en voyait qu'UN SEUL print — la borne refusait
+#    alors un controle conforme. C'est l'assertion qui l'a dit, pas la relecture.
+_f = _CTRL.index("\n        else:", _d)
+_branche = _CTRL[_d:_f]
+borne("\u3258 la branche d'ABSENCE n'imprime RIEN qui apparie le motif de \u329b bis, lu "
+      "dans le controle et delimitee structurellement — sinon le garde se satisferait "
+      "de l'aveu d'absence (defaut du 17/10/2026 retourne)",
+      _motif_src.count("LIENS = re.compile") == 1 and _branche.count("print(") >= 2
+      and _g["LIENS"].search(_branche) is None)
 
 # ⛔ LE SED EST *LU DANS LE HARNAIS*, JAMAIS RECOPIE (15/10/2026), ET C'EST LA BORNE QUI
 #    AURAIT ATTRAPE MON PROPRE DEFAUT : mon remplacement « \1 » avait ete ecrit par un
@@ -125,7 +215,8 @@ borne("⑳ le sed DU HARNAIS, lu dans le harnais, rend le DENOMINATEUR sur la li
       "reellement imprimee", _sed != "" and _lu == "11")
 
 LIGNE = ("%d/%d bornes trace des tours — ce qu'une tentative a reellement fait est "
-         "mesure, et rien de son contenu n'entre dans le log"
+         "mesure, les compteurs sont releves dans le message QUI LES PORTE, et rien de "
+         "son contenu n'entre dans le log"
          % (len(JOUEES) - len(KO), len(JOUEES)))
 print(LIGNE)
 for n in KO:

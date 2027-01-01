@@ -24,6 +24,7 @@
    défaut d'instrumentation (même règle que le recensement d'exécution, 12/11/2026).
 
 Usage :  trace_tours.py <session_id|chemin.jsonl>        → une ligne [trace]
+         trace_tours.py <session> --compteurs             → + les compteurs prescrits
          trace_tours.py --autotest                        → bornes, aucun réseau
 """
 import json, os, pathlib, re, sys
@@ -124,6 +125,77 @@ def alerte(compactions, outils, plus_gros):
         return ("⚠️ un résultat d'outil de %d o est entré en contexte : là, c'est bien "
                 "l'acquisition qu'il faut borner." % plus_gros)
     return None
+# ─── LES COMPTEURS PRESCRITS, ET OÙ ILS VIVENT VRAIMENT ─────────────────────────────
+# 🔴 01/01/2027 — LE MESSAGE PORTEUR DES COMPTEURS N'EST PAS TOUJOURS LE DERNIER, ET
+#    `run_job.sh` NE RECOPIE QUE LE DERNIER. Le bloc versé aux sept prompts le 27/12
+#    dit « le DERNIER MESSAGE que tu écris, celui que claude -p rend et que run_job.sh
+#    recopie dans son log ». Le créneau ai-act du 01/01 l'a HONORÉ — il écrit bien ses
+#    deux compteurs — puis une notification de tâche de fond est arrivée APRÈS son
+#    récapitulatif et a forcé un dixième message d'une phrase, « Push confirmé (exit 0).
+#    Rien à faire — le job est terminé. », devenu le `result` du JSON : le log n'a gardé
+#    que lui. La consigne était suivie, le garde `compteurs_au_log.py` était VERT, et le
+#    log était vide quand même — il n'exige que le littéral du prompt, jamais l'arrivée
+#    des compteurs.
+#    📊 AMPLEUR MESURÉE SUR LES TRANSCRIPTS DU DÉPÔT, PAS SUPPOSÉE : cinq portent les
+#    deux compteurs ; DEUX les ont dans leur dernier message (le log les a), TROIS les
+#    ont AVANT (le log les perd) — rbpp 28/12 ✓, neuro 15/12 ✓, controle-livrables
+#    27/12 ✗ (écart de 5 messages), neuro 29/12 ✗ (1), ai-act 01/01 ✗ (1). Le défaut
+#    mord donc sur TROIS cas sur CINQ : c'est le cas majoritaire, pas une bordure.
+#    ⚠️ Et les trois messages qui chassent le récapitulatif sont des confirmations d'une
+#    phrase (55, 58 et 64 o) contre 1 047 et 1 275 o pour les deux récapitulatifs
+#    conservés. Cette taille DÉCRIT le corpus, elle ne sert PAS de discriminant : on
+#    retient le dernier message QUI PORTE les compteurs, jamais le plus long.
+# ⛔ CONJONCTION DES DEUX LABELS, ET ELLE N'EST PAS PROUVÉE NÉCESSAIRE — c'est une
+#    décision de DIRECTION D'ERREUR, dite comme telle (règle du 12/11/2026) : sur le
+#    corpus, ZÉRO message ne porte un seul des deux labels, donc « les deux » et « l'un
+#    des deux » rendent les mêmes verdicts. Exiger les deux fait qu'une prose écrivant
+#    un seul label ne peut pas être prise pour un récapitulatif et recopiée : le défaut
+#    va vers le SILENCE — et ㊳ bis continue alors de dire que le décompte manque —,
+#    jamais vers un décompte FABRIQUÉ servi à un garde.
+# ⛔ ON NE RECOPIE QUE LES LIGNES APPARIÉES, jamais le message : la règle de ce script
+#    est qu'aucun contenu n'entre dans le log, et un compteur est de l'instrumentation,
+#    pas du contenu (㊲, 16/10/2026).
+# ⛔ ON N'EFFACE RIEN : le `result` reste écrit tel quel, parce que les trois fail-fast
+#    de run_job.sh y cherchent leurs motifs. On AJOUTE une ligne, on ne substitue pas.
+#    ⚠️ RÉSIDU DIT : la ligne recopiée entre donc dans la fenêtre que ces trois
+#    fail-fast balaient — exactement comme le `result` y entre DÉJÀ, par conception.
+#    Mesuré sur les 10 lignes récupérables du corpus : ZÉRO apparie l'un des trois
+#    motifs (authentification, limite d'usage, budget). Non prouvé impossible,
+#    seulement non observé — et la direction d'un faux appariement serait grave, car
+#    ces trois fail-fast cassent la boucle de tentatives.
+LABELS = (re.compile(r"\U0001F517\s*\**\s*Liens\s*:", re.I),
+          re.compile(r"\U0001F464\s*\**\s*Noms propres\s*:", re.I))
+
+def messages_assistant(lignes):
+    """Les messages de l'assistant porteurs de texte, dans l'ordre du transcript."""
+    out = []
+    for l in lignes:
+        l = l.strip()
+        if not l:
+            continue
+        try:
+            d = json.loads(l)
+        except Exception:
+            continue
+        if d.get("type") != "assistant":
+            continue
+        m = d.get("message") or {}
+        t = "".join(c.get("text", "") for c in (m.get("content") or [])
+                    if isinstance(c, dict) and c.get("type") == "text")
+        if t.strip():
+            out.append(t)
+    return out
+
+def lignes_compteurs(msgs):
+    """Les lignes de compteurs du DERNIER message qui porte LES DEUX labels, ou None.
+
+    ⛔ None n'est JAMAIS une liste vide : c'est l'ABSENCE de porteur, et l'appelant
+       doit le DIRE au lieu de laisser croire que les compteurs valent zéro."""
+    for t in reversed(msgs):
+        if all(r.search(t) for r in LABELS):
+            return [l.strip() for l in t.splitlines()
+                    if any(r.search(l) for r in LABELS)] or None
+    return None
 # ──8<── FIN MESURE ──8<──
 
 def poids_consignes(racine=RACINE):
@@ -160,6 +232,18 @@ def trace(ref, racine=RACINE):
     c, o, tot, gros, cons = mesure(lignes)
     return ligne_trace(c, o, tot, gros, cons, poids_consignes(racine)), alerte(c, o, gros)
 
+def compteurs(ref, racine=RACINE):
+    """Les deux lignes de compteurs du transcript, ou None si aucun message ne les porte.
+
+    01/01/2027 — `run_job.sh` ne recopie dans son log que le `result` du JSON, c'est-à-dire
+    le DERNIER message ; quand un message de fin chasse le récapitulatif, les compteurs
+    disparaissent. Mesuré : 3 transcripts sur 5 sont dans ce cas."""
+    p = chemin_transcript(ref, racine)
+    if p is None:
+        return None
+    with open(p, encoding="utf-8", errors="replace") as fh:
+        return lignes_compteurs(messages_assistant(fh.readlines()))
+
 def appels(ref, racine=RACINE):
     """Le nombre d'appels d'outil du transcript, ou None s'il n'est pas mesurable.
 
@@ -184,7 +268,11 @@ def main(argv):
     # publication de run_job.sh puisse en décider. La trace elle-même n'écrit toujours
     # que dans le log et ne touche jamais à $EXIT ; c'est le garde qui décide.
     cible = None
+    veut_compteurs = False
     args = list(argv)
+    if "--compteurs" in args:
+        args.remove("--compteurs")
+        veut_compteurs = True
     if "--appels" in args:
         i = args.index("--appels")
         if i + 1 >= len(args):
@@ -197,6 +285,24 @@ def main(argv):
     print(l)
     if a:
         print("  %s" % a)
+    if veut_compteurs:
+        c = compteurs(args[0])
+        if c is None:
+            # ⛔ DÉTECTION POSITIVE, et le message n'apparie AUCUN motif de ㊳ bis : s'il
+            #    portait le libellé prescrit, le garde se serait satisfait de son propre
+            #    aveu d'absence (défaut du 17/10/2026 sur `run: new TextRun`).
+            # ⛔ ET LES DEUX CAUSES D'ABSENCE SONT DISTINGUÉES : « pas de transcript » et
+            #    « transcript sans porteur » demandent des gestes opposés, et un garde a
+            #    le droit de ne rien rendre, pas d'inventer la raison (règle du 23/11).
+            if chemin_transcript(args[0]) is None:
+                print("[compteurs] transcript introuvable : les compteurs ne sont pas "
+                      "mesurables, rien n'est conclu de leur absence.")
+            else:
+                print("[compteurs] aucun message du transcript ne porte les deux "
+                      "compteurs prescrits — rien n'est recopié.")
+        else:
+            for l in c:
+                print("[compteurs] %s" % l)
     if cible is not None:
         n = appels(args[0])
         with open(cible, "w", encoding="utf-8") as fh:

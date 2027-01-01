@@ -377,8 +377,21 @@ PYEOF
   # ⛔ ELLE NE PEUT PAS FAIRE ÉCHOUER LE JOB : elle n'écrit que dans le log et ne
   #    touche jamais à $EXIT (même règle que le recensement d'exécution, 12/11/2026).
   # ⛔ Et elle ne recopie AUCUN contenu : des noms d'outils et des tailles, rien d'autre.
+  # 🆕 01/01/2027 — « --compteurs » RELÈVE LES DEUX COMPTEURS DANS LE MESSAGE QUI LES
+  #    PORTE, ET CE N'EST PAS TOUJOURS LE DERNIER. Ce bloc n'écrit dans le log que le
+  #    `result` du JSON, c'est-à-dire le DERNIER message : le créneau ai-act du 01/01 a
+  #    bien écrit ses compteurs, puis une notification de tâche de fond a forcé un
+  #    dixième message d'une phrase qui est devenu le `result` — le log n'a gardé que
+  #    lui, alors que la consigne du 27/12 était suivie et son garde VERT.
+  #    📊 Mesuré sur les transcripts : 5 portent les deux compteurs, 2 dans leur dernier
+  #    message, TROIS avant (écarts 1, 1 et 5). Le défaut mord sur 3 cas sur 5.
+  # ⛔ ON AJOUTE, ON NE SUBSTITUE PAS : le `result` reste écrit tel quel, parce que les
+  #    trois fail-fast ci-dessous y cherchent leurs motifs dans la fenêtre de CETTE
+  #    tentative. ⚠️ Résidu dit : la ligne relevée entre donc dans cette fenêtre, comme
+  #    le `result` y entre déjà par conception — mesuré sur les 10 lignes récupérables
+  #    du corpus, ZÉRO apparie l'un des trois motifs. Non prouvé impossible.
   if [ -n "$SESSION" ] && [ -x "$PROJECT/outils/scripts/trace_tours.py" ]; then
-    "$PY" "$PROJECT/outils/scripts/trace_tours.py" "$SESSION" --appels "$APPELS_F" >> "$LOG" 2>&1 || true
+    "$PY" "$PROJECT/outils/scripts/trace_tours.py" "$SESSION" --appels "$APPELS_F" --compteurs >> "$LOG" 2>&1 || true
   else
     echo "[trace] tours : non mesurés (identifiant de session ou script absent)." >> "$LOG"
   fi
