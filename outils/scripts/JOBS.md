@@ -14833,3 +14833,99 @@ moitié qui m'accusait.
 `--consignes`, `--desarmement`, `--dependances` **exit 0, zéro ✗** ; harnais en mode défaut
 **exit 0, zéro ✗**, 52 scripts réellement lancés, 0 orphelin, 10 catégories, 34 témoins,
 845 livrables publiés dont 0 sans catégorie ; **0 rangée du tableau des contrôles mal formée**.
+
+
+### 02/01/2027 — le garde des tailles consignées
+
+🛡 **`non_regression/taille_consignee.py` — 22 bornes, aucun réseau, aucun tiers, 0,7 s.**
+Écrit sur ordre, le lendemain de la correction des chiffres de l'allègement, pour outiller
+une règle qui n'était qu'écrite.
+
+**L'ÉTAT D'AVANT, DIT SANS FARD** : la règle du 02/01 — « dans le fichier on n'écrit que ce
+que l'écrire ne change pas ; la taille PUBLIÉE va dans le message de commit, que
+`git cat-file -s :<fichier>` rend depuis l'INDEX » — était **consignée et non gardée**. Rien
+dans le dépôt ne pouvait dire qu'un chiffre de taille était inventé.
+
+**CE QUE LA MESURE A DONNÉ AVANT D'ÉCRIRE UNE LIGNE DE GARDE.** Un recensement large — tout
+nombre suivi d'une unité d'octet sur une ligne qui nomme `CLAUDE.md` ou `JOBS.md` — rend
+**79 attributions**, dont la quasi-totalité sont des tailles de **prompt**, de **`.docx`** ou
+d'**écriture de cache** : un prédicat de cette largeur aurait accusé des dizaines de chiffres
+légitimes. ⛔ **Le prédicat retenu est donc STRUCTUREL et étroit** : une **rangée de tableau**
+dont le libellé est exactement `CLAUDE.md` ou `outils/scripts/JOBS.md`, portant au moins deux
+tailles en octets. Sur le dépôt : **4 rangées**, et le verdict les sépare exactement —
+**2 fautives**, **2 justes**, **zéro faux positif**.
+
+🔴 **LE POINT QUI DÉCIDE DE LA FORME DU GARDE : L'ARITHMÉTIQUE NE VOIT RIEN.** La rangée
+fautive de l'incident est **internement cohérente** — 321 159 − 218 895 = 102 264, exactement
+l'écart annoncé, et 2 509 625 → 2 716 253 = +206 628 de même. La somme fautive est juste aussi
+(218 895 + 2 716 253 = 2 935 148). **Un garde qui n'aurait vérifié que la soustraction aurait
+déclaré les trois lignes conformes.** Ce qui sépare est la **confrontation à git** : les
+**200** tailles historiques de `CLAUDE.md` et les **376** de `JOBS.md` ne contiennent
+**ni 218 895 ni 2 716 253**, et contiennent **220 606**, **221 177**, **222 043**, **321 159**,
+**2 719 378** et **2 509 625**. C'est la borne **④**, et c'est la seule qui porte la classe.
+
+⛔ **L'EXEMPTION EST MESURÉE NÉCESSAIRE, ET CE N'EST PAS UNE PRUDENCE.** La doctrine du dépôt
+**conserve** une valeur fautive visible : les deux rangées de l'incident sont donc toujours
+dans `JOBS.md`, **à dessein**. Sans exemption, ce garde **refuserait un dépôt CONFORME** —
+exactement le piège payé les 15, 22 et 23/10, le 04/11 et le 22/11, où un témoin périmé a
+bloqué **tous les pushs du dépôt**. Elle est bornée **EN ET** : le paragraphe qui suit le
+tableau doit **déclarer que les lignes ci-dessus sont fausses** ET porter une **date**. Les
+deux branches sont nécessaires, et chacune a sa borne (⑥, ⑦).
+
+⛔ **ET LA FENÊTRE EST STRUCTURELLE, PAS UN COMPTE DE LIGNES** (règle du 17/11, payée par trois
+bornes tombées le même jour). On lit le paragraphe qui suit **la fin du tableau**, et lui seul :
+tableau → ligne vide → paragraphe → ligne vide. La borne **⑧** exige qu'une déclaration posée
+**après le tableau suivant** n'exempte pas celui d'avant. Sans elle la fenêtre courait jusqu'à
+la fin du fichier — **96 lignes** ici — et n'importe quelle déclaration égarée aurait exempté
+en silence.
+
+⛔ **LES EXIGENCES SONT POSITIVES, PAR NÉCESSITÉ ET NON PAR STYLE.** On ne teste pas l'absence
+de la forme circulaire `git cat-file -s <commit>:<fichier>` : `JOBS.md` la **conserve** à
+dessein, et le garde lui-même la cite dans son docstring pour en parler. Un garde négatif
+**se mordrait lui-même** — c'est la classe déjà payée par ㉕ de `passe_d_fin_phrase.py` et par
+le prédicat de `corps_compresse.py`. Borne **⑬**, à ACCEPTER.
+
+⛔ **DÉTECTION POSITIVE.** `git` muet, ou ensemble historique **vide** (un clone superficiel
+n'a pas l'histoire), rend **« non vérifiable »** et n'accuse **rien** : `tailles_historiques()`
+rend **`None`**, jamais un ensemble vide, et `juger()` distingue les deux. Borne **⑫**.
+**Un zéro n'est jamais déduit d'une absence.**
+
+🟢 **ET DEUX BORNES JOUENT LE VRAI `verdict()` DE BOUT EN BOUT, SUR UN DÉPÔT GIT FABRIQUÉ EN
+`tempfile`** — plomberie `git log --all` + `cat-file --batch-check` comprise. C'est la règle
+du 15/10 (« un test qui teste une COPIE de la logique ne garde rien ») appliquée à la seule
+partie qu'un texte fabriqué ne peut pas exercer. ⛔ **`verdict(racine=…)` n'est passée QUE par
+ces deux bornes** : la production ne la passe jamais, et le vrai dépôt n'est jamais touché.
+
+🧪 **VALIDÉ DANS LES DEUX SENS, ET LE SENS QUI MORD EST PROUVÉ SUR LE DÉPÔT RÉEL.** Neuf
+sabotages, chacun **prouvant qu'il a modifié le fichier** (sha256 avant/après, règle du 26/10)
+et restauré au sha256 identique : ① plus de confrontation à git → **7 bornes tombent, dont ②** ·
+② exemption sans la date → ⑥ · ③ exemption sans la déclaration → ⑦ · ④ fenêtre jusqu'à la fin
+du fichier → ⑧ · ⑤ unité d'octet non exigée → ⑩ · ⑥ git muet lu comme un ensemble vide → ⑫ ·
+⑦ test **négatif** de la forme circulaire → ⑬ · ⑧ écart non vérifié → ⑮ · ⑨ le `sed` du harnais
+n'apparie plus → ⑳. Deux sabotages de plus au **niveau du harnais** : une borne **retirée** →
+`✗ 21 borne(s) jouée(s), 22 attendue(s)` ; l'**exemption désarmée** → le **verdict réel** refuse
+et **nomme les deux tailles de l'incident** : *« 218 895 n'est la taille de CLAUDE.md à AUCUN
+commit »*, *« 2 716 253 n'est la taille de outils/scripts/JOBS.md à AUCUN commit »*. **C'est la
+preuve que le garde aurait attrapé le défaut du 01/01.**
+
+🔴 **DEUX DÉFAUTS À MOI, DITS PAR LES BORNES ET NON PAR MA RELECTURE.** ① Ma borne ② posait un
+écart **faux** dans son propre témoin (`|218 895 − 100| = 218 795`, j'avais écrit 118 795) :
+elle signalait **deux** défauts au lieu d'un et **échouait**, alors que le garde avait raison —
+*un témoin qui se trompe ressemble à une cible qui se trompe*, et seule la lecture du message
+les sépare (règle du 01/11). ② Ma borne ⑳ comptait **ses propres bornes** (`len(jouees) >= 20`),
+ce qui ne garde rien : elle est remplacée par le `sed` **DU HARNAIS** appliqué à la ligne
+**réellement imprimée**, ancre **ASCII sans accent** — la dérive d'un libellé accentué a fait
+refuser tous les pushs le 04/11.
+
+🔌 **CÂBLAGE.** `bloc_taille_consignee`, **mode `--consignes` ET mode défaut**, `ATTENDU_TC=22`.
+Le fichier vit dans `outils/scripts/non_regression/`, donc le **motif de répertoire** du hook
+le couvre sans liste à tenir. ⚠️ **Et la règle du 23/11 s'est vérifiée en direct** :
+`categories_hook.py` énumère **depuis git**, donc il imprimait `témoins : 34 dont 0 orphelin`
+tant que le fichier était **non suivi** — il est passé à **35** au `git add`, dans le même
+geste, comme la règle le prescrit.
+
+⚠️ **CE QUE CE GARDE NE FERME PAS, ET IL FAUT LE DIRE** : la rangée « somme des deux » reste
+non jugée ; une taille en **prose** reste hors de portée ; **avant/après échangés** passe, les
+deux valeurs existant toutes deux ; et il exige le **littéral** de la règle dans `CLAUDE.md` —
+il ne prouve pas qu'on l'applique. **Il ferme « un chiffre de taille inventé », pas « un chiffre
+de taille mal attribué ».**

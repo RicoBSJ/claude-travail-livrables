@@ -174,6 +174,42 @@ bloc_omission_axe2 () {
   return $OM_KO
 }
 
+bloc_taille_consignee () {
+  local OUT="$CUR/taille_consignee.txt" TC_KO=0 LU
+  local ATTENDU_TC=22          # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Tailles consignées — un chiffre de taille qu'aucun commit ne porte (aucun réseau, 0,7 s)"
+  if env -i $PY "$ROOT/outils/scripts/non_regression/taille_consignee.py" --autotest > "$OUT" 2>&1; then
+    tail -1 "$OUT"
+    LU=$(sed -n 's/.* [0-9]\{1,\}\/\([0-9]\{1,\}\) bornes de la taille.*/\1/p' "$OUT")
+    if [ "${LU:-0}" != "$ATTENDU_TC" ]; then
+      echo "  ✗ ${LU:-0} borne(s) jouée(s), $ATTENDU_TC attendue(s) — un lot amputé ne prouve rien :"
+      echo "    rétablis la borne retirée, ou mets ATTENDU_TC à jour en disant pourquoi."
+      TC_KO=1
+    fi
+  else
+    grep '✗' "$OUT" | head -6
+    echo "  ✗ LE GARDE DES TAILLES CONSIGNÉES NE TIENT PLUS SES BORNES — soit il ne confronte"
+    echo "    plus les chiffres à git (l'écart de l'incident était arithmétiquement JUSTE, donc"
+    echo "    seule la confrontation le voit), soit son exemption s'est élargie et il laisse"
+    echo "    passer une taille inventée, soit sa fenêtre a cessé d'être structurelle."
+    TC_KO=1
+  fi
+  # Puis le dépôt RÉEL. L'invariant — « une taille écrite est une taille que le fichier a eue »
+  # — ne devient faux que si une consignation ment : aucun tiers, aucune date, donc ce garde
+  # ne peut pas se périmer seul comme l'ont fait le motif ⑩ (15/10) et une page tierce (23/10).
+  if env -i $PY "$ROOT/outils/scripts/non_regression/taille_consignee.py" >> "$OUT" 2>&1; then
+    tail -1 "$OUT"
+  else
+    grep '✗ ' "$OUT" | tail -6
+    echo "  ✗ UNE CONSIGNATION AFFIRME UNE TAILLE QU'AUCUN COMMIT NE PORTE."
+    echo "    Mesuré le 02/01 : le bilan de l'allègement a publié « 218 895 o » et « 2 716 253 o »,"
+    echo "    lues sur le DISQUE avant que la consignation ne s'écrive elle-même. La taille"
+    echo "    PUBLIÉE se lit dans l'INDEX — git cat-file -s :<fichier> — et va au message de commit."
+    TC_KO=1
+  fi
+  return $TC_KO
+}
+
 bloc_coherence_skill () {
   local OUT="$CUR/coherence_skill.txt" SK_KO=0 LU
   local ATTENDU_SK=7           # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
@@ -215,6 +251,7 @@ if [ "$MODE" = "--consignes" ]; then
   bloc_orthographe || CO_KO=1
   bloc_noms_propres || CO_KO=1
   bloc_coherence_skill || CO_KO=1
+  bloc_taille_consignee || CO_KO=1
   exit ${CO_KO:-0}
 fi
 
@@ -2629,6 +2666,7 @@ bloc_omission_axe2 || exit 1
 bloc_edition_profondeur || exit 1
 bloc_desarmement || exit 1
 bloc_coherence_skill || exit 1
+bloc_taille_consignee || exit 1
 bloc_publication || exit 1
 
 bloc_integrite || exit 1
