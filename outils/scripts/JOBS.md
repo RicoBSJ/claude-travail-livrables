@@ -14727,6 +14727,25 @@ sabotages et mes propres défauts. La règle est celle du 26/12/2026.
 | `outils/scripts/JOBS.md` | 2 509 625 o | 2 716 253 o | +206 628 o |
 | somme des deux | 2 830 784 o | 2 935 148 o | **+104 364 o** |
 
+🔴 **LES TROIS LIGNES CI-DESSUS SONT FAUSSES, ET ELLES LE SONT POUR UNE RAISON QUI SE
+REPRODUIRA : ELLES ONT ÉTÉ MESURÉES AVANT QUE CETTE CONSIGNATION NE S'ÉCRIVE ELLE-MÊME.**
+Elles sont conservées telles quelles, parce qu'une valeur fautive reste visible. Corrigé le
+**02/01/2027** sur les tailles des **blobs de git**, qui sont le seul point fixe — `d3bec2f`
+avant l'allègement, `2f753c7` après :
+
+| | avant (`d3bec2f`) | après (`2f753c7`) | écart |
+|---|---|---|---|
+| `CLAUDE.md` | 321 159 o | **220 606 o** | **−100 553 o, −31,3 %** |
+| `outils/scripts/JOBS.md` | 2 509 625 o | 2 719 378 o | +209 753 o |
+| somme des deux | 2 830 784 o | 2 939 984 o | **+109 200 o** |
+
+⛔ **La leçon de forme, et elle vaut pour tout allègement à venir : une consignation qui décrit
+sa propre descente est écrite APRÈS la mesure et AVANT le commit, donc la taille lue sur le
+disque au moment d'écrire est périmée à la seconde où on écrit.** On mesure `git cat-file -s
+<commit>:<fichier>` sur les deux commits qui encadrent le geste, et on date les chiffres d'un
+**commit**, jamais d'un jour. La présente correction fait grandir `JOBS.md` une fois de plus —
+c'est exactement pourquoi.
+
 **Pourquoi la somme GRANDIT** : une descente n'est pas un déplacement. Le récit part
 intégralement dans `JOBS.md` **et** une borne condensée est écrite dans `CLAUDE.md` —
 les deux coexistent, c'est le prix de « rien n'est supprimé ».
@@ -14760,6 +14779,18 @@ la seconde fois elle était **trop stricte** (hors tableau une barre est inoffen
 ce que la mesure a démenti : vocabulaire 409 → 431, et **huit noms rares sortis du champ du
 contrôle**. Aucun n'est une coquille, mais *le corpus est le dictionnaire*, et j'ai répété
 dans mon propre geste le mécanisme consigné le 27/10.
+
+🔴 **ET LE CHIFFRE CI-DESSUS EST FAUX D'UNE UNITÉ : LE VOCABULAIRE PASSE DE 409 À 430, PAS À
+431.** La ligne est conservée telle quelle — une valeur fautive reste visible. Corrigé le
+**02/01/2027**, et ce qui l'a dit est le **hook au push**, qui imprime `OK — 430 nom(s)
+technique(s) au vocabulaire`, **pas ma relecture** : j'avais rapporté 431 dans mon compte
+rendu, dans `CLAUDE.md` et ici. Re-dérivé depuis les sauvegardes, les deux comptes sont
+**409 → 430**, et les **huit** noms sortis du champ sont confirmés à l'identique (`EST-IL`
+1→5, `SystemExit` 1→4, `OSError` 1→3, `EDPREC`, `SOUS-AGENT`, `SYNTH`,
+`StartCalendarInterval`, `IndentationError` 2→3). ⚠️ **Et la mesure ajoute un envers que je
+n'avais pas dit : 30 noms NEUFS sont entrés comme rares**, donc le contrôle surveille 30
+cibles de plus qu'avant — le bilan net n'est pas qu'une perte, et je n'avais rapporté que la
+moitié qui m'accusait.
 
 **Vérifications après coup** : `controle_orthographe.py` **exit 0, 0 coquille** ;
 `--consignes`, `--desarmement`, `--dependances` **exit 0, zéro ✗** ; harnais en mode défaut
