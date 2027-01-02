@@ -14929,3 +14929,117 @@ non jugée ; une taille en **prose** reste hors de portée ; **avant/après éch
 deux valeurs existant toutes deux ; et il exige le **littéral** de la règle dans `CLAUDE.md` —
 il ne prouve pas qu'on l'applique. **Il ferme « un chiffre de taille inventé », pas « un chiffre
 de taille mal attribué ».**
+
+
+### 02/01/2027 (second geste) — la prémisse de la règle : le crochet `pre-commit`
+
+🔴 **CE QUI A DÉCLENCHÉ LE GESTE EST UNE RÉSERVE QUE J'AVAIS ÉCRITE MOI-MÊME EN AVOCAT DU
+DIABLE, ET QUI NE VIVAIT QUE DANS UNE RÉPONSE DE CHAT.** Après le push de `5fbbd70` j'avais
+noté que deux commits où l'index valait le blob publié ne prouvent rien d'un `commit --amend`
+ou d'un crochet qui réécrirait un fichier suivi entre le `git add` et le `git commit` — et que
+« aucun hook du dépôt ne le fait aujourd'hui » est **un fait de l'état actuel, pas une
+garantie**. L'ordre reçu a été : *ajoute une borne pour le pre-commit*.
+
+⛔ **CE QUE LA RÈGLE DES DEUX PLACES SUPPOSE, ET QUI N'ÉTAIT ÉCRIT NULLE PART.** Sa seconde
+place — *la taille publiée va dans le MESSAGE de commit, que `git cat-file -s :<fichier>` rend
+depuis l'INDEX avant que le commit existe* — n'est vraie que si **rien ne réécrit un fichier
+suivi entre le `git add` et le `git commit`**. Le seul mécanisme de git qui le puisse est un
+crochet `pre-commit`. `CLAUDE.md` portait **zéro occurrence** de « pre-commit » : la règle s'y
+lisait comme **inconditionnelle**.
+
+📊 **LA SÉMANTIQUE DE GIT EST MESURÉE SUR UN DÉPÔT FABRIQUÉ, JAMAIS AFFIRMÉE.** Trois faits, et
+chacun porte une borne : ① un `pre-commit` **exécutable** qui réécrit un fichier suivi fait
+passer l'**index de 23 octets** au **blob publié de 20** — la prémisse est falsifiable, et c'est
+démontré et non argumenté ; ② un crochet **non exécutable** est **IGNORÉ par git, qui le dit**
+(`hint: the hook was ignored because it's not set as executable`), index = blob ; ③
+`git rev-parse --git-path hooks` **respecte `core.hooksPath`** — il rend `crochets` sur le dépôt
+fabriqué et `outils/scripts/hooks` sur le vrai —, c'est donc la bonne façon d'obtenir le chemin
+effectif.
+
+📊 **ÉTAT DU DÉPÔT AU MOMENT DU GESTE : ZÉRO `pre-commit`**, ni dans `core.hooksPath`
+(`outils/scripts/hooks`, **un seul** crochet, `pre-push`) ni dans le dossier par défaut. La
+prémisse **tient aujourd'hui** ; ce qui est posé est le garde du jour où elle cesserait de tenir.
+
+🔴 **ET LE RECENSEMENT DES MESSAGES DE COMMIT A DÉMENTI MA PREMIÈRE IDÉE DE GARDE.** J'avais
+envisagé de confronter à git **toute taille écrite dans un message de commit**. Mesuré sur les
+**1 014 commits** : **10 commits porteurs, 14 attributions**, dont mon prédicat naïf déclare
+**3 fausses** — et **les 3 sont des faux positifs du recensement, pas des défauts** : deux
+décrivent le geste d'un **AUTRE** commit (`33c9f57` cite la descente faite à `2f753c7`, donc des
+tailles justes **pour le commit qu'elles décrivent**), et la troisième lit un **delta**
+(`+3 432 octets`) comme une taille — c'est la borne ⑩ (« un compte de lignes n'est pas une
+taille ») par un autre bout. **Un prédicat sur la prose d'un message demande un appariement que
+je ne sais pas borner ; le mécanisme, lui, se mesure.** D'où le choix : on garde **le crochet**,
+pas la prose.
+
+⛔ **ON NE LIT PAS LE CROCHET POUR DEVINER S'IL RÉÉCRIT.** `black .` ne se sépare pas de
+`black --check .` au motif : c'est *un recensement textuel n'est pas un recensement d'appels*
+(27/10). Son **EXISTENCE** suffit donc à retirer la preuve, et c'est tout ce que le garde
+affirme.
+
+⛔ **NOM EXACT ET BIT EXÉCUTABLE EXIGÉ, ET C'EST MESURÉ NÉCESSAIRE.** `git init` installe **13
+`*.sample`**, dont `pre-commit.sample` : un motif `pre-commit*` — **mon propre premier réflexe**,
+écrit tel quel dans ma première commande de recherche — aurait accusé **TOUT clone neuf**. Le
+sabotage S1 le **prouve** au lieu de le supposer : avec le motif, **㉑ ㉖ ㉛ tombent ensemble**,
+c'est-à-dire que les bornes du garde échouent **sur leurs propres dépôts fabriqués**.
+
+🟢 **LES SEPT BORNES NEUVES, et ce que chacune interdit.** ㉓ un dépôt **sans** crochet : prémisse
+établie (**À ACCEPTER** — sans elle rien n'empêche de resserrer demain en un refus permanent) ·
+㉔ crochet **non exécutable** : pas d'accusation (**À ACCEPTER**) · ㉕ crochet **exécutable** :
+prémisse rompue, et le détail le **NOMME** · ㉖ le `.sample` n'est pas un crochet (**À ACCEPTER**)
+· ㉗ **PROUVE au lieu d'affirmer** : un `pre-commit` qui réécrit **vraiment** fait diverger
+l'index du blob publié, joué de bout en bout · ㉘ **détection POSITIVE** : hors dépôt → « non
+vérifiable », **jamais « aucun »** · ㉙ le **littéral du conditionnel** dans le paragraphe de la
+règle.
+
+🔴 **ET UN TROU DE MA CONCEPTION, TROUVÉ AVANT LE SABOTAGE : AUCUNE DES SEPT NE JOUAIT LE VRAI
+`verdict()`.** Les bornes ㉓…㉗ n'interrogent que la **fonction de mesure**, donc retirer le
+`bloquants += 1` du verdict n'aurait fait tomber **aucune** borne — *un garde qui ne fait pas
+sortir en 1 est décoratif* (15/10). D'où **㉚** (le vrai verdict refuse et le **DIT**) et **㉛**
+(le **même** dépôt sans le crochet passe, **À ACCEPTER** : elle prouve que le refus vient du
+crochet et non d'autre chose). Le sabotage S5 les valide. **31 bornes, 1,1 s.**
+
+🔴 **MA BORNE ㉙ A ÉTÉ FAUSSE DEUX FOIS, ET C'EST LE SABOTAGE QUI L'A DIT LES DEUX FOIS, PAS MA
+RELECTURE.** ① Première forme, `pre-commit … réécri` cherché dans **tout** `CLAUDE.md` : satisfaite
+par la **rangée du tableau des contrôles**, que je venais d'écrire et qui parle elle aussi du
+crochet qui réécrit — *la présence quelque part est satisfaite par la mauvaise occurrence*, la
+leçon de l'appariement commise dans la borne censée l'appliquer. ② Seconde forme, le même motif
+borné au **paragraphe de la règle** : satisfaite **encore**, parce que ce paragraphe écrit
+« pre-commit » **trois** fois et « réécrit » **deux** fois, donc un autre appariement de la
+**même ligne** la contente. 🟢 **Forme juste : on exige le LITTÉRAL du conditionnel**
+(`l'absence d'un crochet `pre-commit` exécutable`), jamais une **proximité** de mots — ce qui
+porte la règle n'est pas le mot « réécrit », c'est le **conditionnel**. Validé par trois
+sabotages : **S6** (conditionnel renversé) **mord**, **S8** (condition déplacée hors du
+paragraphe) **mord**, **S7** (la rangée du tableau touchée) **ne mord pas**, comme il doit.
+
+🔴 **ET DEUX DÉFAUTS D'OUTILLAGE À MOI, DANS LE MÊME GESTE.** ① Mon `python3 -c` a **interprété
+le `\n`** d'un `CL.split("\n")` et a écrit un fichier **non compilable** — et le `cp` du point de
+restauration, enchaîné en `&&` derrière un python qui avait « réussi », a **écrasé la référence
+par la version cassée**. Réparé par un script **de fichier** et non un `-c`, puis écrit
+`splitlines()`. ② Mon pilote de sabotage **régénérait son propre scénario** par un heredoc
+embarqué : il écrasait à chaque lancement le scénario neuf par l'ancien, donc **je testais un
+scénario que je n'avais pas installé** — deux « SABOTAGE NON VU » sans cause réelle. *Avant
+d'accuser un outil, relire son invocation* (sixième fois).
+
+🟢 **ET LA PRÉMISSE REMONTE DANS LA LIGNE DE SYNTHÈSE**, parce que le harnais ne remonte que la
+**dernière ligne** du verdict : `TAILLES CONSIGNÉES : 4 rangée(s) · 0 signalement(s) bloquant(s)
+· prémisse de l'INDEX établie`. Une prémisse établie **en silence** serait indiscernable d'une
+prémisse que **personne n'a regardée** (27/10).
+
+⚠️ **LE PRIX EST DIT, ET IL N'EST PAS NUL : un `pre-commit` qui ne ferait que VÉRIFIER serait
+refusé lui aussi**, faute de pouvoir l'en distinguer. Le jour où l'un apparaît, c'est une
+**décision à prendre** — la règle tient-elle encore ? — et non un faux positif à contourner.
+C'est la direction d'erreur choisie : un refus qui **nomme le mécanisme** plutôt qu'une
+invalidation **silencieuse** de tout chiffre consigné.
+
+⚠️ **CE QUE CE SECOND GESTE NE FERME PAS** : `commit --amend` n'est pas couvert (il réécrit le
+commit, pas l'index, donc l'index lu **au moment du `git add`** peut ne plus décrire le blob
+final) ; les tailles écrites en **prose** dans un message de commit restent non confrontées,
+pour la raison mesurée ci-dessus ; et le garde exige le **littéral** de la condition, il ne
+prouve pas qu'on la vérifie avant chaque consignation.
+
+🧪 **VÉRIFIÉ** : autotest **31/31** sous `env -i`, **1,1 s** · verdict réel **4 rangées, 0
+signalement, prémisse établie** · **huit sabotages** (S1…S8), cinq au script et trois au
+littéral, chacun prouvant qu'il a modifié le fichier par son sha256 et restauré à l'identique ·
+**un sabotage au harnais** : borne ㉖ retirée → `30/30` imprimé et `✗ 30 borne(s) jouée(s), 31
+attendue(s)` · `--consignes` **exit 0, zéro ✗** · harnais **mode défaut exit 0, zéro ✗**, 35
+témoins, 0 orphelin, 53 scripts réellement lancés · `zsh -n` OK.

@@ -64,11 +64,19 @@
      valeurs existant toutes deux ;
    • il exige le littéral de la règle dans `CLAUDE.md` ; il ne prouve pas qu'on l'applique.
 
+⛔ ET LA PRÉMISSE DE LA RÈGLE EST GARDÉE AVEC ELLE (02/01/2027, second geste). « L'index vaut
+   le blob publié » n'est vrai que si rien ne réécrit un fichier suivi entre le `git add` et le
+   `git commit` : un crochet `pre-commit` exécutable le dément, MESURÉ sur un dépôt fabriqué
+   (index 23 → blob publié 20), et un crochet non exécutable est ignoré par git, qui le dit. Le
+   garde refuse donc l'existence d'un `pre-commit` exécutable, sans LIRE son contenu — `black .`
+   ne se sépare pas de `black --check .` au motif. C'est le seul endroit où les tailles écrites
+   dans un MESSAGE de commit sont gardées : ce garde ne lit que des blobs.
+
 POUR ANNULER : retirer l'appel de `non_regression.sh` et la ligne `ATTENDU_TC`. Ce fichier est
 inoffensif sans eux.
 """
 
-import io, pathlib, re, subprocess, sys
+import io, os, pathlib, re, subprocess, sys
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent.parent.parent
 SUIVIS = {"CLAUDE.md": "CLAUDE.md", "JOBS.md": "outils/scripts/JOBS.md"}
@@ -108,6 +116,46 @@ def tailles_historiques(rel, racine=None):
         return None
     t = set(int(x) for x in b.stdout.split() if x.isdigit())
     return t or None
+
+
+def crochet_precommit(racine=None):
+    """LA PRÉMISSE DE LA RÈGLE DES DEUX PLACES : le blob publié est-il celui de l'INDEX ?
+
+    `git cat-file -s :<fichier>` lit l'index, donc la taille publiée est connue AVANT que le
+    commit existe — mais seulement si rien ne réécrit un fichier suivi entre le `git add` et
+    le `git commit`. Le seul mécanisme de git qui le puisse est un crochet `pre-commit`.
+
+    MESURÉ sur un dépôt fabriqué, jamais argumenté : un `pre-commit` exécutable qui réécrit un
+    fichier suivi fait passer l'index de 23 octets au blob publié de 20 ; un crochet NON
+    exécutable est IGNORÉ par git, qui le dit, et index = blob.
+
+    ⛔ ON NE LIT PAS LE CROCHET pour deviner s'il réécrit : un recensement textuel n'est pas un
+       recensement d'appels (27/10), et `black .` ne se sépare pas de `black --check .` au
+       motif. Son EXISTENCE suffit donc à retirer la preuve, et c'est tout ce qu'on affirme.
+    ⛔ LE NOM EST EXACT ET LE BIT EXÉCUTABLE EXIGÉ : `git init` installe 13 `*.sample`, dont
+       `pre-commit.sample` — un motif `pre-commit*` accuserait TOUT clone neuf, et ferait
+       échouer les bornes ㉑ ㉒ sur leurs propres dépôts fabriqués.
+
+    Rend (état, détail) : « aucun » · « présent » · (None, raison) quand la mesure n'a pas pu
+    avoir lieu — jamais un « aucun » déduit d'une absence de mesure.
+    """
+    r = pathlib.Path(str(racine or RACINE))
+    try:
+        p = subprocess.run(["git", "rev-parse", "--git-path", "hooks"],
+                           cwd=str(r), capture_output=True, text=True)
+    except OSError as e:
+        return None, "git injoignable (%s)" % type(e).__name__
+    if p.returncode != 0 or not p.stdout.strip():
+        return None, "git a répondu %d" % p.returncode
+    d = pathlib.Path(p.stdout.strip())
+    if not d.is_absolute():
+        d = r / d
+    if not d.is_dir():
+        return None, "dossier de crochets introuvable (%s)" % d
+    h = d / "pre-commit"
+    if h.is_file() and os.access(str(h), os.X_OK):
+        return "présent", str(h)
+    return "aucun", str(d)
 
 
 def paragraphe_suivant(lignes, i):
@@ -328,6 +376,106 @@ def bornes():
         borne("㉒ vrai verdict : une taille d'aucun commit fait REFUSER, et il la nomme",
               c2 == 1 and "424242" in buf.getvalue() and "INVENT" in buf.getvalue())
 
+    # ───── ㉓ … ㉗ LA PRÉMISSE DE LA RÈGLE, sur des dépôts FABRIQUÉS — jamais le vrai.
+    #       La règle des deux places ne vaut que si le blob publié est celui de l'index, et
+    #       seul un `pre-commit` peut le démentir. Les tailles écrites dans un MESSAGE de
+    #       commit échappent à ce garde par construction : c'est ici qu'elles sont gardées.
+    with tempfile.TemporaryDirectory(prefix="taille_precommit_") as d:
+        dd = pathlib.Path(d)
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+        g = lambda *a: subprocess.run(["git", *a], cwd=d, capture_output=True, env=env)
+        g("init", "-q", "-b", "main")
+        g("config", "core.hooksPath", "crochets")
+        (dd / "crochets").mkdir()
+        croc = dd / "crochets" / "pre-commit"
+
+        # ㉓ aucun crochet : la prémisse est établie. À ACCEPTER — sans elle, rien n'empêche
+        #    de resserrer demain en un refus permanent.
+        borne("㉓ dépôt sans `pre-commit` : prémisse établie (À ACCEPTER)",
+              crochet_precommit(dd)[0] == "aucun")
+
+        # ㉔ un crochet NON exécutable : git l'IGNORE et le dit (mesuré). À ACCEPTER.
+        io.open(str(croc), "w", encoding="utf-8").write("#!/bin/sh\nexit 0\n")
+        os.chmod(str(croc), 0o644)
+        borne("㉔ `pre-commit` non exécutable : git l'ignore, pas d'accusation (À ACCEPTER)",
+              crochet_precommit(dd)[0] == "aucun")
+
+        # ㉕ LA DÉCISIVE : un crochet exécutable retire la preuve, et le détail le NOMME.
+        os.chmod(str(croc), 0o755)
+        e = crochet_precommit(dd)
+        borne("㉕ `pre-commit` exécutable : prémisse rompue, et le détail le nomme",
+              e[0] == "présent" and e[1].endswith("pre-commit"))
+
+        # ㉖ un `*.sample` n'est PAS un crochet. À ACCEPTER : `git init` en installe 13, dont
+        #    `pre-commit.sample` — un motif `pre-commit*` accuserait tout clone neuf, et
+        #    c'était mon propre premier réflexe.
+        os.remove(str(croc))
+        ech = dd / "crochets" / "pre-commit.sample"
+        io.open(str(ech), "w", encoding="utf-8").write("#!/bin/sh\nexit 0\n")
+        os.chmod(str(ech), 0o755)
+        borne("㉖ `pre-commit.sample` n'est pas un crochet (À ACCEPTER)",
+              crochet_precommit(dd)[0] == "aucun")
+
+        # ㉗ PROUVE au lieu d'affirmer : un `pre-commit` qui réécrit VRAIMENT un fichier suivi
+        #    fait diverger l'index du blob publié. C'est la falsification de la prémisse jouée
+        #    de bout en bout, et non un argument sur ce que git ferait.
+        io.open(str(dd / "suivi.md"), "w", encoding="utf-8").write("etat original du fichier\n")
+        g("add", "suivi.md")
+        io.open(str(croc), "w", encoding="utf-8").write(
+            "#!/bin/sh\nprintf 'court\\n' > suivi.md\ngit add suivi.md\n")
+        os.chmod(str(croc), 0o755)
+        lire = lambda spec: subprocess.run(
+            ["git", "cat-file", "-s", spec], cwd=d, capture_output=True,
+            text=True, env=env).stdout.strip()
+        index = lire(":suivi.md")
+        g("commit", "-q", "-m", "avec crochet")
+        publie = lire("HEAD:suivi.md")
+        borne("㉗ un `pre-commit` qui réécrit fait DIVERGER l'index du blob publié",
+              bool(index) and bool(publie) and index != publie)
+
+        # ㉚ ㉛ LE VRAI `verdict()` FACE À LA PRÉMISSE ROMPUE. Sans ces deux-là, retirer le
+        #      `bloquants += 1` du verdict ne ferait tomber AUCUNE borne : les bornes ㉓…㉗
+        #      n'interrogent que la fonction de mesure, et un garde qui ne fait pas sortir
+        #      en 1 est décoratif (15/10). ㉛ est À ACCEPTER : elle prouve que le refus de
+        #      ㉚ vient du CROCHET et non d'autre chose dans ce dépôt.
+        (dd / "outils" / "scripts").mkdir(parents=True, exist_ok=True)
+        io.open(str(dd / "CLAUDE.md"), "w", encoding="utf-8").write("rien\n")
+        io.open(str(dd / "outils" / "scripts" / "JOBS.md"), "w", encoding="utf-8").write("rien\n")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            c3 = verdict(dd)
+        borne("㉚ vrai verdict : la prémisse rompue fait REFUSER, et il le DIT",
+              c3 == 1 and "ROMPUE" in buf.getvalue())
+        os.remove(str(croc))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            c4 = verdict(dd)
+        borne("㉛ le même dépôt SANS le crochet passe (À ACCEPTER)",
+              c4 == 0 and "établie" in buf.getvalue())
+
+    # ㉘ DÉTECTION POSITIVE : hors dépôt la mesure n'a pas lieu → « non vérifiable », jamais
+    #    « aucun ». Un vert n'est jamais déduit d'une absence de mesure.
+    with tempfile.TemporaryDirectory(prefix="taille_hors_depot_") as d2:
+        borne("㉘ hors dépôt : non vérifiable, jamais « aucun »",
+              crochet_precommit(pathlib.Path(d2))[0] is None)
+
+    # ㉙ LE LITTÉRAL : la condition doit être ÉCRITE dans `CLAUDE.md`. Sans cela la réserve ne
+    #    vit que dans une réponse de chat, et la règle se lit comme inconditionnelle.
+    #    DEUX CORRECTIONS MESURÉES, et chacune vient d'un sabotage qui ne mordait pas.
+    #    ① FENÊTRE STRUCTURELLE : la rangée du tableau des contrôles parle elle AUSSI du
+    #       `pre-commit` qui réécrit, donc un motif posé sur TOUT le fichier est satisfait
+    #       par la MAUVAISE occurrence — le paragraphe de la règle est la fenêtre.
+    #    ② ON EXIGE LE LITTÉRAL DE LA CONDITION, jamais une PROXIMITÉ de mots : le
+    #       paragraphe écrit « pre-commit » trois fois et « réécrit » deux fois, donc un
+    #       motif « pre-commit … réécri » reste satisfait par un AUTRE appariement de la
+    #       MÊME ligne — mesuré, le sabotage passait encore. Ce qui porte la règle n'est
+    #       pas le mot « réécrit », c'est le CONDITIONNEL.
+    _regle = [l for l in CL.splitlines() if "lit l'INDEX" in l]
+    _cond = "l'absence d'un crochet `pre-commit` exécutable"
+    borne("㉙ CLAUDE.md pose la CONDITION dans le paragraphe de la règle",
+          len(_regle) == 1 and _cond in _regle[0])
+
     return jouees, ko
 
 
@@ -360,8 +508,28 @@ def verdict(racine=None):
             else:
                 print("    ✗ %s l.%d — %s" % (rel.split("/")[-1], l, quoi))
                 bloquants += 1
-    print("  TAILLES CONSIGNÉES : %d rangée(s) · %d signalement(s) bloquant(s)"
-          % (total, bloquants))
+    # LA PRÉMISSE DE LA RÈGLE, et non une taille : sans elle, aucune taille consignée sous la
+    # règle des deux places n'est vérifiable — et celles du MESSAGE de commit échappent de
+    # toute façon à ce garde, qui ne lit que des blobs. C'est le seul endroit où elles sont
+    # gardées, et c'est pourquoi le constat est BLOQUANT.
+    etat, detail = crochet_precommit(r)
+    if etat is None:
+        libelle = "non vérifiable (%s)" % detail
+        print("  %-24s %s" % ("prémisse de l'INDEX", "ⓘ " + libelle))
+    elif etat == "présent":
+        libelle = "ROMPUE"
+        print("    ✗ prémisse de l'INDEX ROMPUE — un crochet `pre-commit` exécutable existe "
+              "(%s) : le blob publié n'est plus prouvé être celui de l'index" % detail)
+        bloquants += 1
+    else:
+        libelle = "établie"
+        print("  %-24s %s" % ("prémisse de l'INDEX",
+                              "établie (aucun `pre-commit` exécutable)"))
+    # La prémisse va dans la ligne de SYNTHÈSE, parce que le harnais ne remonte que la
+    # dernière ligne : une prémisse établie en silence serait indiscernable d'une prémisse
+    # que personne n'a regardée (27/10).
+    print("  TAILLES CONSIGNÉES : %d rangée(s) · %d signalement(s) bloquant(s) · "
+          "prémisse de l'INDEX %s" % (total, bloquants, libelle))
     return 1 if bloquants else 0
 
 

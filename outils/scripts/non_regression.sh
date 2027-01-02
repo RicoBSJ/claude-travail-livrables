@@ -176,8 +176,8 @@ bloc_omission_axe2 () {
 
 bloc_taille_consignee () {
   local OUT="$CUR/taille_consignee.txt" TC_KO=0 LU
-  local ATTENDU_TC=22          # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
-  echo "▶ Tailles consignées — un chiffre de taille qu'aucun commit ne porte (aucun réseau, 0,7 s)"
+  local ATTENDU_TC=31          # le garde lit le DÉNOMINATEUR, jamais le nombre de réussies (26/10)
+  echo "▶ Tailles consignées — un chiffre de taille qu'aucun commit ne porte, et la prémisse de l'INDEX (aucun réseau, 1,1 s)"
   if env -i $PY "$ROOT/outils/scripts/non_regression/taille_consignee.py" --autotest > "$OUT" 2>&1; then
     tail -1 "$OUT"
     LU=$(sed -n 's/.* [0-9]\{1,\}\/\([0-9]\{1,\}\) bornes de la taille.*/\1/p' "$OUT")
